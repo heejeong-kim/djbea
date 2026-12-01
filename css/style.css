@@ -1,6 +1,6 @@
 /* 타이틀 전용 디스플레이 폰트 (Pretendard, 로컬 호스팅 — 강의장 네트워크 영향 최소화) */
-@font-face{font-family:'Pretendard';font-weight:800;font-style:normal;font-display:swap;src:url('../asset/fonts/Pretendard-ExtraBold.woff2') format('woff2')}
-@font-face{font-family:'Pretendard';font-weight:900;font-style:normal;font-display:swap;src:url('../asset/fonts/Pretendard-Black.woff2') format('woff2')}
+@font-face{font-family:'Pretendard';font-weight:800;font-style:normal;font-display:swap;src:url('../data/fonts/Pretendard-ExtraBold.woff2') format('woff2')}
+@font-face{font-family:'Pretendard';font-weight:900;font-style:normal;font-display:swap;src:url('../data/fonts/Pretendard-Black.woff2') format('woff2')}
 
 /* =========================================================
    디자인 토큰 — 공공기관 톤(신뢰의 네이비·블루 + 성장의 그린)
