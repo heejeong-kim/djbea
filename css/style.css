@@ -1381,5 +1381,6 @@ img.lesson-thumb{animation:kenburns 16s ease-in-out infinite alternate;transform
 .qa-grid-ans .qa-lead{font-size:15.5px}
 .qa-grid-ans .qa-brief>div{grid-template-columns:minmax(0,1fr);gap:4px;padding:12px}
 .qa-grid-ans .qa-brief dd{font-size:14px}
-@media (max-width:1300px){.adv-panel .qa-grid.qa-grid-ans{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media (max-width:1000px){.adv-panel .qa-grid.qa-grid-ans{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media (max-width:1300px){.qa-grid-ans .qa-q,.qa-grid-ans .qa-a{padding:16px}.qa-grid-ans .qa-q p,.qa-grid-ans .qa-brief dd{font-size:13.5px}}
 @media (max-width:760px){.adv-panel .qa-grid.qa-grid-ans{grid-template-columns:minmax(0,1fr)!important}.qa-grid-ans .qa-card{grid-row:auto;grid-template-rows:auto}}
