@@ -277,15 +277,14 @@ ${E.map(e => `· ${e.title}\n   ${e.link}`).join("\n") || "이번 주 신규 교
   }
 
   /* ---------- 조회·등록 목록(공용 Records) ---------- */
+  let home = null;
   function mountRecords() {
     const R = Records, e = R.esc;
     const runRows = () => (state.data?.runs || []).slice().reverse().map(r => ({ id: r.id, runAt: r.runAt, method: r.method || "", stats: r.stats,
       jobs: r.items.filter(i => i.type === "job").length, edus: r.items.filter(i => i.type === "edu").length, newCnt: r.items.filter(i => i.isNew).length, sources: r.sources }));
     const itemRows = () => (state.data?.runs || []).slice().reverse().flatMap(r => r.items.map((x, k) => ({ ...x, id: `${r.id}-${k}`, runId: r.id })));
     const link = (u) => u ? `<a href="${e(u)}" target="_blank" rel="noopener">${e(u)}</a>` : "-";
-    R.mount({
-      service: "q2", title: "Q2 조회·등록 목록",
-      tabs: [
+    const tabs = [
         { id: "history", label: "회차 조회 이력", history: true, note: "결과 화면에서 회차를 열 때마다 기록됨",
           columns: [["조회 일시", r => R.fmt(r.at)], ["회차", r => `<b>${e(r.runId)}</b><span class="rb-sub">수집 ${R.fmt(r.runAt)}</span>`],
             ["채용 · 교육", r => `${r.jobs}건 · ${r.edus}건`], ["신규", r => `${r.newCnt}건`], ["선택 대상", r => `${r.picked.length}곳`]],
@@ -302,8 +301,17 @@ ${E.map(e => `· ${e.title}\n   ${e.link}`).join("\n") || "이번 주 신규 교
           columns: [["회차", r => e(r.runId)], ["유형", r => r.type === "job" ? "채용" : "교육"], ["분류", r => e(r.cat)], ["제목 · 요약", r => `${r.isNew ? "🆕 " : ""}<b>${e(r.title)}</b><span class="rb-sub">${e(String(r.snippet || "").slice(0, 70))}</span>`], ["출처", r => e(r.sourceName)], ["날짜", r => e(r.date || "-")]],
           text: r => `${r.title} ${r.snippet} ${r.cat} ${r.sourceName}`, title: r => e(r.title),
           fields: r => [["회차", e(r.runId)], ["유형", r.type === "job" ? "채용공고" : "교육 개설"], ["분류", e(r.cat)], ["요약", e(r.snippet)], ["출처", `${e(r.sourceName)} · ${e(r.host)}`], ["날짜", e(r.date || "-")], ["원문", link(r.link)]],
-          actions: [{ label: "원문 열기", primary: true, run: r => window.open(r.link, "_blank", "noopener") }, { label: "이 회차 결과 열기", run: r => openRun(r.runId) }] }
-      ]
+          actions: [{ label: "원문 열기", primary: true, stay: true, run: r => window.open(r.link, "_blank", "noopener") }, { label: "이 회차 결과 열기", run: r => openRun(r.runId) }] }
+    ];
+    const byId = Object.fromEntries(tabs.map(t => [t.id, t]));
+    const last = () => state.runs[state.runs.length - 1];
+    home = R.mount({
+      service: "q2", title: "중장년 경력전환 수집 목록",
+      desc: `보관 회차 ${state.runs.length}회 · 최근 수집 ${last() ? R.fmt(last().runAt) : "-"} · 매주 월 09:00 자동 수집`,
+      cta: [{ label: "⟳ 지금 수집", stay: true, run: () => CollectNow.now({ target: "q2", label: "Q2 채용·교육 정보", file: "data/q2-data.js", varName: "Q2_DATA",
+          stamp: d => d.runs?.[d.runs.length - 1]?.runAt || d.generatedAt, onDone: async () => { await loadData(); renderSources(); renderHistory(); chip?.render(); home.render(); } }) },
+        { label: "＋ 수집 대상 설정·조회", primary: true, run: () => go(1) }],
+      tabs: [byId.runs, byId.items, byId.history]
     });
   }
   init();

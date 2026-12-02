@@ -156,14 +156,13 @@
     [...$("#sizeSeg").children].forEach(b => b.classList.toggle("is-on", b.dataset.v === state.type));
     renderPickers();
   }
+  let home = null;
   function mountRecords() {
     const R = Records, e = R.esc, D = () => window.Q3_DATA || { rows: [], postings: [] };
     const arr = (v) => Array.isArray(v) ? v.join(", ") : (v ?? "");
     const link = (u, t) => u ? `<a href="${e(u)}" target="_blank" rel="noopener">${e(t || u)}</a>` : "-";
     const cond = (st) => `${st.regions.join("·")} · ${st.type === "all" ? "전체 유형" : st.type} · 분야 ${st.fields.length}/${FIELDS.length} · 수집처 ${st.sources.length}/${SOURCES.length}`;
-    R.mount({
-      service: "q3", title: "Q3 조회·등록 목록",
-      tabs: [
+    const tabs = [
         { id: "history", label: "분석 이력", history: true, note: "AI 수집·분석을 실행할 때마다 조건과 결과가 기록됨",
           columns: [["조회 일시", r => R.fmt(r.at)], ["분석 조건", r => e(cond(r.settings))], ["분석 기업", r => `${r.count}개사<span class="rb-sub">전체 ${r.total}개사</span>`],
             ["S·A · 7일 내 마감", r => `${r.sa}개사 · ${r.soon}개사`], ["1순위", r => r.top[0] ? `<b>${e(r.top[0].name)}</b><span class="rb-sub">${r.top[0].total}점 ${r.top[0].grade}</span>` : "-"]],
@@ -178,13 +177,21 @@
           text: r => `${r["기업명"]} ${r["소재지"]} ${arr(r["채용분야"])} ${r["기업유형"]}`, title: r => e(r["기업명"]),
           fields: r => [["지역", e(r["지역"])], ["소재지", e(r["소재지"])], ["기업유형", e(r["기업유형"])], ["채용분야", e(arr(r["채용분야"]))], ["고용형태", e(arr(r["고용형태"]))], ["진행공고수", r["진행공고수"] ?? "-"],
             ["모집인원", r["모집인원"] ?? "미기재"], ["가장 빠른 마감", e(r["가장 빠른 마감일"] || "-")], ["수집처", e(arr(r["수집처"]))], ["확인일", e(r["확인일"] || "-")], ["대표 공고", link(r["대표 공고"], "공고 열기 ↗")], ["Notion", link(r.url, "Notion 페이지 ↗")]],
-          actions: [{ label: "Notion 기업 페이지 열기", primary: true, run: r => window.open(r.url, "_blank", "noopener") }, { label: "대표 공고 열기", run: r => window.open(r["대표 공고"], "_blank", "noopener") }] },
+          actions: [{ label: "Notion 기업 페이지 열기", primary: true, stay: true, run: r => window.open(r.url, "_blank", "noopener") }, { label: "대표 공고 열기", stay: true, run: r => window.open(r["대표 공고"], "_blank", "noopener") }] },
         { id: "posts", label: "채용공고", rows: () => (D().postings || []).map((p, i) => ({ ...p, id: `P${i}` })), note: "Notion 「대전·충남 일자별 채용정보」",
           columns: [["공고명", r => `<b>${e(r["공고명"])}</b><span class="rb-sub">${e(r["기업"])}</span>`], ["지역", r => e(r["지역"])], ["고용형태", r => e(r["고용형태"] || "원문 참조")], ["마감일", r => e(r["마감일"] || "-")]],
           text: r => `${r["공고명"]} ${r["기업"]} ${r["비고"]}`, title: r => e(r["공고명"]),
           fields: r => [["기업", e(r["기업"])], ["지역", e(r["지역"])], ["고용형태", e(r["고용형태"] || "원문 참조")], ["마감일", e(r["마감일"] || "-")], ["비고", e(r["비고"])], ["출처", link(r["출처"], "원문 ↗")]],
-          actions: [{ label: "원문 공고 열기", primary: true, run: r => window.open(r["출처"], "_blank", "noopener") }] }
-      ]
+          actions: [{ label: "원문 공고 열기", primary: true, stay: true, run: r => window.open(r["출처"], "_blank", "noopener") }] }
+    ];
+    const byId = Object.fromEntries(tabs.map(t => [t.id, t]));
+    home = R.mount({
+      service: "q3", title: "구인기업 발굴 목록",
+      desc: `Notion 기업 DB ${D().rows.length}개사 · 채용공고 ${(D().postings || []).length}건 · 최근 수집 ${R.fmt(D().fetchedAt)}`,
+      cta: [{ label: "⟳ 지금 수집", stay: true, run: () => CollectNow.now({ target: "q3", label: "Q3 Notion 기업 DB", file: "data/companies.js", varName: "Q3_DATA",
+          stamp: d => d.fetchedAt, onDone: async () => { chipCtl?.render(); home.render(); } }) },
+        { label: "＋ 새 분석 등록", primary: true, run: () => go(1) }],
+      tabs: [byId.history, byId.corps, byId.posts]
     });
   }
 

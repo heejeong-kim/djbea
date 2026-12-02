@@ -6,6 +6,7 @@
   Q2 중장년 경력전환 : q2_midcareer_webview/data/sources.json 대상 → 네이버 검색 API 웹 검색
                        → data/collected/YYYY-MM-DD.json(회차 보관) + data/q2-data.js(웹뷰용)
   Q3 기업 발굴       : Notion 페이지(20261204 구인정보 파싱)의 '기업 DB'+'일자별 채용정보' 조회 → data/companies.js(웹뷰용)
+  Q4 구직자 상담    : data/surveys.json(웹뷰에서 저장·내보낸 설문) → data/surveys.js
   Q1 구인·구직 매칭  : 같은 Notion 공고 + q1_matching_webview/data/sources.json 네이버 웹 검색
                        → 공고 정규화(직무·지역·급여·경력·학력·자격·마감) → data/jobs.json + data/jobs.js
                        구직자: data/seekers.json(웹뷰에서 저장·내보낸 파일) → data/seekers.js
@@ -34,6 +35,7 @@ AUTO = HERE.parent                                   # …/_workflow_auto
 Q2_DIR = AUTO / "q2_midcareer_webview" / "data"
 Q3_DIR = AUTO / "q3_company_webview" / "data"
 Q1_DIR = AUTO / "q1_matching_webview" / "data"
+Q4_DIR = AUTO / "q4_counsel_webview" / "data"
 KST = timezone(timedelta(hours=9))
 NAVER_API = os.environ.get("NAVER_API_BASE", "https://openapi.naver.com/v1/search")
 NOTION_API = os.environ.get("NOTION_API_BASE", "https://api.notion.com/v1")
@@ -305,8 +307,13 @@ if __name__ == "__main__":
     load_env()
     only = sys.argv[1] if len(sys.argv) > 1 else "all"      # all | q1 | q2 | q3
     failed = False
+    # 웹뷰에서 저장한 JSON → 웹뷰용 JS (키 없이 항상 실행)
+    print(f"[Q1] 구직자 {q1_jobs.build_seekers(Q1_DIR, write_js)}명 → seekers.js")
+    if (Q4_DIR / "surveys.json").exists():
+        sv = json.loads((Q4_DIR / "surveys.json").read_text(encoding="utf-8"))
+        write_js(Q4_DIR / "surveys.js", "Q4_SURVEYS", sv)
+        print(f"[Q4] 구직자 설문 {len(sv.get('surveys', []))}건 → surveys.js")
     if only in ("all", "q1"):
-        print(f"[Q1] 구직자 {q1_jobs.build_seekers(Q1_DIR, write_js)}명 → seekers.js")
         try:
             collect_q1()
         except Exception as e:

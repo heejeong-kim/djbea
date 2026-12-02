@@ -84,3 +84,14 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); box-sh
 .loading-steps li { border-radius: 16px; background: #faf9ff; }
 .toast { border-radius: 999px; background: var(--text); }
 .review-table, .batch-table { border-radius: 18px; overflow: hidden; }
+
+/* 저장된 구직자(JSON) 바 */
+.saved-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 14px 16px; margin: 4px 0 18px; border-radius: 20px; background: linear-gradient(135deg, var(--primary-soft), #ecfbf7); }
+.saved-bar .saved-pick { white-space: nowrap; display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; color: var(--text); margin: 0; }
+.saved-bar select { min-width: 240px; height: 38px; padding: 0 12px; border-radius: 999px; background: #fff; font-size: 13.5px; }
+.saved-bar .btn-line { border-radius: 999px; font-size: 13px; padding: 7px 14px; background: #fff; cursor: pointer; }
+.saved-bar .btn-line.is-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+.saved-status { font-size: 12.5px; color: var(--sub); }
+.saved-status .ok { color: var(--green); }
+.saved-tools { display: flex; gap: 6px; margin-left: auto; }
+.saved-note { flex-basis: 100%; margin: 2px 0 0; font-size: 12px; color: var(--muted); }

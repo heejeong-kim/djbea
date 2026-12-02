@@ -77,7 +77,7 @@
   }
 
   function fillPreset(d) {
-    fill(d);
+    fill(d); currentId = ""; renderSaved();
     toast(`샘플 '${d.name}' 정보를 불러옴`);
   }
 
@@ -154,41 +154,99 @@
     saveRecord(raw, result);
   }
 
-  /* ---------- 조회·등록 목록(공용 Records) ----------
-     · 상담 리포트 이력: 리포트를 만들 때마다 기록
-     · 등록 구직자(설문): 이름+연령대 기준으로 최신 설문을 보관(브라우저) */
-  const SKEY = "q4.surveys.v1";
-  const surveys = () => { try { return JSON.parse(localStorage.getItem(SKEY) || "[]"); } catch { return []; } };
-  function saveRecord(raw, r) {
-    const p = r.profile, now = new Date().toISOString();
-    const summary = { name: p.name || "이름 미입력", ageGroup: p.ageGroup, education: p.education, recentJob: p.career.recentJob, years: p.career.years,
+  /* ---------- 구직자 설문 JSON 저장소 + 조회·등록 목록 ----------
+     · 등록 구직자(설문): data/surveys.json(파일) + 브라우저 저장 + data 폴더 직접 저장(JsonStore)
+     · 상담 리포트 이력: 리포트를 만들 때마다 브라우저에 기록(Records) */
+  const store = JsonStore.create({ name: "surveys", varName: "Q4_SURVEYS", listKey: "surveys", localKey: "q4.surveys.v2", idPrefix: "V",
+    title: "Q4 구직자 상담 설문", folderHint: "q4_counsel_webview/data" });
+  let currentId = "";
+  const sameSeeker = (raw) => (x) => x.raw?.name === raw.name && x.raw?.ageGroup === raw.ageGroup;
+
+  // 설문 원본(raw) → 목록용 요약(분석 결과 포함). 같은 설문은 다시 계산하지 않음
+  const sumCache = new Map();
+  function summaryOf(raw, r) {
+    const key = JSON.stringify(raw);
+    if (!r && sumCache.has(key)) return sumCache.get(key);
+    r = r || Analyzer.run(raw);
+    const p = r.profile;
+    const v = { name: p.name || raw.name || "이름 미입력", ageGroup: p.ageGroup, education: p.education, recentJob: p.career.recentJob, years: p.career.years,
       wishes: p.wishes, certs: p.certs, top: r.ranks.slice(0, 3).map(j => ({ name: j.name, score: j.score })), readiness: r.readiness.total, peerCount: r.peerCount };
-    Records.log("q4", { dedupeKey: JSON.stringify(raw), raw, ...summary });
-    const list = surveys(), id = `${summary.name}|${summary.ageGroup}`, prev = list.find(x => x.id === id);
-    const item = { id, raw, ...summary, createdAt: prev?.createdAt || now, updatedAt: now, reports: (prev?.reports || 0) + 1 };
-    try { localStorage.setItem(SKEY, JSON.stringify([item, ...list.filter(x => x.id !== id)].slice(0, 200))); } catch { /* 저장 불가 환경 */ }
+    sumCache.set(key, v); return v;
   }
+
+  async function saveSurvey(raw, withReport) {
+    if (!raw.name?.trim()) { toast("이름(비식별)을 입력해야 저장됨"); return null; }
+    const all = store.all();
+    const prev = (currentId && all.find(x => x.id === currentId)) || all.find(sameSeeker(raw));
+    const { item, where } = await store.save({ id: prev?.id, raw, reports: (prev?.reports || 0) + (withReport ? 1 : 0) });
+    currentId = item.id; renderSaved(); home?.render();
+    return { item, where };
+  }
+
+  function saveRecord(raw, r) {
+    Records.log("q4", { dedupeKey: JSON.stringify(raw), raw, ...summaryOf(raw, r) });
+    saveSurvey(raw, true);
+  }
+
+  // 설문 상단 '저장된 구직자' 바
+  function renderSaved() {
+    const list = store.all(), st = store.status();
+    $("#surveySelect").innerHTML = `<option value="">— 선택 (${list.length}명) —</option>` + list.map(x =>
+      `<option value="${x.id}" ${x.id === currentId ? "selected" : ""}>${esc(x.raw?.name || "이름 없음")} · ${esc(x.raw?.ageGroup || "")} · ${esc(x.raw?.recentJob || "")}${x._from === "local" ? " (브라우저)" : ""}</option>`).join("");
+    $("#surveyStatus").innerHTML = st.connected ? `<b class="ok">● data 폴더 연결됨</b> 저장 시 surveys.json 갱신`
+      : `파일 ${st.file}명 · 브라우저 ${st.local}명${st.local ? " <b>(파일 미반영 → 내보내기)</b>" : ""}`;
+  }
+  function bindSaved() {
+    $("#surveySelect").addEventListener("change", e => {
+      const x = store.all().find(v => v.id === e.target.value); if (!x) return;
+      fill(x.raw); currentId = x.id; renderSaved(); toast(`'${x.raw.name}' 님 설문을 불러옴`);
+    });
+    $("#btnSurveyNew").addEventListener("click", () => { fill({}); currentId = ""; renderSaved(); toast("새 구직자 설문을 입력하세요"); });
+    $("#btnSurveySave").addEventListener("click", async () => {
+      const r = await saveSurvey(readForm(), false);
+      if (r) toast(r.where === "file" ? `'${r.item.raw.name}' 저장 · data/surveys.json 갱신` : `'${r.item.raw.name}' 브라우저에 저장 · 파일 반영은 JSON 내보내기`);
+    });
+    $("#btnSurveyExport").addEventListener("click", () => { store.exportJson(); toast("surveys.json을 내려받음 — q4_counsel_webview/data에 교체"); });
+    $("#surveyImport").addEventListener("change", async e => {
+      const f = e.target.files[0]; if (!f) return;
+      try { const n = await store.importJson(f); renderSaved(); toast(`구직자 설문 ${n}건을 불러옴`); } catch (err) { toast(`불러오기 실패: ${err.message}`); }
+      e.target.value = "";
+    });
+    $("#btnSurveyFolder").addEventListener("click", async () => {
+      try { const n = await store.connectFolder(); renderSaved(); toast(`'${n}' 폴더에 surveys.json 저장 연결됨`); }
+      catch (err) { if (err.name !== "AbortError") toast(err.message); }
+    });
+    ["#btnNew", "#btnReset"].forEach(id => $(id)?.addEventListener("click", () => { currentId = ""; setTimeout(renderSaved, 0); }));
+  }
+
+  let home = null;
   function mountRecords() {
     const R = Records, e = R.esc;
-    const reopen = (r) => { fill(r.raw); setTimeout(() => form.requestSubmit(), 50); };
-    const edit = (r) => { fill(r.raw); go(1); toast(`'${r.name}' 설문을 불러왔습니다`); };
+    const reopen = (r) => { fill(r.raw); currentId = r.surveyId || ""; renderSaved(); setTimeout(() => form.requestSubmit(), 50); };
+    const edit = (r) => { fill(r.raw); currentId = r.surveyId || ""; renderSaved(); go(1); toast(`'${r.name}' 설문을 불러옴`); };
+    const surveys = () => store.all().map(x => ({ ...summaryOf(x.raw), ...x, surveyId: x.id }));
     const base = [["구직자", r => `<b>${e(r.name)}</b><span class="rb-sub">${e(r.ageGroup)} · ${e(r.education)}</span>`],
       ["최근 직무 · 경력", r => `${e(r.recentJob)} · ${r.years}년`], ["추천 1순위", r => r.top[0] ? `${e(r.top[0].name)}<span class="rb-sub">적합도 ${r.top[0].score}</span>` : "-"], ["준비도", r => `${r.readiness}점`]];
     const fields = r => [["연령대 · 학력", `${e(r.ageGroup)} · ${e(r.education)}`], ["최근 직무", `${e(r.recentJob)} ${r.years}년`], ["자격증", e((r.certs || []).join(", ") || "-")],
       ["희망 직무", e((r.wishes || []).join(", ") || "-")], ["추천 직업군", r.top.map((t, i) => `${i + 1}. ${e(t.name)} · ${t.score}`).join("<br>")], ["준비도", `${r.readiness}점`], ["유사 구직자", `${r.peerCount}명 비교`]];
-    R.mount({
-      service: "q4", title: "Q4 조회·등록 목록",
-      tabs: [
+    const tabs = [
         { id: "history", label: "상담 리포트 이력", history: true, note: "AI 분석으로 리포트를 만들 때마다 기록됨",
           columns: [["조회 일시", r => R.fmt(r.at)], ...base], text: r => `${r.name} ${r.recentJob} ${(r.wishes || []).join(" ")}`,
           title: r => `${e(r.name)} 님 상담 사전 리포트`, fields,
           actions: [{ label: "리포트 다시 보기", primary: true, run: reopen }, { label: "설문 불러와 수정", run: edit }] },
-        { id: "surveys", label: "등록 구직자(설문)", rows: surveys, note: "이름+연령대 기준 최신 설문 · 이 브라우저에 보관",
-          columns: [...base, ["등록 · 수정", r => `${R.fmt(r.updatedAt)}<span class="rb-sub">리포트 ${r.reports}회</span>`]],
+        { id: "surveys", label: "등록 구직자(설문)", rows: surveys, note: "data/surveys.json + 이 브라우저에 저장한 설문(이름+연령대 기준 최신본)",
+          columns: [...base, ["저장 · 수정", r => `${r._from === "local" ? "브라우저" : "파일"}<span class="rb-sub">${R.fmt(r.updatedAt)} · 리포트 ${r.reports || 0}회</span>`]],
           text: r => `${r.name} ${r.recentJob} ${(r.certs || []).join(" ")} ${(r.wishes || []).join(" ")}`, title: r => `${e(r.name)} 님 설문`,
-          fields: r => [...fields(r), ["최초 등록", R.fmt(r.createdAt)], ["최근 수정", R.fmt(r.updatedAt)]],
-          actions: [{ label: "리포트 보기", primary: true, run: reopen }, { label: "설문 불러와 수정", run: edit }] }
+          fields: r => [...fields(r), ["최초 등록", R.fmt(r.createdAt)], ["최근 수정", R.fmt(r.updatedAt)], ["저장 위치", r._from === "local" ? "브라우저(파일 미반영)" : "data/surveys.json"]],
+          actions: [{ label: "리포트 보기", primary: true, run: reopen }, { label: "설문 불러와 수정", run: edit },
+            { label: "이 구직자 삭제", stay: true, run: async r => { if (!confirm(`'${r.name}' 설문을 삭제할까요?`)) return; await store.remove(r.surveyId); if (currentId === r.surveyId) currentId = ""; renderSaved(); home?.render(); toast("삭제했습니다"); } }] }
       ]
+    const byId = Object.fromEntries(tabs.map(t => [t.id, t]));
+    home = R.mount({
+      service: "q4", title: "구직자 상담 목록",
+      desc: `등록 구직자(설문) ${store.all().length}명 · 상담 리포트 이력은 이 브라우저에 저장 · 설문은 data/surveys.json`,
+      cta: [{ label: "＋ 새 상담 설문 등록", primary: true, run: () => { fill({}); currentId = ""; renderSaved(); go(1); } }],
+      tabs: [byId.surveys, byId.history]
     });
   }
 
@@ -275,7 +333,10 @@
   }
 
   init();
-  mountRecords();
+  bindSaved();
+  // 예전(브라우저 전용) 보관분을 새 저장소로 옮긴 뒤 파일 목록 불러오기
+  store.migrate("q4.surveys.v1", x => ({ id: `V${Math.random().toString(36).slice(2, 9).toUpperCase()}`, raw: x.raw, reports: x.reports || 1, createdAt: x.createdAt, updatedAt: x.updatedAt }));
+  store.load().then(() => { renderSaved(); mountRecords(); });
   // 파일 등록 모듈에서 사용하는 공개 API
   window.CounselApp = { fill, setMode, toast, analyze: () => form.requestSubmit() };
   if (typeof FileImport !== "undefined") FileImport.init();

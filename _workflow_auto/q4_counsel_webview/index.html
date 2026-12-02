@@ -44,6 +44,20 @@
             </div>
           </div>
 
+          <!-- 저장된 구직자(JSON) -->
+          <div class="saved-bar">
+            <label class="saved-pick">저장된 구직자 <select id="surveySelect"></select></label>
+            <button type="button" class="btn-line" id="btnSurveyNew">새 구직자</button>
+            <button type="button" class="btn-line is-primary" id="btnSurveySave">JSON에 저장</button>
+            <span class="saved-status" id="surveyStatus"></span>
+            <span class="saved-tools">
+              <button type="button" class="btn-line" id="btnSurveyExport">JSON 내보내기</button>
+              <label class="btn-line">JSON 불러오기<input type="file" id="surveyImport" accept=".json,application/json" hidden /></label>
+              <button type="button" class="btn-line" id="btnSurveyFolder">data 폴더 연결</button>
+            </span>
+            <p class="saved-note">AI 분석을 시작하면 설문이 자동 저장됨 · 공개 저장소이므로 이름은 비식별(김OO)로, 연락처 등 개인정보는 입력하지 않음</p>
+          </div>
+
           <!-- 입력 방식 선택 -->
           <div class="input-mode" id="inputMode" role="tablist">
             <button type="button" data-mode="manual" class="is-on"><span>✍️</span>직접 입력<small>상담 예약 설문 작성</small></button>
@@ -235,6 +249,9 @@
   <script src="js/data.js"></script>
   <script src="js/analyzer.js"></script>
   <script src="js/fileImport.js"></script>
+  <script src="../shared/data-loader.js"></script>
+  <script src="../shared/json-store.js"></script>
+  <script src="data/surveys.js"></script>
   <script src="../shared/records.js"></script>
   <script src="js/app.js"></script>
 </body>

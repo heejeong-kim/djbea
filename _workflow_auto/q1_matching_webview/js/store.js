@@ -23,14 +23,15 @@ const SeekerStore = (() => {
   const readLocal = () => { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { return []; } };
   const writeLocal = (list) => { try { localStorage.setItem(KEY, JSON.stringify(list)); return true; } catch { return false; } };
 
+  const ts = (v) => Date.parse(v) || 0;                   // 시간대 표기가 달라도(+09:00 · Z) 실제 시각으로 비교
   /** 파일(seekers.js) + 브라우저 보관분을 id 기준으로 합침(최근 수정본 우선) */
   function all() {
     const map = new Map();
     [...fileSeekers.map(s => ({ ...s, _from: "file" })), ...readLocal().map(s => ({ ...s, _from: "local" }))].forEach(s => {
       const cur = map.get(s.id);
-      if (!cur || String(s.updatedAt) > String(cur.updatedAt)) map.set(s.id, s);
+      if (!cur || ts(s.updatedAt) > ts(cur.updatedAt)) map.set(s.id, s);
     });
-    return [...map.values()].filter(s => !s._deleted).sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
+    return [...map.values()].filter(s => !s._deleted).sort((a, b) => ts(b.updatedAt) - ts(a.updatedAt));
   }
 
   async function load() {
@@ -47,7 +48,8 @@ const SeekerStore = (() => {
 
   /** 저장: id 없으면 새로 부여. 폴더가 연결돼 있으면 파일에도 기록 */
   async function save(s) {
-    const now = new Date().toISOString();
+    const prev = s.id ? all().find(x => x.id === s.id) : null;
+    const now = new Date(Math.max(Date.now(), ts(prev?.updatedAt) + 1000)).toISOString();   // 수정본이 항상 최신이 되도록
     const item = { ...clean(s), id: s.id || `S${Date.now().toString(36).toUpperCase()}`, createdAt: s.createdAt || now, updatedAt: now };
     const local = readLocal().filter(x => x.id !== item.id);
     local.push(item);
