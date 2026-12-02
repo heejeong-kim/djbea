@@ -30,8 +30,7 @@
         <div class="step" data-step="3"><b>3</b><span>추천 결과</span></div>
       </nav>
       <div class="topbar-meta">
-        <button type="button" class="btn btn-ghost btn-mini" id="btnBoard">▦ 매칭 보드</button>
-        <a class="back-link" href="../../index.html#qa">← 교육 페이지</a>
+        <button type="button" class="btn btn-ghost btn-mini" id="btnBoard">← 매칭 보드</button>
         <span class="chip chip-green">실제 공고 · JSON 연동</span>
       </div>
     </header>
@@ -39,10 +38,11 @@
     <!-- ===== 첫 화면 : 구인·구직 매칭 보드 ===== -->
     <main class="view" id="view-board">
       <section class="bd-head">
-        <div><h2>구인·구직 매칭 보드</h2><p id="bdMeta"></p></div>
+        <div><h2 id="bdTitle">구인·구직 매칭 보드</h2><p id="bdMeta"></p></div>
         <div class="bd-cta">
-          <button type="button" class="btn btn-ghost" data-bd="collect">⟳ 지금 수집</button>
-          <button type="button" class="btn btn-ghost" data-bd="history">🕘 조회 이력</button>
+          <button type="button" class="btn btn-ghost bd-back" data-bd="back">← 목록</button>
+          <button type="button" class="btn bd-collect" data-bd="collect" title="고용24·Notion·웹에서 채용공고 데이터를 새로 불러옴"><span class="bd-collect-ic">⟳</span><span>지금 수집<small>공고 데이터 호출</small></span></button>
+          <span class="bd-sep" aria-hidden="true"></span>
           <button type="button" class="btn btn-ghost" data-bd="new">＋ 구직자 등록</button>
           <button type="button" class="btn btn-primary" data-bd="auto">⚡ 자동 매칭</button>
         </div>

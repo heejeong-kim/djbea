@@ -126,10 +126,9 @@
     // 첫 화면 = 구인·구직 매칭 보드
     await Board.mount({
       jobs: () => state.jobs, meta: () => state.meta, norm, toast, go,
-      analyze: (s, jobId) => { if (!s) return; fill(s, true); state.pendingMsg = jobId || ""; form.requestSubmit(); },
+      analyze: (s, jobId, section) => { if (!s) return; fill(s, true); state.pendingMsg = jobId || ""; state.pendingSection = jobId ? "msg" : (section || ""); form.requestSubmit(); },
       edit: (s) => { if (!s) return; fill(s); go(1); },
       create: () => { form.reset(); clearState(); go(1); toast("새 구직자를 입력하세요"); },
-      history: () => home.show(),
       collect
     });
     $("#btnBoard").addEventListener("click", () => Board.show());
@@ -289,7 +288,9 @@
     });
     setTimeout(() => {
       renderResult(); go(3);
-      if (state.pendingMsg) { state.pendingMsg = ""; setTimeout(() => $("#outTabs").scrollIntoView({ behavior: "smooth", block: "start" }), 120); }
+      const sec = state.pendingSection || (state.pendingMsg ? "msg" : ""); state.pendingMsg = ""; state.pendingSection = "";
+      const target = { summary: "#seekerSummary", top: "#topCards", rank: "#rankTable", msg: "#outTabs" }[sec];
+      if (target) setTimeout(() => { const el = $(target).closest(".panel") || $(target); el.scrollIntoView({ behavior: "smooth", block: "start" }); el.classList.add("is-flash"); setTimeout(() => el.classList.remove("is-flash"), 1400); }, 160);
     }, items.length * 380 + 300);
   }
   function go(step) {

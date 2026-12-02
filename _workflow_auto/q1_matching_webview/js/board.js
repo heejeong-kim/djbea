@@ -21,10 +21,14 @@ const Board = (() => {
     "추천": "info", "연락 완료": "on", "지원": "on", "면접": "hot", "채용 확정": "done", "불발": "off" };
   const badge = (v) => `<span class="bd-badge ${ST_CLS[v] || ""}">${esc(v)}</span>`;
   const fmt = (d) => d ? new Date(d).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "-";
+  const fmtD = (d) => d ? new Date(d).toLocaleString("ko-KR", { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }) : "-";
+  // 매칭 이력: 생성·상태 변경을 날짜와 함께 기록(matches.json에 함께 저장)
+  const histOf = (m) => m.history?.length ? m.history : [{ at: m.createdAt, status: "추천", by: m.by }];
+  const histLine = (m) => histOf(m).map(h => `<span class="bd-h"><em>${esc(fmt(h.at))}</em>${esc(h.status)}${h.by ? `(${esc(h.by)})` : ""}</span>`).join('<i class="bd-h-arrow">→</i>');
 
   let A = null;                                    // app.js가 넘겨주는 기능(공고·구직자·분석 화면 열기 등)
   const Store = JsonStore.create({ name: "matches", varName: "Q1_MATCHES", listKey: "matches", localKey: "q1.matches.v1", idPrefix: "M", title: "Q1 매칭 현황" });
-  const st = { tab: "seekers", q: "", status: "", f2: "", sort: 0, detail: null, showAll: false, focus: "" };
+  const st = { tab: "jobs", q: "", status: "", f2: "", sort: 0, detail: null, showAll: false, focus: "" };
 
   /* ---------- 공고 상태 · D-day ---------- */
   const jobKey = (p) => `${p.company}|${p.title}`;           // 회차마다 id가 바뀔 수 있어 기업+공고명으로 식별
@@ -74,7 +78,8 @@ const Board = (() => {
   async function addMatch(s, r, by) {
     const p = r.posting, key = jobKey(p);
     if (findMatch(s.id, key)) return false;
-    await Store.save({ seekerId: s.id, jobKey: key, score: r.total, grade: r.grade, status: "추천", by,
+    const now = new Date().toISOString();
+    await Store.save({ seekerId: s.id, jobKey: key, score: r.total, grade: r.grade, status: "추천", by, matchedAt: now, history: [{ at: now, status: "추천", by }],
       seeker: { name: s.name, ageGroup: s.ageGroup }, job: { company: p.company, title: p.title, url: p.url, deadline: p.deadline, jobType: p.jobType, region: p.region } });
     return true;
   }
@@ -82,7 +87,7 @@ const Board = (() => {
     for (const id of ids) { const s = seekerBy(id); if (s && (!s.status || s.status === "구직중" || s.status === "상담중")) await setSeekerStatus(s, "매칭 진행"); }
   }
   async function setMatchStatus(m, v) {
-    await Store.save({ ...m, status: v });
+    await Store.save({ ...m, status: v, history: [...histOf(m), { at: new Date().toISOString(), status: v, by: "담당자" }] });
     const s = seekerBy(m.seekerId);
     if (v === "채용 확정" && s && s.status !== "취업 완료") { await setSeekerStatus(s, "취업 완료"); A.toast(`'${s.name}' 상태를 취업 완료로 바꿨습니다`); }
   }
@@ -106,7 +111,11 @@ const Board = (() => {
   /* ---------- 화면 ---------- */
   function show() { A.go("board"); render(); }
   function render() {
-    renderKpis();
+    const d = st.detail;
+    $("#bdKpis").style.display = d ? "none" : "";
+    document.body.classList.toggle("is-bd-detail", !!d);
+    $("#bdTitle").textContent = !d ? "구인·구직 매칭 보드" : d.type === "s" ? "구직자 정보" : "구인 공고 정보";
+    if (!d) renderKpis();
     $("#bdMain").innerHTML = st.detail ? (st.detail.type === "s" ? seekerDetail() : jobDetail()) : listView();
     if (!st.detail) renderTable();
     if (st.focus) {
@@ -114,6 +123,7 @@ const Board = (() => {
       if (el) { el.scrollIntoView({ behavior: "smooth", block: "start" }); el.classList.add("is-flash"); setTimeout(() => el.classList.remove("is-flash"), 1400); }
     }
     const meta = A.meta();
+    if (d) { $("#bdMeta").textContent = d.type === "s" ? "구직자 정보 · 매칭된 공고(매칭일·이력) · 추천 공고 · AI 매칭 리포트" : "공고 정보 · 매칭된 구직자(매칭일·이력) · 추천 구직자"; return; }
     $("#bdMeta").textContent = `공고 수집 ${meta?.generatedAt ? fmt(meta.generatedAt) : "-"} · ${meta?.method || "GitHub Actions 주간 수집"} · 매칭 기록 ${matches().length}건(파일 ${Store.status().file} · 브라우저 ${Store.status().local})`;
   }
 
@@ -123,10 +133,10 @@ const Board = (() => {
     const noMatch = S.filter(s => ACTIVE_SEEKER.includes(seekerState(s)) && !mOfSeeker(s.id).some(live)).length;
     const ing = M.filter(m => ["연락 완료", "지원", "면접"].includes(m.status)).length;
     $("#bdKpis").innerHTML = `
-      <button type="button" class="bd-kpi" data-kpi="seekers|"><span>등록 구직자</span><b>${S.length}<small>명</small></b>
-        <em>구직중 ${cnt(S, seekerState, "구직중")} · 매칭 진행 ${cnt(S, seekerState, "매칭 진행")} · 취업 완료 ${cnt(S, seekerState, "취업 완료")}</em></button>
       <button type="button" class="bd-kpi" data-kpi="jobs|"><span>진행 중 구인 공고</span><b>${J.length}<small>건</small></b>
         <em>마감 임박(3일) ${cnt(J, j => jobState(j).label, "마감 임박")} · 상시 ${cnt(J, j => jobState(j).label, "상시 채용")}</em></button>
+      <button type="button" class="bd-kpi" data-kpi="seekers|"><span>등록 구직자</span><b>${S.length}<small>명</small></b>
+        <em>구직중 ${cnt(S, seekerState, "구직중")} · 매칭 진행 ${cnt(S, seekerState, "매칭 진행")} · 취업 완료 ${cnt(S, seekerState, "취업 완료")}</em></button>
       <button type="button" class="bd-kpi" data-kpi="matches|"><span>매칭</span><b>${M.length}<small>건</small></b>
         <em>추천 ${cnt(M, m => m.status, "추천")} · 진행 ${ing} · 채용 확정 ${cnt(M, m => m.status, "채용 확정")}</em></button>
       <button type="button" class="bd-kpi ${noMatch ? "alert" : ""}" data-kpi="seekers|매칭 없음"><span>매칭 없는 활성 구직자</span><b>${noMatch}<small>명</small></b>
@@ -135,11 +145,11 @@ const Board = (() => {
 
   /* --- 목록 --- */
   const TAB = {
-    seekers: { label: "구직자", statuses: [...SEEKER_ST, "매칭 없음"], f2: { label: "희망 직무 전체", opts: () => JOB_TYPES.map(j => j.name) },
-      sorts: ["최근 수정순", "추천 점수 높은순", "매칭 많은순", "이름순"] },
-    jobs: { label: "구인 공고", statuses: JOB_ST, f2: { label: "직무 전체", opts: () => [...new Set(jobs().map(j => j.jobType || "직무 미상"))] },
+    jobs: { no: 1, label: "구인 공고", statuses: JOB_ST, f2: { label: "직무 전체", opts: () => [...new Set(jobs().map(j => j.jobType || "직무 미상"))] },
       sorts: ["마감 임박순", "적합 구직자 많은순", "매칭 많은순", "급여 높은순", "기업명순"] },
-    matches: { label: "매칭 현황", statuses: MATCH_ST, f2: { label: "방식 전체", opts: () => ["자동", "수동"] },
+    seekers: { no: 2, label: "구직자", statuses: [...SEEKER_ST, "매칭 없음"], f2: { label: "희망 직무 전체", opts: () => JOB_TYPES.map(j => j.name) },
+      sorts: ["최근 수정순", "추천 점수 높은순", "매칭 많은순", "이름순"] },
+    matches: { no: 3, label: "매칭 현황", statuses: MATCH_ST, f2: { label: "방식 전체", opts: () => ["자동", "수동"] },
       sorts: ["최근 매칭순", "적합도 높은순", "마감 임박순"] }
   };
   function rowsOf(tab) {
@@ -171,7 +181,7 @@ const Board = (() => {
     const stOf = { seekers: seekerState, jobs: (j) => jobState(j).label, matches: (m) => m.status }[st.tab];
     const count = (v) => v === "매칭 없음" ? base.filter(s => ACTIVE_SEEKER.includes(seekerState(s)) && !mOfSeeker(s.id).some(live)).length : base.filter(x => stOf(x) === v).length;
     return `
-      <div class="bd-tabs">${Object.entries(TAB).map(([k, t]) => `<button type="button" data-tab="${k}" class="${st.tab === k ? "is-on" : ""}">${t.label}<b>${{ seekers: seekers().length, jobs: jobs().filter(openJob).length, matches: matches().length }[k]}</b></button>`).join("")}</div>
+      <div class="bd-tabs">${Object.entries(TAB).map(([k, t]) => `<button type="button" data-tab="${k}" class="${st.tab === k ? "is-on" : ""}"><i class="bd-tno">${t.no}</i>${t.label}<b>${{ seekers: seekers().length, jobs: jobs().filter(openJob).length, matches: matches().length }[k]}</b></button>`).join("")}</div>
       <div class="bd-cond">
         <input type="search" id="bdQ" placeholder="${{ seekers: "이름·직무·역량·자격 검색", jobs: "기업·공고·직무·지역 검색", matches: "구직자·기업·공고 검색" }[st.tab]}" value="${esc(st.q)}" />
         <select id="bdF2"><option value="">${T.f2.label}</option>${T.f2.opts().map(o => `<option ${o === st.f2 ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>
@@ -187,7 +197,7 @@ const Board = (() => {
     const mBtn = (list, open) => { const n = list.filter(live).length; return n ? `<button type="button" class="bd-n" data-open="${open}" data-focus="bdMatched">${n}건 ▸</button>` : `<span class="bd-zero">0</span>`; };
     let head, body;
     if (st.tab === "seekers") {
-      head = ["이름", "희망 직무", "거주 · 경력", "상태", "매칭", "추천 가능 공고", "수정"];
+      head = ["이름", "희망 직무", "거주 · 경력", "상태", "매칭", "추천 가능 공고", "AI 매칭 리포트", "수정"];
       body = rows.map(s => { const g = good(s); return `<tr data-open="s:${enc(s.id)}">
         <td><b>${esc(s.name)}</b><span class="sub">${esc(s.ageGroup)} · ${esc(s.education)}</span></td>
         <td>${esc((s.wish || []).join(", ") || "미입력")}</td>
@@ -195,6 +205,7 @@ const Board = (() => {
         <td>${badge(seekerState(s))}</td>
         <td>${mBtn(mOfSeeker(s.id), `s:${enc(s.id)}`)}</td>
         <td>${g.length ? `<b class="num">${g.length}건</b><span class="sub">최고 ${g[0].total}점 · ${esc(g[0].posting.company)}</span>` : `<span class="bd-zero">조건 충족 없음</span>`}</td>
+        <td>${s.wish?.length ? `<button type="button" class="btn btn-ghost btn-mini" data-bd="analyze" data-id="${esc(s.id)}">📊 리포트 보기</button>` : `<span class="bd-zero">희망 직무 없음</span>`}</td>
         <td class="num">${fmt(s.updatedAt)}</td></tr>`; });
     } else if (st.tab === "jobs") {
       head = ["기업 · 공고", "직무 · 지역", "급여", "상태", "D-day", "매칭", "적합 구직자"];
@@ -209,7 +220,7 @@ const Board = (() => {
     } else {
       head = ["매칭일", "구직자", "구인 공고", "D-day", "적합도", "방식", "진행 상태", ""];
       body = rows.map(m => { const j = jobBy(m.jobKey), js = jobState(j), s = seekerBy(m.seekerId); return `<tr data-open="s:${enc(m.seekerId)}" data-focus="bdMatched">
-        <td class="num">${fmt(m.createdAt)}</td>
+        <td class="num">${fmtD(m.matchedAt || m.createdAt)}</td>
         <td><a href="#" data-open="s:${enc(m.seekerId)}">${esc(s?.name || m.seeker?.name || "삭제된 구직자")}</a><span class="sub">${s ? badge(seekerState(s)) : ""}</span></td>
         <td><a href="#" data-open="j:${enc(m.jobKey)}">${esc(m.job?.company)}</a><span class="sub">${esc(m.job?.title)}</span></td>
         <td class="num">${badge(js.label)}<span class="sub">${esc(js.d)}</span></td>
@@ -222,6 +233,7 @@ const Board = (() => {
       <p class="bd-foot">조회 ${rows.length}건 · 행을 누르면 상세로 이동 · 「매칭 n건」을 누르면 매칭된 목록으로 바로 이동</p>`
       : `<div class="bd-empty">${st.tab === "matches" && !matches().length ? "아직 매칭이 없습니다. 상단 「⚡ 자동 매칭」을 누르거나 구직자·공고 상세에서 직접 매칭하세요." : "조건에 맞는 결과가 없습니다."}</div>`;
   }
+  const sortM = (list) => [...list].sort((a, b) => Date.parse(b.matchedAt || b.createdAt) - Date.parse(a.matchedAt || a.createdAt));
   const statusSelect = (m) => `<select class="bd-mst" data-mst="${esc(m.id)}">${MATCH_ST.map(v => `<option ${v === m.status ? "selected" : ""}>${v}</option>`).join("")}</select>`;
   const field = (k, v) => `<div class="bd-f"><span>${k}</span><div>${v}</div></div>`;
 
@@ -231,12 +243,11 @@ const Board = (() => {
     const mine = mOfSeeker(s.id), all = recs(s), list = (st.showAll ? all : all.filter(r => !r.blockers.length && r.total >= minOf(s))).slice(0, 15);
     return `
       <div class="bd-dhead">
-        <button type="button" class="btn btn-ghost btn-mini" data-bd="back">← 목록</button>
-        <div class="bd-dtitle"><small>구직자 상세</small><h3>${esc(s.name)} ${badge(seekerState(s))}</h3><p>${esc(s.ageGroup)} · ${esc(s.education)} · ${esc(s.region)} · 희망 ${esc((s.wish || []).join(" > ") || "미입력")}</p></div>
+        <div class="bd-dtitle"><h3>${esc(s.name)} ${badge(seekerState(s))}</h3><p>${esc(s.ageGroup)} · ${esc(s.education)} · ${esc(s.region)} · 희망 ${esc((s.wish || []).join(" > ") || "미입력")}</p></div>
         <div class="bd-dact">
           <label>상태 <select data-sst="${esc(s.id)}">${SEEKER_ST.map(v => `<option ${v === seekerState(s) ? "selected" : ""}>${v}</option>`).join("")}</select></label>
           <button type="button" class="btn btn-ghost btn-mini" data-bd="edit" data-id="${esc(s.id)}">정보 수정</button>
-          <button type="button" class="btn btn-ghost btn-mini" data-bd="analyze" data-id="${esc(s.id)}">점수 근거·연락 메시지</button>
+
           <button type="button" class="btn btn-primary btn-mini" data-bd="auto-seeker" data-id="${esc(s.id)}">⚡ 이 구직자 자동 매칭</button>
         </div>
       </div>
@@ -246,13 +257,19 @@ const Board = (() => {
           ${field("희망 조건", `${s.salary ? `${s.salary}만원` : "급여 무관"} · ${esc(s.emp)} · ${s.shiftOk ? "교대 가능" : "주간"} · 통근 ${esc(s.commute)}`)}
           ${field("매칭 설정", `최소 ${minOf(s)}점 · TOP ${topOf(s)} · 우선순위 ${esc(s.priority)}`)}${field("메모", esc(s.memo || "-"))}
           ${field("등록 · 수정", `${fmt(s.createdAt)} · ${fmt(s.updatedAt)}`)}</section>
-        <section class="bd-card" id="bdMatched"><h4>매칭된 구인 공고 <b class="num">${mine.filter(live).length}건</b>${mine.length > mine.filter(live).length ? ` <small>불발 ${mine.length - mine.filter(live).length}건 포함 표시</small>` : ""}</h4>
-          ${mine.length ? `<table class="bd-tbl mini"><thead><tr><th>공고</th><th>D-day</th><th>적합도</th><th>진행 상태</th><th></th></tr></thead><tbody>${mine.map(m => { const j = jobBy(m.jobKey), js = jobState(j); return `<tr>
+        <section class="bd-card" id="bdMatched"><h4>매칭된 구인 공고 · 매칭 이력 <b class="num">${mine.filter(live).length}건</b>${mine.length > mine.filter(live).length ? ` <small>불발 ${mine.length - mine.filter(live).length}건 포함 표시</small>` : ""}</h4>
+          ${mine.length ? `<table class="bd-tbl mini"><thead><tr><th>매칭일 · 방식</th><th>공고</th><th>D-day</th><th>적합도</th><th>진행 상태 · 이력</th><th></th></tr></thead><tbody>${sortM(mine).map(m => { const j = jobBy(m.jobKey), js = jobState(j); return `<tr>
+            <td class="num">${esc(fmtD(m.matchedAt || m.createdAt))}<span class="sub">${esc(m.by)} 매칭</span></td>
             <td><a href="#" data-open="j:${enc(m.jobKey)}"><b>${esc(m.job?.company)}</b></a><span class="sub">${esc(m.job?.title)}</span></td>
-            <td class="num">${badge(js.label)}<span class="sub">${esc(js.d)}</span></td><td class="num"><b>${m.score}점</b> ${esc(m.grade)}</td><td>${statusSelect(m)}</td>
+            <td class="num">${badge(js.label)}<span class="sub">${esc(js.d)}</span></td><td class="num"><b>${m.score}점</b> ${esc(m.grade)}</td><td>${statusSelect(m)}<span class="sub bd-hist">${histLine(m)}</span></td>
             <td class="nowrap"><button type="button" class="btn btn-ghost btn-mini" data-msg="${enc(s.id)}|${enc(m.jobKey)}" ${j ? "" : "disabled"}>📨 연락 메시지</button> <button type="button" class="bd-x" data-del="${esc(m.id)}" title="매칭 삭제">✕</button></td></tr>`; }).join("")}</tbody></table>`
             : `<div class="bd-empty sm">아직 매칭된 공고가 없습니다. 아래 추천 공고에서 「＋ 매칭」을 누르세요.</div>`}</section>
       </div>
+      <section class="bd-card bd-report"><h4>📊 AI 매칭 리포트 <small>현재 진행 중 공고 ${jobs().filter(openJob).length}건과 다시 비교해 4개 화면으로 보여 줌</small></h4>
+        ${s.wish?.length ? `<div class="bd-rlinks">${[["summary", "① 구직자 요약", "프로필 · 적용 가중치 · 상담 포인트"], ["top", "② 우선순위 추천 공고", "TOP 추천 카드 · 점수 근거"], ["rank", "③ 전체 공고 매칭 순위", "모든 공고 점수표 · CSV"], ["msg", "④ 연락 메시지 추천", "구직자 문자·메일 · 기업 추천 메일"]]
+          .map(([k, t, d]) => `<button type="button" data-report="${k}" data-id="${esc(s.id)}"><b>${t}</b><span>${d}</span></button>`).join("")}</div>`
+          : `<div class="bd-empty sm">희망 직무를 입력하면 리포트를 볼 수 있습니다.</div>`}
+      </section>
       <section class="bd-card"><h4>추천 구인 공고 <small>진행 중 공고 ${jobs().filter(openJob).length}건 비교 · ${st.showAll ? "전체 순위(필수조건 미충족 포함)" : `필수조건 충족 · ${minOf(s)}점 이상`}</small>
           <label class="bd-tog"><input type="checkbox" data-bd="showAll" ${st.showAll ? "checked" : ""}/> 필수조건 미충족·저점수 포함</label></h4>
         ${!s.wish?.length ? `<div class="bd-empty sm">희망 직무가 없어 매칭할 수 없습니다. 「정보 수정」에서 희망 직무를 입력하세요.</div>`
@@ -273,16 +290,14 @@ const Board = (() => {
     const mine = mOfJob(st.detail.key);
     if (!j) {
       const snap = mine[0]?.job;
-      return `<div class="bd-dhead"><button type="button" class="btn btn-ghost btn-mini" data-bd="back">← 목록</button>
-        <div class="bd-dtitle"><small>구인 공고 상세</small><h3>${esc(snap?.company || "공고")} ${badge("공고 종료")}</h3><p>${esc(snap?.title || "")} · 이번 수집 목록에 없는 공고(마감 또는 삭제)</p></div></div>
+      return `<div class="bd-dhead"><div class="bd-dtitle"><h3>${esc(snap?.company || "공고")} ${badge("공고 종료")}</h3><p>${esc(snap?.title || "")} · 이번 수집 목록에 없는 공고(마감 또는 삭제)</p></div></div>
         <section class="bd-card" id="bdMatched"><h4>매칭된 구직자 <b class="num">${mine.length}건</b></h4>${matchedSeekers(mine, null)}</section>`;
     }
     const js = jobState(j), yr = (v) => v ? `${v[0]}~${v[1] >= 40 ? "" : v[1]}년` : "원문 확인";
     const fits = fitSeekers(j, st.showAll), list = (st.showAll ? fits : fits.filter(x => !x.r.blockers.length && x.r.total >= minOf(x.s))).slice(0, 15);
     return `
       <div class="bd-dhead">
-        <button type="button" class="btn btn-ghost btn-mini" data-bd="back">← 목록</button>
-        <div class="bd-dtitle"><small>구인 공고 상세</small><h3>${esc(j.company)} ${badge(js.label)} <span class="bd-dday ${js.label === "마감 임박" ? "hot" : ""}">${esc(js.d)}</span></h3><p>${esc(j.title)}</p></div>
+        <div class="bd-dtitle"><h3>${esc(j.company)} ${badge(js.label)} <span class="bd-dday ${js.label === "마감 임박" ? "hot" : ""}">${esc(js.d)}</span></h3><p>${esc(j.title)}</p></div>
         <div class="bd-dact">
           <a class="btn btn-ghost btn-mini" href="${esc(j.url)}" target="_blank" rel="noopener">원문 공고 ↗</a>
           <button type="button" class="btn btn-primary btn-mini" data-bd="auto-job">⚡ 이 공고 자동 매칭(TOP 5)</button>
@@ -295,7 +310,7 @@ const Board = (() => {
           ${field("필수 · 우대 자격", `${esc(j.certsReq.join(", ") || "-")} / ${esc(j.certsPref.join(", ") || "-")}`)}
           ${field("나이 · 제한", `${j.age ? `만 ${j.age[0]}~${j.age[1]}세` : "-"}${j.restricted ? ` · ${esc(j.restricted)}` : ""}`)}
           ${field("마감", `${esc(j.deadline || "미기재")} · ${esc(js.d)}`)}${field("출처", `${esc(j.channel)} · ${esc(j.source)}`)}${field("비고", esc(j.note || "-"))}</section>
-        <section class="bd-card" id="bdMatched"><h4>매칭된 구직자 <b class="num">${mine.filter(live).length}명</b></h4>${matchedSeekers(mine, j)}</section>
+        <section class="bd-card" id="bdMatched"><h4>매칭된 구직자 · 매칭 이력 <b class="num">${mine.filter(live).length}명</b> <small>matches.json 저장</small></h4>${matchedSeekers(mine, j)}</section>
       </div>
       <section class="bd-card"><h4>추천 구직자 <small>${st.showAll ? "등록 구직자 전체 순위" : "활성 구직자 중 필수조건 충족 · 개인별 최소 적합도 이상"}</small>
           <label class="bd-tog"><input type="checkbox" data-bd="showAll" ${st.showAll ? "checked" : ""}/> 미충족·비활성 구직자 포함</label></h4>
@@ -311,9 +326,10 @@ const Board = (() => {
   }
   function matchedSeekers(mine, j) {
     if (!mine.length) return `<div class="bd-empty sm">아직 매칭된 구직자가 없습니다. 아래 추천 구직자에서 「＋ 매칭」을 누르세요.</div>`;
-    return `<table class="bd-tbl mini"><thead><tr><th>구직자</th><th>적합도</th><th>진행 상태</th><th></th></tr></thead><tbody>${mine.map(m => { const s = seekerBy(m.seekerId); return `<tr>
+    return `<table class="bd-tbl mini"><thead><tr><th>매칭일 · 방식</th><th>구직자</th><th>적합도</th><th>진행 상태 · 이력</th><th></th></tr></thead><tbody>${sortM(mine).map(m => { const s = seekerBy(m.seekerId); return `<tr>
+      <td class="num">${esc(fmtD(m.matchedAt || m.createdAt))}<span class="sub">${esc(m.by)} 매칭</span></td>
       <td><a href="#" data-open="s:${enc(m.seekerId)}"><b>${esc(s?.name || m.seeker?.name)}</b></a><span class="sub">${s ? badge(seekerState(s)) : "삭제된 구직자"}</span></td>
-      <td class="num"><b>${m.score}점</b> ${esc(m.grade)}</td><td>${statusSelect(m)}</td>
+      <td class="num"><b>${m.score}점</b> ${esc(m.grade)}</td><td>${statusSelect(m)}<span class="sub bd-hist">${histLine(m)}</span></td>
       <td class="nowrap"><button type="button" class="btn btn-ghost btn-mini" data-msg="${enc(m.seekerId)}|${enc(m.jobKey)}" ${s && j ? "" : "disabled"}>📨 연락 메시지</button> <button type="button" class="bd-x" data-del="${esc(m.id)}" title="매칭 삭제">✕</button></td></tr>`; }).join("")}</tbody></table>`;
   }
 
@@ -344,6 +360,8 @@ const Board = (() => {
       }
       const msg = t.closest("[data-msg]")?.dataset.msg;
       if (msg) { const [sid, key] = msg.split("|").map(dec), s = seekerBy(sid), j = jobBy(key); if (s && j) A.analyze(s, j.id); return; }
+      const rp = t.closest("[data-report]");
+      if (rp) return A.analyze(seekerBy(rp.dataset.id), "", rp.dataset.report);
       const bd = t.closest("[data-bd]")?.dataset.bd;
       if (bd && bd !== "showAll") {
         if (bd === "back") { st.detail = null; return render(); }
@@ -353,7 +371,6 @@ const Board = (() => {
         if (bd === "edit") return A.edit(seekerBy(t.closest("[data-id]").dataset.id));
         if (bd === "analyze") return A.analyze(seekerBy(t.closest("[data-id]").dataset.id));
         if (bd === "new") return A.create();
-        if (bd === "history") return A.history();
         if (bd === "collect") return A.collect();
         if (bd === "export") return Store.exportJson();
       }
