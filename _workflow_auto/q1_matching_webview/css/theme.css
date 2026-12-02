@@ -1,0 +1,95 @@
+/* =========================================================
+   Q1 구인·구직 매칭 · 디자인 시스템 "Grid Console"
+   - 성격: 정확하게 비교하는 업무용 콘솔. 직각 모서리, 1px 그리드, 그림자 없음
+   - 서체: IBM Plex Sans KR(본문) · IBM Plex Mono(점수·숫자·코드)
+   - 색: 잉크 #161616 · 블루 60 #0f62fe · 회색 10 #f4f4f4
+   ========================================================= */
+:root {
+  --bg: #f4f4f4; --panel: #ffffff; --line: #e0e0e0; --text: #161616; --sub: #525252; --muted: #8d8d8d;
+  --primary: #0f62fe; --primary-soft: #edf5ff;
+  --green: #198038; --green-soft: #defbe6;
+  --red: #da1e28;   --red-soft: #fff1f1;
+  --blue: #0043ce;  --blue-soft: #d0e2ff;
+  --amber: #b28600; --amber-soft: #fcf4d6;
+  --violet: #6929c4; --violet-soft: #e8daff;
+  --radius: 0px; --shadow: none;
+  --mono: "IBM Plex Mono", "IBM Plex Sans KR", ui-monospace, monospace;
+}
+body { font-family: "IBM Plex Sans KR", "IBM Plex Sans", -apple-system, sans-serif; font-size: 14.5px; letter-spacing: 0; }
+
+/* 헤더: 화면 폭 전체 다크 바 */
+.topbar { background: #161616; color: #f4f4f4; height: 64px; margin: 0 -40px 32px; padding: 0 40px; border: 0; }
+.brand-badge { width: 40px; height: 40px; border-radius: 0; background: var(--primary); font-family: var(--mono); font-weight: 600; }
+.brand h1 { font-size: 17px; font-weight: 600; color: #f4f4f4; }
+.brand p { color: #a8a8a8; font-size: 12px; }
+a.brand:hover h1 { color: #78a9ff; }
+.step { border-radius: 0; background: transparent; border: 0; border-bottom: 2px solid #393939; color: #8d8d8d; padding: 10px 14px; }
+.step b { border-radius: 0; background: #393939; font-family: var(--mono); }
+.step.is-active { color: #fff; border-color: #78a9ff; }
+.step.is-active b { background: var(--primary); }
+.step.is-done { color: #42be65; border-color: #24a148; }
+.step.is-done b { background: #24a148; }
+.back-link, .topbar .btn-ghost { background: transparent; border-color: #525252; color: #c6c6c6; border-radius: 0; }
+.back-link:hover, .topbar .btn-ghost:hover { border-color: #78a9ff; color: #fff; background: #262626; }
+.topbar .chip-green { background: #044317; color: #6fdc8c; }
+.list-link b { color: #78a9ff; }
+
+/* 패널·제목 */
+.panel, .kpi, .loading-card, .tbl-wrap { border-radius: 0; box-shadow: none; }
+.panel { border-color: var(--line); }
+.panel-head h2 { font-size: 18px; font-weight: 600; }
+.panel-head h3 { font-size: 15px; font-weight: 600; }
+legend { color: var(--text); font-weight: 600; font-size: 13px; text-transform: none; }
+fieldset { border-top: 1px solid var(--line); }
+
+/* 버튼·칩·입력 */
+.btn { border-radius: 0; font-weight: 500; padding: 11px 18px; }
+.btn-mini { border-radius: 0; padding: 7px 12px; }
+.btn-primary:hover { background: #0353e9; }
+.btn-ghost { background: #fff; border-color: #8d8d8d; color: var(--text); }
+.btn-ghost:hover { background: #e8e8e8; border-color: #8d8d8d; color: var(--text); }
+.chip { border-radius: 2px; font-weight: 500; padding: 3px 8px; }
+.chip-gray { background: #e0e0e0; color: #393939; }
+input, select, textarea { border-radius: 0; background: #f4f4f4; border: 0; border-bottom: 1px solid #8d8d8d; }
+input:focus, select:focus, textarea:focus { box-shadow: none; outline: 2px solid var(--primary); outline-offset: -2px; background: #f4f4f4; }
+label { font-weight: 400; color: var(--sub); font-size: 12.5px; }
+.tag-picker button { border-radius: 2px; font-weight: 400; border-color: #c6c6c6; color: var(--text); }
+.tag-picker button.is-on { background: #161616; border-color: #161616; }
+.tag-picker button .ord { border-radius: 0; color: #161616; font-family: var(--mono); }
+.seg { border-radius: 0; border-color: #8d8d8d; }
+.seg button { font-weight: 500; }
+.seg button.is-on { background: #161616; }
+.seeker-select, .list-filters input, .list-filters select { border-radius: 0; background: #f4f4f4; border: 0; border-bottom: 1px solid #8d8d8d; }
+
+/* KPI·숫자: 모노 서체 */
+.kpi { padding: 20px; border: 1px solid var(--line); }
+.kpi span { font-weight: 400; font-size: 12.5px; }
+.kpi b { font-family: var(--mono); font-weight: 500; font-size: 30px; letter-spacing: -1px; }
+.tc-total b, .wb em, .fbar em, .mini-bar + b, .tc-rank b, .sd-top em { font-family: var(--mono); font-weight: 500; }
+.grade { border-radius: 0 !important; font-family: var(--mono); }
+
+/* 표 */
+.tbl th { background: #e0e0e0; color: var(--text); font-weight: 600; }
+.tbl td { border-bottom-color: #e0e0e0; }
+.tbl tr:hover td { background: #e8e8e8; }
+#seekerTable tbody tr.is-sel { background: var(--primary-soft); box-shadow: none; outline: 1px solid var(--primary); outline-offset: -1px; }
+#seekerTable tbody tr.is-sel td { background: var(--primary-soft); }
+
+/* 추천 카드·목록 */
+.tc, .db-item, .sd-job, .src-row, .co-item { border-radius: 0 !important; }
+.tc { box-shadow: none; }
+.tc-rank b { font-size: 26px; }
+.db-ch { color: var(--violet); } .db-ch.web { color: var(--green); }
+.from-chip { border-radius: 2px; }
+.store-status code, .note code { border-radius: 0; font-family: var(--mono); }
+
+/* 로딩·노트·프롬프트 */
+.spinner { border-radius: 50%; }
+.loading-steps li { border-radius: 0; font-weight: 400; }
+.note { border-radius: 0; background: #fcf4d6; color: #483700; }
+.prompt-box { border-radius: 0; background: #262626; color: #e0e0e0; }
+.toast { border-radius: 0; background: #393939; }
+.srv-chip { border-radius: 0 !important; }
+
+/* 등록 구직자 목록: 좌우 패널 상단 맞춤 */
+.list-layout > .panel + .panel { margin-top: 0; }

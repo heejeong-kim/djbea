@@ -1,0 +1,86 @@
+/* =========================================================
+   Q4 구직자 맞춤형 상담 · 디자인 시스템 "Soft Dialogue"
+   - 성격: 마주 앉아 대화하듯 편안한 상담 화면. 파스텔 배경, 크게 둥근 카드, 부드러운 그림자
+   - 서체: IBM Plex Sans KR(본문, 가벼운 굵기 위주) · IBM Plex Mono(JSON)
+   - 색: 바이올렛 #6d4aff · 민트 #14b8a6 · 라벤더 배경 #f6f4ff
+   ========================================================= */
+:root {
+  --bg: #f6f4ff; --panel: #ffffff; --line: #e9e4fb; --text: #241b4b; --sub: #5f5689; --muted: #9a92bf;
+  --primary: #6d4aff; --primary-soft: #efeaff;
+  --green: #0f9f8f; --green-soft: #def7f3;
+  --red: #e5537a;   --red-soft: #fde8ef;
+  --blue: #4c6ef5;  --blue-soft: #e8edff;
+  --amber: #e08a1e; --amber-soft: #fff1dc;
+  --radius: 26px;
+  --shadow: 0 2px 6px rgba(80, 60, 180, .05), 0 18px 40px rgba(80, 60, 180, .09);
+}
+html, body { background: linear-gradient(160deg, #f6f4ff 0%, #f3f8ff 45%, #eefaf6 100%) fixed; }
+body { font-family: "IBM Plex Sans KR", "IBM Plex Sans", -apple-system, sans-serif; }
+
+/* 헤더: 투명 바탕 + 둥근 알약 단계 */
+.topbar { border-bottom: 0; }
+.brand-badge { border-radius: 50%; background: linear-gradient(135deg, var(--primary), #14b8a6); box-shadow: 0 8px 20px rgba(109, 74, 255, .3); font-weight: 600; }
+.brand h1 { font-weight: 600; }
+.stepper { background: #fff; padding: 6px; border-radius: 999px; box-shadow: var(--shadow); gap: 4px; }
+.step { border: 0; background: transparent; font-weight: 500; }
+.step.is-active { background: var(--primary-soft); color: var(--primary); }
+.step.is-active b { background: var(--primary); }
+.step.is-done { color: var(--green); }
+.back-link { border-radius: 999px; border-color: transparent; background: #fff; box-shadow: var(--shadow); }
+
+/* 패널 */
+.panel { border: 0; border-radius: var(--radius); box-shadow: var(--shadow); padding: 28px; }
+.panel-head h2 { font-weight: 600; }
+.panel-head h3 { font-weight: 600; }
+.report-toolbar h2 { font-weight: 600; }
+
+/* 버튼·칩·입력 */
+.btn { border-radius: 999px; font-weight: 600; }
+.btn-primary { background: linear-gradient(135deg, var(--primary), #8b6dff); box-shadow: 0 8px 18px rgba(109, 74, 255, .28); border: 0; }
+.btn-primary:hover { filter: brightness(1.05); }
+.btn-ghost, .btn-line { border-radius: 999px; background: #fff; border-color: var(--line); color: var(--sub); }
+.btn-ghost:hover, .btn-line:hover { border-color: var(--primary); color: var(--primary); }
+.btn-mini { border-radius: 999px; }
+.chip { font-weight: 600; }
+input, select, textarea { border-radius: 16px; background: #faf9ff; border-color: var(--line); }
+input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 4px var(--primary-soft); background: #fff; }
+.tag { border-radius: 999px; background: #fff; border-color: var(--line); font-weight: 500; }
+.tag.is-on { background: var(--primary); border-color: var(--primary); }
+.segmented { border-radius: 999px; background: var(--primary-soft); border: 0; padding: 4px; }
+.segmented label { border-radius: 999px; }
+.segmented label:has(input:checked) { box-shadow: 0 4px 12px rgba(109, 74, 255, .25); }
+.preset-buttons button { border-radius: 999px; }
+
+/* 입력 방식·업로드 */
+.drop-zone { border-radius: 22px; border-color: #cfc4fb; background: #fbfaff; }
+.drop-icon { border-radius: 50%; background: linear-gradient(135deg, var(--primary), #14b8a6); }
+.format-chips span { border-radius: 999px; }
+.json-box { border-radius: 20px; background: #1d1640; }
+.json-box pre, .json-box code { font-family: "IBM Plex Mono", ui-monospace, monospace; color: #d7cffd; }
+.json-head { border-bottom-color: #2e2563; color: #a99ee0; }
+
+/* 리포트: 대화 카드처럼 */
+.profile-card .avatar { border-radius: 50%; background: linear-gradient(135deg, var(--primary), #14b8a6); font-weight: 600; }
+.profile-card h3 { font-weight: 600; }
+.profile-list div { border-top-color: var(--line); }
+.concern-box { border-radius: 18px; }
+.job-item { border: 0; border-radius: 20px; background: #faf9ff; }
+.job-item.top { background: linear-gradient(135deg, var(--primary-soft), #e9fbf7); box-shadow: 0 10px 24px rgba(109, 74, 255, .14); }
+.job-no { font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 600; }
+.job-score b { font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 600; }
+.bar { background: var(--primary-soft); }
+.bar i { background: linear-gradient(90deg, var(--primary), #14b8a6); }
+.job-tags span { border-radius: 999px; padding: 2px 10px; }
+.swot-box { border-radius: 22px; }
+.swot-box h4 b { border-radius: 50%; }
+.gauge { background: conic-gradient(var(--primary) calc(var(--v) * 1%), var(--primary-soft) 0); }
+.gauge b { font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 600; }
+.questions li { background: var(--primary-soft); padding: 10px 14px; border-radius: 18px 18px 18px 4px; list-style-position: inside; }
+.actions li b { border-radius: 999px; }
+
+/* 로딩·토스트 */
+.loading-card { border: 0; border-radius: 30px; box-shadow: var(--shadow); }
+.spinner { border-color: var(--primary-soft); border-top-color: var(--primary); }
+.loading-steps li { border-radius: 16px; background: #faf9ff; }
+.toast { border-radius: 999px; background: var(--text); }
+.review-table, .batch-table { border-radius: 18px; overflow: hidden; }

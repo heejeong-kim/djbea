@@ -1,0 +1,119 @@
+/* =========================================================
+   Q3 기업 발굴 · 디자인 시스템 "Night Radar"
+   - 성격: 지역 기업 신호를 살피는 관제 대시보드. 다크 화면, 시안 포인트, 은은한 빛
+   - 서체: IBM Plex Sans KR(본문) · IBM Plex Mono(지수·숫자·라벨)
+   - 색: 밤하늘 #0b1020 · 표면 #121a2e · 시안 #38bdf8 · 앰버 #fbbf24
+   ========================================================= */
+:root {
+  --bg: #0b1020; --panel: #121a2e; --line: #24304d; --text: #e6ecff; --sub: #a3b1d1; --muted: #6f7fa3;
+  --primary: #38bdf8; --primary-soft: rgba(56, 189, 248, .14);
+  --green: #34d399; --green-soft: rgba(52, 211, 153, .14);
+  --red: #f87171;   --red-soft: rgba(248, 113, 113, .14);
+  --blue: #60a5fa;  --blue-soft: rgba(96, 165, 250, .14);
+  --amber: #fbbf24; --amber-soft: rgba(251, 191, 36, .14);
+  --violet: #a78bfa; --violet-soft: rgba(167, 139, 250, .14);
+  --radius: 12px;
+  --shadow: 0 0 0 1px rgba(56, 189, 248, .04), 0 12px 32px rgba(0, 0, 0, .35);
+  --surface-2: #0f1628; --track: #1c2742;
+  --mono: "IBM Plex Mono", "IBM Plex Sans KR", ui-monospace, monospace;
+}
+html, body { background: radial-gradient(1200px 600px at 75% -10%, rgba(56, 189, 248, .10), transparent 60%), var(--bg); }
+body { font-family: "IBM Plex Sans KR", "IBM Plex Sans", -apple-system, sans-serif; color: var(--text); min-height: 100vh; }
+::selection { background: rgba(56, 189, 248, .35); }
+
+/* 헤더 */
+.topbar { border-bottom-color: var(--line); }
+.brand-badge { border-radius: 10px; background: transparent; border: 1.5px solid var(--primary); color: var(--primary); font-family: var(--mono); font-weight: 600; box-shadow: 0 0 18px rgba(56, 189, 248, .35); }
+.brand h1 { font-weight: 600; }
+a.brand:hover h1 { color: var(--primary); }
+.step { background: var(--panel); border-color: var(--line); color: var(--muted); font-size: 13.5px; }
+.step b { font-family: var(--mono); }
+.step b { background: var(--track); color: var(--sub); }
+.step.is-active { color: var(--primary); border-color: var(--primary); box-shadow: 0 0 14px rgba(56, 189, 248, .25); }
+.step.is-active b { background: var(--primary); color: #04111f; }
+.step.is-done b { background: var(--green); color: #04111f; }
+.back-link { background: transparent; border-color: var(--line); color: var(--sub); }
+.back-link:hover { color: var(--primary); border-color: var(--primary); }
+
+/* 패널·카드 */
+.panel, .kpi, .detail, .loading-card, .src-bar, body .srv-box { background: var(--panel); border-color: var(--line); }
+.panel-head h2, .panel-head h3 { font-weight: 600; }
+legend { color: var(--primary); font-weight: 600; font-size: 13px; }
+fieldset { border-top-color: var(--line); }
+label { color: var(--sub); font-weight: 500; }
+
+/* 버튼·칩·입력 */
+.btn { font-weight: 600; }
+.btn-primary { background: var(--primary); color: #04111f; }
+.btn-primary:hover { background: #7dd3fc; }
+.btn-ghost { background: transparent; border-color: var(--line); color: var(--sub); }
+.btn-ghost:hover { border-color: var(--primary); color: var(--primary); }
+.chip { font-weight: 600; }
+.chip-gray { background: var(--track); color: var(--sub); }
+.chip-amber, .chip-mode { color: var(--amber); }
+input, select, textarea { background: var(--surface-2); border-color: var(--line); color: var(--text); }
+input:focus, select:focus, textarea:focus { background: var(--surface-2); box-shadow: 0 0 0 3px var(--primary-soft); }
+select option { background: var(--panel); }
+.tag-picker button { background: transparent; border-color: var(--line); color: var(--sub); }
+.tag-picker button.is-on { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+.seg { background: transparent; border-color: var(--line); }
+.seg button + button { border-left-color: var(--line); }
+.seg button.is-on { background: var(--primary); color: #04111f; }
+.check { color: var(--text); }
+.src { background: var(--surface-2); border-color: var(--line); color: var(--text); }
+.src:has(input:checked) { background: var(--primary-soft); border-color: var(--primary); }
+
+/* 지수 산식·막대 */
+.fm i, .score-cell i, .fbar i { background: var(--track); }
+.fm i s, .score-cell i s { background: linear-gradient(90deg, var(--primary), var(--green)); box-shadow: 0 0 10px rgba(56, 189, 248, .45); }
+.fm em, .fbar em { font-family: var(--mono); }
+
+/* 지역 지도 */
+.dj { background: var(--surface-2); border-color: var(--line); color: var(--text); }
+.dj span { color: var(--muted); }
+.heat-1 { background: rgba(56, 189, 248, .12); } .heat-2 { background: rgba(56, 189, 248, .22); } .heat-3 { background: rgba(56, 189, 248, .34); }
+.dj.is-on { background: var(--primary); border-color: var(--primary); color: #04111f; }
+.dj.is-on span { color: #0b3550; }
+
+/* KPI·지수·등급: 모노 숫자 + 빛 */
+.kpi span { font-size: 12.5px; font-weight: 500; color: var(--muted); }
+.kpi b { font-family: var(--mono); font-weight: 600; letter-spacing: -1px; }
+.kpi.up b { color: var(--green); text-shadow: 0 0 18px rgba(52, 211, 153, .35); }
+.kpi.hot b { color: var(--amber); text-shadow: 0 0 18px rgba(251, 191, 36, .35); }
+.dt-score { background: var(--surface-2); border: 1px solid var(--line); }
+.dt-score b, .score-cell b { font-family: var(--mono); font-weight: 600; }
+.grade { font-family: var(--mono); font-weight: 600; color: #04111f; }
+.grade-S { background: linear-gradient(135deg, var(--primary), var(--green)); box-shadow: 0 0 14px rgba(56, 189, 248, .55); }
+.grade-A { background: var(--green); } .grade-B { background: var(--amber); } .grade-C { background: #475569; color: #e2e8f0; }
+.sig span { background: var(--track); color: var(--muted); font-weight: 500; }
+.sig span.on { background: var(--green-soft); color: var(--green); }
+
+/* 표 */
+.tbl-wrap { border-color: var(--line); }
+.tbl th { background: var(--surface-2); color: var(--muted); border-bottom-color: var(--line); font-weight: 500; font-size: 12.5px; }
+.tbl td { border-bottom-color: #1a2440; }
+.tbl tr:hover td { background: rgba(56, 189, 248, .05); }
+#rankTable tr.is-sel td { background: var(--primary-soft); }
+#rankTable td:first-child { font-family: var(--mono); }
+
+/* 상세 */
+.dt h4 { color: var(--muted); font-weight: 600; font-size: 12.5px; }
+.act { background: var(--green-soft); border: 1px solid rgba(52, 211, 153, .25); }
+.act b a { color: var(--green); }
+.dt ul.reasons li::before { color: var(--primary); }
+
+/* 로딩·노트·프롬프트·안내창 */
+.spinner { border-color: var(--track); border-top-color: var(--primary); }
+.loading-steps li { background: var(--surface-2); }
+.load-err { color: #fecaca; }
+.note { background: var(--amber-soft); color: #fde68a; border: 1px solid rgba(251, 191, 36, .25); }
+.note b { color: var(--amber); }
+body .note code, body .srv-alt code, body .srv-token code { background: var(--track); color: var(--text); }
+.prompt-box { background: #070b16; border: 1px solid var(--line); color: #bae6fd; }
+.toast { background: var(--primary); color: #04111f; }
+body .srv-chip.on { background: var(--green-soft); border-color: rgba(52, 211, 153, .4); color: var(--green); }
+body .srv-chip.off { background: var(--red-soft); border-color: rgba(248, 113, 113, .4); color: var(--red); }
+body .srv-chip.warn { background: var(--amber-soft); border-color: rgba(251, 191, 36, .4); color: var(--amber); }
+body .srv-modal { background: rgba(2, 6, 18, .7); }
+body .srv-box { border: 1px solid var(--line); color: var(--text); }
+body .srv-steps li::before { color: #04111f; }

@@ -1,0 +1,103 @@
+/* =========================================================
+   Q2 중장년 경력전환 · 디자인 시스템 "Paper Journal"
+   - 성격: 주간 소식지처럼 읽히는 화면. 따뜻한 종이 톤, 넉넉한 여백, 큰 글씨(중장년 가독성)
+   - 서체: IBM Plex Serif(제목 숫자·영문) + IBM Plex Sans KR(본문) · IBM Plex Mono(코드)
+   - 색: 포레스트 그린 #1f5f4a · 테라코타 #c0573e · 종이 #f7f2e9
+   ========================================================= */
+:root {
+  --bg: #f7f2e9; --panel: #fffdf8; --line: #e6dccb; --text: #2a251f; --sub: #6b5f50; --muted: #9a8d7b;
+  --primary: #1f5f4a; --primary-soft: #e4efe8;
+  --green: #2f7d4f; --green-soft: #e3f1e6;
+  --red: #c0573e;   --red-soft: #f8e6df;
+  --blue: #2c5d8a;  --blue-soft: #e3ecf4;
+  --amber: #b9791a; --amber-soft: #f8ecd4;
+  --violet: #7a4e8c; --violet-soft: #f1e6f4;
+  --radius: 20px;
+  --shadow: 0 1px 0 rgba(90, 70, 40, .05), 0 10px 30px rgba(90, 70, 40, .07);
+  --serif: "IBM Plex Serif", "IBM Plex Sans KR", serif;
+  --paper-2: #f3ecdf;
+}
+body { font-family: "IBM Plex Sans KR", "IBM Plex Sans", -apple-system, sans-serif; font-size: 16px; line-height: 1.65; }
+
+/* 헤더: 소식지 머리말처럼 가운데 정렬된 큰 제목 */
+.topbar { height: 112px; border-bottom: 2px solid var(--text); }
+.brand-badge { width: 52px; height: 52px; border-radius: 50%; background: var(--red); font-family: var(--serif); font-weight: 600; font-size: 18px; }
+.brand h1 { font-size: 24px; font-weight: 700; letter-spacing: -.4px; }
+.brand p { font-size: 14px; }
+.step { background: transparent; border: 0; border-radius: 0; padding: 6px 4px; font-size: 15px; color: var(--muted); }
+.step + .step::before { content: "—"; color: var(--line); margin-right: 8px; }
+.step b { background: transparent; border: 1.5px solid currentColor; color: inherit; font-family: var(--serif); width: 26px; height: 26px; }
+.step.is-active { color: var(--primary); }
+.step.is-active b { background: var(--primary); border-color: var(--primary); color: #fff; }
+.step.is-done b { background: var(--green); border-color: var(--green); color: #fff; }
+.back-link { border-radius: 999px; background: transparent; padding: 7px 14px; }
+
+/* 패널·제목 */
+.panel { padding: 30px; }
+.panel-head h2 { font-size: 22px; font-weight: 700; letter-spacing: -.3px; }
+.panel-head h3 { font-size: 18px; font-weight: 600; }
+legend { color: var(--red); font-size: 15px; font-weight: 600; }
+fieldset { border-top: 1px solid var(--line); }
+label { font-size: 14px; font-weight: 500; }
+
+/* 버튼·칩·입력: 알약형 */
+.btn { border-radius: 999px; padding: 13px 26px; font-weight: 600; font-size: 16px; }
+.btn-mini { border-radius: 999px; padding: 7px 14px; font-size: 14px; }
+.btn-primary:hover { background: #174a39; }
+.btn-ghost { background: transparent; border-color: #cdbfa8; color: var(--text); }
+.btn-ghost:hover { background: var(--paper-2); border-color: var(--primary); color: var(--primary); }
+.chip { font-weight: 600; font-size: 13px; padding: 5px 12px; }
+.chip-gray { background: var(--paper-2); color: var(--sub); }
+input, select, textarea { border-radius: 12px; background: #fff; font-size: 16px; padding: 12px 14px; border-color: #ddd0bb; }
+input:focus, select:focus, textarea:focus { box-shadow: 0 0 0 4px var(--primary-soft); }
+.seg { border-radius: 999px; border-color: #cdbfa8; background: transparent; }
+.seg button { font-weight: 600; font-size: 14.5px; padding: 9px 16px; }
+.seg button + button { border-left-color: #e6dccb; }
+.seg button.is-on { background: var(--text); }
+
+/* 수집 대상 카드 */
+.src { border-radius: 16px; background: #fff; border-color: var(--line); }
+.src:has(input:checked) { background: var(--primary-soft); border-color: var(--primary); }
+.src b { font-size: 15px; }
+.src em { white-space: nowrap; }
+.src small { font-size: 13.5px; }
+.flow li, .lk li { background: var(--paper-2); }
+.flow li::before { border-radius: 50%; background: var(--red); font-family: var(--serif); }
+.history li { border-radius: 14px; background: #fff; }
+.rule i { background: var(--primary-soft); }
+
+/* KPI·그래프: 큰 세리프 숫자 */
+.kpi { padding: 22px 24px; }
+.kpi span { font-weight: 500; font-size: 14px; }
+.kpi b { font-family: var(--serif); font-weight: 600; font-size: 36px; letter-spacing: -1px; }
+.fn i, .cd i { background: var(--paper-2); }
+.fn i s { background: linear-gradient(90deg, var(--primary), #5f9a72); }
+.cd i s { background: var(--red); }
+.tw-bars .j { background: var(--primary); } .tw-bars .e { background: var(--red); }
+.tw-bars s::after { font-family: var(--serif); }
+.cat-chips button { background: transparent; border-color: #cdbfa8; font-size: 14px; }
+.cat-chips button.is-on { background: var(--text); border-color: var(--text); }
+
+/* 표·링크 카드 */
+.tbl-wrap { border-radius: 16px; }
+table.tbl { font-size: 15px; }
+.tbl th { background: var(--paper-2); color: var(--sub); font-weight: 600; font-size: 14px; }
+.tbl td { border-bottom-color: #efe6d8; padding: 14px 12px; }
+.tbl tr:hover td { background: #fbf6ec; }
+.tbl a { color: var(--primary); }
+.lk { border-radius: 18px; background: #fff; padding: 22px; }
+.lk h4 { font-size: 18px; font-weight: 700; }
+.lk-arrow { color: var(--red); }
+.new-dot { background: var(--red); border-radius: 999px; }
+
+/* 로딩·노트·프롬프트 */
+.loading-card { border-radius: 24px; background: var(--panel); }
+.spinner { border-color: var(--primary-soft); border-top-color: var(--red); }
+.loading-steps li { border-radius: 12px; background: var(--paper-2); font-size: 15px; }
+.note { border-radius: 14px; background: var(--amber-soft); color: #5e4210; font-size: 14.5px; }
+.prompt-box { border-radius: 16px; background: #2a251f; color: #f3ead9; font-size: 13.5px; }
+.toast { border-radius: 999px; background: var(--text); }
+.srv-chip { border-radius: 999px !important; }
+.legend span + span i { background: var(--red) !important; }   /* '교육' 범례 = 막대 색과 맞춤 */
+.filters .check input { width: 18px; height: 18px; padding: 0; }
+.filters .check { white-space: nowrap; }

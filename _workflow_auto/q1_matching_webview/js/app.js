@@ -5,7 +5,7 @@
 (() => {
   const $ = (s) => document.querySelector(s);
   const form = $("#seekerForm");
-  const state = { id: "", createdAt: "", wish: [], certs: new Set(), priority: "균형", results: [], seeker: null, tab: "sms", jobs: [], meta: null };
+  const state = { id: "", createdAt: "", wish: [], certs: new Set(), priority: "균형", results: [], seeker: null, tab: "sms", jobs: [], meta: null, listSel: "", topCache: new Map() };
   const esc = (t) => String(t ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
   const colorOf = (v) => v >= 80 ? "var(--green)" : v >= 60 ? "var(--blue)" : v >= 40 ? "var(--amber)" : "var(--red)";
   const won = Matcher.won;
@@ -58,6 +58,25 @@
       await SeekerStore.remove(state.id); form.reset(); clearState(); renderSeekers(); toast("구직자를 삭제했습니다");
     });
     $("#btnEdit").addEventListener("click", () => go(1));
+
+    // 등록 구직자 목록
+    ["#btnOpenList", "#btnListFromPanel"].forEach(id => $(id).addEventListener("click", openList));
+    $("#btnListExport").addEventListener("click", () => { SeekerStore.exportJson(); toast("seekers.json을 내려받았습니다"); });
+    $("#btnListNew").addEventListener("click", () => { form.reset(); clearState(); go(1); toast("새 구직자를 입력하세요"); });
+    $("#lfJob").innerHTML += JOB_TYPES.map(j => `<option>${j.name}</option>`).join("");
+    ["#lfQuery", "#lfJob", "#lfAge", "#lfFrom", "#lfSort"].forEach(id => $(id).addEventListener("input", renderList));
+    $("#seekerTable").addEventListener("click", e => { const id = e.target.closest("tr")?.dataset.id; if (id) { state.listSel = id; renderList(); } });
+    $("#seekerDetail").addEventListener("click", async e => {
+      const act = e.target.dataset.act, s = SeekerStore.all().find(x => x.id === state.listSel);
+      if (!act || !s) return;
+      if (act === "edit") { fill(s); go(1); }
+      if (act === "match") { fill(s, true); form.requestSubmit(); }
+      if (act === "delete") {
+        if (!confirm(`'${s.name}' 구직자 정보를 삭제할까요?`)) return;
+        await SeekerStore.remove(s.id); if (state.id === s.id) { form.reset(); clearState(); }
+        state.listSel = ""; renderSeekers(); renderList(); toast("구직자를 삭제했습니다");
+      }
+    });
     $("#hideBlocked").addEventListener("change", renderTop);
     $("#btnCsv").addEventListener("click", downloadCsv);
     $("#outTabs").addEventListener("click", e => { if (e.target.dataset.tab) { state.tab = e.target.dataset.tab; renderOut(); } });
@@ -100,6 +119,8 @@
     const list = SeekerStore.all(), st = SeekerStore.status();
     $("#seekerSelect").innerHTML = `<option value="">— 선택 —</option>` + list.map(s => `<option value="${s.id}" ${s.id === state.id ? "selected" : ""}>${esc(s.name)} · ${s.ageGroup} · ${esc(s.wish?.[0] || "")}${s._from === "local" ? " (브라우저 저장)" : ""}</option>`).join("");
     $("#seekerCount").textContent = `${list.length}명`;
+    $("#listBadge").textContent = list.length;
+    if (!$("#view-list").classList.contains("is-hidden")) renderList();
     $("#storeStatus").innerHTML = `
       <div class="st-row"><b>data/seekers.json</b><span>${st.file}명 불러옴</span></div>
       <div class="st-row"><b>브라우저 저장</b><span>${st.local}명${st.local ? " · 파일 미반영(내보내기 필요)" : ""}</span></div>
@@ -193,8 +214,87 @@
     $("#view-input").classList.toggle("is-hidden", step !== 1);
     $("#view-loading").classList.toggle("is-hidden", step !== 2);
     $("#view-result").classList.toggle("is-hidden", step !== 3);
+    $("#view-list").classList.toggle("is-hidden", step !== "list");
     document.querySelectorAll(".step").forEach(el => { const n = Number(el.dataset.step); el.classList.toggle("is-active", n === step); el.classList.toggle("is-done", n < step); });
     window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  /* ---------- 등록 구직자 목록 ---------- */
+  const norm = (s) => ({ ageGroup: "", education: "", region: "", commute: "대전 전역", careerYears: 0, recentJob: "", skills: "", salary: 0, emp: "무관",
+    shiftOk: false, special: false, memo: "", wish: [], certs: [], priority: "균형", ...s });
+  const fmtDate = (d) => d ? new Date(d).toLocaleString("ko-KR", { dateStyle: "short", timeStyle: "short" }) : "-";
+
+  // 구직자별 현재 공고 기준 추천(필수조건 충족 공고 상위) — 수정 시각 기준 캐시
+  function topFor(s) {
+    const key = `${s.id}|${s.updatedAt}|${state.jobs.length}`;
+    if (!state.topCache.has(key)) {
+      const r = state.jobs.length && s.wish?.length ? Matcher.run(norm(s), state.jobs) : [];
+      state.topCache.set(key, { ok: r.filter(x => !x.blockers.length), all: r });
+    }
+    return state.topCache.get(key);
+  }
+
+  function openList() {
+    state.listSel = state.listSel || state.id || SeekerStore.all()[0]?.id || "";
+    renderList(); go("list");
+  }
+
+  function renderList() {
+    const all = SeekerStore.all();
+    const q = $("#lfQuery").value.trim().toLowerCase(), job = $("#lfJob").value, age = $("#lfAge").value, from = $("#lfFrom").value, sort = $("#lfSort").value;
+    let list = all.filter(s => (!job || s.wish?.includes(job)) && (!age || s.ageGroup === age) && (!from || s._from === from) &&
+      (!q || [s.name, s.skills, (s.certs || []).join(" "), s.memo, s.region, (s.wish || []).join(" ")].join(" ").toLowerCase().includes(q)));
+    const best = (s) => topFor(s).ok[0]?.total ?? 0;
+    list.sort(sort === "name" ? (a, b) => String(a.name).localeCompare(String(b.name), "ko")
+      : sort === "created" ? (a, b) => String(b.createdAt).localeCompare(String(a.createdAt))
+      : sort === "best" ? (a, b) => best(b) - best(a)
+      : (a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
+
+    // KPI
+    const week = Date.now() - 7 * 86400000;
+    const jobCnt = {}; all.forEach(s => (s.wish || []).slice(0, 1).forEach(w => jobCnt[w] = (jobCnt[w] || 0) + 1));
+    const topJob = Object.entries(jobCnt).sort((a, b) => b[1] - a[1])[0];
+    const withSA = all.filter(s => topFor(s).ok.some(x => x.total >= 75)).length;
+    $("#listKpis").innerHTML = `
+      <div class="kpi"><span>등록 구직자</span><b>${all.length}명</b><small>파일 ${all.filter(s => s._from === "file").length} · 브라우저 ${all.filter(s => s._from === "local").length}</small></div>
+      <div class="kpi up"><span>최근 7일 등록·수정</span><b>${all.filter(s => new Date(s.updatedAt).getTime() >= week).length}명</b><small>상담 후속 관리 대상</small></div>
+      <div class="kpi"><span>최다 1순위 희망 직무</span><b style="font-size:24px">${topJob ? esc(topJob[0]) : "-"}</b><small>${topJob ? `${topJob[1]}명` : "등록 구직자 없음"}</small></div>
+      <div class="kpi hot"><span>S·A 추천 공고 보유</span><b>${withSA}명</b><small>현재 모집 공고 ${state.jobs.length}건 기준 · 필수조건 충족</small></div>`;
+
+    $("#listCount").textContent = `${list.length}명`;
+    if (!list.some(s => s.id === state.listSel)) state.listSel = list[0]?.id || "";
+    $("#seekerTable").innerHTML = list.length ? `<thead><tr><th>이름</th><th>희망 직무</th><th>거주 · 통근</th><th>경력 · 자격</th><th>희망 조건</th><th>최고 추천</th><th>저장</th></tr></thead><tbody>${list.map(s0 => {
+      const s = norm(s0), t = topFor(s0).ok[0];
+      return `<tr data-id="${s.id}" class="${s.id === state.listSel ? "is-sel" : ""}">
+        <td><b>${esc(s.name)}</b><div class="sub">${esc(s.ageGroup)} · ${esc(s.education)}</div></td>
+        <td>${s.wish.map((w, i) => `${i + 1}. ${esc(w)}`).join("<br>") || "-"}</td>
+        <td>${esc(s.region)}<div class="sub">${esc(s.commute)}</div></td>
+        <td>${s.recentJob ? `${esc(s.recentJob)} ${s.careerYears}년` : `신입(${s.careerYears}년)`}<div class="sub">${esc(s.certs.join(", ") || "자격 없음")}</div></td>
+        <td>${Number(s.salary).toLocaleString()}만원<div class="sub">${esc(s.emp)} · ${s.shiftOk ? "교대 가능" : "주간"}</div></td>
+        <td>${t ? `<b>${t.total}점</b> <span class="grade grade-${t.grade}" style="width:22px;height:22px;font-size:12px;display:inline-grid">${t.grade}</span><div class="sub">${esc(t.posting.company)}</div>` : `<span class="sub">충족 공고 없음</span>`}</td>
+        <td><span class="from-chip ${s._from === "local" ? "local" : ""}">${s._from === "local" ? "브라우저" : "파일"}</span><div class="sub">${fmtDate(s.updatedAt)}</div></td></tr>`;
+    }).join("")}</tbody>` : `<tbody><tr><td class="empty">조건에 맞는 구직자가 없습니다.</td></tr></tbody>`;
+    renderListDetail();
+  }
+
+  function renderListDetail() {
+    const s0 = SeekerStore.all().find(x => x.id === state.listSel);
+    if (!s0) { $("#seekerDetail").innerHTML = `<p class="co-empty">구직자를 선택하면 상세 정보와 추천 공고가 표시됩니다.</p>`; return; }
+    const s = norm(s0), r = topFor(s0);
+    const top = r.ok.slice(0, 3);
+    $("#seekerDetail").innerHTML = `
+      <div class="panel-head" style="margin-bottom:4px"><span class="from-chip ${s._from === "local" ? "local" : ""}">${s._from === "local" ? "브라우저 저장 · 파일 미반영" : "data/seekers.json"}</span><span class="chip chip-gray">${esc(s.id)}</span></div>
+      <h3>${esc(s.name)}</h3>
+      <div class="sd-meta">등록 ${fmtDate(s.createdAt)} · 수정 ${fmtDate(s.updatedAt)}</div>
+      <div class="profile-preview">${profileHtml(s)}</div>
+      <h4>현재 공고 기준 추천 TOP 3 <small style="color:var(--sub);font-weight:600">(필수조건 충족 ${r.ok.length}건 / ${r.all.length}건)</small></h4>
+      <div class="sd-top">${top.map(x => `<div class="sd-job"><b>${x.posting.url ? `<a href="${esc(x.posting.url)}" target="_blank" rel="noopener">${esc(x.posting.title)} ↗</a>` : esc(x.posting.title)}</b>
+        <span>${esc(x.posting.company)} · ${esc(x.posting.region || "근무지 확인")} · ${dday(x.posting.deadline)}</span><em style="color:${colorOf(x.total)}">${x.total}</em></div>`).join("") || `<p class="co-empty">${s.wish.length ? "필수조건을 충족하는 공고가 없습니다." : "희망 직무가 없어 추천할 수 없습니다."}</p>`}</div>
+      <div class="sd-actions">
+        <button type="button" class="btn btn-ghost btn-mini" data-act="edit">정보 수정</button>
+        <button type="button" class="btn btn-primary btn-mini" data-act="match">AI 매칭 실행</button>
+        <button type="button" class="btn btn-ghost btn-mini" data-act="delete">삭제</button>
+      </div>`;
   }
 
   /* ---------- 결과 ---------- */
