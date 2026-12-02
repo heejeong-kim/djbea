@@ -1290,3 +1290,11 @@ img.lesson-thumb{animation:kenburns 16s ease-in-out infinite alternate;transform
 /* 출석·만족도: [잠깐!] 준비 토글 바로 아래 */
 .link-banners.lb-after-prep{margin:12px 0 0}
 .link-banners.lb-after-prep{margin:12px 0 16px}
+/* 사전 질문 Q1~Q4: 4×1 배열 */
+.adv-panel .qa-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:1100px){.adv-panel .qa-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:860px){.adv-panel .qa-grid{grid-template-columns:minmax(0,1fr)}}
+/* 사전 질문: Q번호 옆에 분류 뱃지 */
+.qa-card .qa-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.qa-card .qa-top .qa-no,.qa-card .qa-top .qa-tag{align-self:center}
+.qa-card .qa-top .qa-tag{font-size:12.5px;padding:3px 10px}
