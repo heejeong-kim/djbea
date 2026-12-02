@@ -88,6 +88,9 @@
     const r = (state.data?.runs || []).find(x => x.id === id);
     if (!r) return toast("해당 회차가 없습니다");
     state.run = r; renderResult(); go(3);
+    // 조회 이력 기록(조회·등록 목록 › 회차 조회 이력)
+    Records.log("q2", { dedupeKey: r.id, runId: r.id, runAt: r.runAt, method: r.method || "", jobs: items("job").length, edus: items("edu").length,
+      newCnt: r.items.filter(x => x.isNew).length, picked: (state.cfg?.sources || []).filter(x => state.picked.has(x.id)).map(x => x.name) });
   }
 
   function go(step) {
@@ -270,6 +273,38 @@ ${E.map(e => `· ${e.title}\n   ${e.link}`).join("\n") || "이번 주 신규 교
       onReload: async () => { await loadData(); renderSources(); renderHistory(); if (!$("#view-result").classList.contains("is-hidden") && state.runs.length) openRun(state.runs[state.runs.length - 1].id); toast("데이터를 다시 불러왔습니다"); }
     });
     renderSources(); renderHistory();
+    mountRecords();
+  }
+
+  /* ---------- 조회·등록 목록(공용 Records) ---------- */
+  function mountRecords() {
+    const R = Records, e = R.esc;
+    const runRows = () => (state.data?.runs || []).slice().reverse().map(r => ({ id: r.id, runAt: r.runAt, method: r.method || "", stats: r.stats,
+      jobs: r.items.filter(i => i.type === "job").length, edus: r.items.filter(i => i.type === "edu").length, newCnt: r.items.filter(i => i.isNew).length, sources: r.sources }));
+    const itemRows = () => (state.data?.runs || []).slice().reverse().flatMap(r => r.items.map((x, k) => ({ ...x, id: `${r.id}-${k}`, runId: r.id })));
+    const link = (u) => u ? `<a href="${e(u)}" target="_blank" rel="noopener">${e(u)}</a>` : "-";
+    R.mount({
+      service: "q2", title: "Q2 조회·등록 목록",
+      tabs: [
+        { id: "history", label: "회차 조회 이력", history: true, note: "결과 화면에서 회차를 열 때마다 기록됨",
+          columns: [["조회 일시", r => R.fmt(r.at)], ["회차", r => `<b>${e(r.runId)}</b><span class="rb-sub">수집 ${R.fmt(r.runAt)}</span>`],
+            ["채용 · 교육", r => `${r.jobs}건 · ${r.edus}건`], ["신규", r => `${r.newCnt}건`], ["선택 대상", r => `${r.picked.length}곳`]],
+          text: r => `${r.runId} ${r.picked.join(" ")}`, title: r => `${e(r.runId)} 회차 조회`,
+          fields: r => [["회차", e(r.runId)], ["수집 시각", R.fmt(r.runAt)], ["수집 방법", e(r.method)], ["채용공고", `${r.jobs}건`], ["교육 개설", `${r.edus}건`], ["신규", `${r.newCnt}건`], ["선택 대상", e(r.picked.join(", "))]],
+          actions: [{ label: "이 회차 다시 열기", primary: true, run: r => openRun(r.runId) }] },
+        { id: "runs", label: "수집 회차", rows: runRows, note: "GitHub Actions가 매주 저장한 회차(data/q2-data.js)",
+          columns: [["회차", r => `<b>${e(r.id)}</b>`], ["수집 시각", r => R.fmt(r.runAt)], ["채용", r => `${r.jobs}건`], ["교육", r => `${r.edus}건`], ["신규", r => `${r.newCnt}건`], ["웹 검색 → 게시", r => `${r.stats?.raw ?? "-"} → ${r.stats?.final ?? "-"}`]],
+          text: r => r.id, title: r => `${e(r.id)} 수집 회차`,
+          fields: r => [["수집 시각", R.fmt(r.runAt)], ["수집 방법", e(r.method)], ["웹 검색 결과", `${r.stats?.raw ?? "-"}건`], ["대상 외 제외", `${r.stats?.outOfScope ?? "-"}건`], ["중복 제거", `${r.stats?.duplicate ?? "-"}건`], ["최종 게시", `${r.stats?.final ?? "-"}건`],
+            ["대상별 결과", r.sources.map(x => `${e(x.name)} ${x.kept}/${x.raw}${x.error ? ` (${e(x.error)})` : ""}`).join("<br>")]],
+          actions: [{ label: "이 회차 결과 열기", primary: true, run: r => openRun(r.id) }] },
+        { id: "items", label: "수집 데이터(채용·교육)", rows: itemRows, note: "보관된 모든 회차의 채용공고·교육 개설 정보",
+          columns: [["회차", r => e(r.runId)], ["유형", r => r.type === "job" ? "채용" : "교육"], ["분류", r => e(r.cat)], ["제목 · 요약", r => `${r.isNew ? "🆕 " : ""}<b>${e(r.title)}</b><span class="rb-sub">${e(String(r.snippet || "").slice(0, 70))}</span>`], ["출처", r => e(r.sourceName)], ["날짜", r => e(r.date || "-")]],
+          text: r => `${r.title} ${r.snippet} ${r.cat} ${r.sourceName}`, title: r => e(r.title),
+          fields: r => [["회차", e(r.runId)], ["유형", r.type === "job" ? "채용공고" : "교육 개설"], ["분류", e(r.cat)], ["요약", e(r.snippet)], ["출처", `${e(r.sourceName)} · ${e(r.host)}`], ["날짜", e(r.date || "-")], ["원문", link(r.link)]],
+          actions: [{ label: "원문 열기", primary: true, run: r => window.open(r.link, "_blank", "noopener") }, { label: "이 회차 결과 열기", run: r => openRun(r.runId) }] }
+      ]
+    });
   }
   init();
 })();

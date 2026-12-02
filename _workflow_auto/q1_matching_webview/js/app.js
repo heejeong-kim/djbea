@@ -92,6 +92,7 @@
     renderTags(); renderSeg();
     await Promise.all([loadJobs(), SeekerStore.load()]);
     renderSeekers();
+    mountRecords();
     const first = SeekerStore.all()[0];
     if (first) fill(first, true); else preview();
   }
@@ -202,6 +203,11 @@
       "필수조건 점검(자격·학력·교대·통근·나이·제한경쟁)", "6개 요인 적합도 점수 계산", "우선순위 정렬 · 추천 근거 생성"];
     $("#loadingSteps").innerHTML = steps.map(t => `<li>${esc(t)}</li>`).join("");
     state.results = Matcher.run(state.seeker, state.jobs);
+    // 조회 이력 기록(조회·등록 목록 › 매칭 조회 이력)
+    const okList = state.results.filter(x => !x.blockers.length);
+    Records.log("q1", { dedupeKey: `${saved.id}|${saved.updatedAt}`, seekerId: saved.id, seeker: { ...state.seeker, id: saved.id },
+      jobs: state.jobs.length, ok: okList.length, sa: okList.filter(x => x.total >= 75).length, dataAt: state.meta?.generatedAt,
+      top: okList.slice(0, 5).map(x => ({ company: x.posting.company, title: x.posting.title, total: x.total, grade: x.grade, url: x.posting.url, deadline: x.posting.deadline })) });
     go(2);
     const items = [...document.querySelectorAll("#loadingSteps li")];
     items.forEach((li, i) => {
@@ -399,6 +405,46 @@ ${top.map((x, i) => `${i + 1}. ${x.posting.company} - ${x.posting.title}
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
     a.download = `매칭결과_${state.seeker.name || "구직자"}.csv`; a.click();
+  }
+
+  /* ---------- 조회·등록 목록(공용 Records) ---------- */
+  function mountRecords() {
+    const R = Records, e = R.esc;
+    const link = (u, t) => u ? `<a href="${e(u)}" target="_blank" rel="noopener">${e(t || u)}</a>` : "-";
+    const latest = (r) => SeekerStore.all().find(x => x.id === r.seekerId) || r.seeker;
+    const rerun = (s) => { fill(s, true); setTimeout(() => form.requestSubmit(), 50); };
+    const yr = (v) => v ? `${v[0]}~${v[1] >= 40 ? "" : v[1]}년` : "원문 확인";
+    R.mount({
+      service: "q1", title: "Q1 조회·등록 목록",
+      tabs: [
+        { id: "history", label: "매칭 조회 이력", history: true, note: "AI 매칭을 실행할 때마다 구직자·결과가 기록됨",
+          columns: [["조회 일시", r => R.fmt(r.at)], ["구직자", r => `<b>${e(r.seeker.name)}</b><span class="rb-sub">${e(r.seeker.ageGroup)} · ${e(r.seeker.wish.join(", "))}</span>`],
+            ["우선순위", r => e(r.seeker.priority)], ["필수조건 충족", r => `${r.ok}/${r.jobs}건<span class="rb-sub">S·A ${r.sa}건</span>`],
+            ["1순위 추천", r => r.top[0] ? `<b>${e(r.top[0].company)}</b><span class="rb-sub">${e(r.top[0].title)} · ${r.top[0].total}점</span>` : "충족 공고 없음"]],
+          text: r => `${r.seeker.name} ${r.seeker.wish.join(" ")} ${r.top.map(t => t.company + t.title).join(" ")}`, title: r => `${e(r.seeker.name)} 매칭 결과`,
+          fields: r => [["구직자", `${e(r.seeker.name)} · ${e(r.seeker.ageGroup)} · ${e(r.seeker.education)}`], ["희망 직무", e(r.seeker.wish.join(" > "))], ["거주 · 통근", `${e(r.seeker.region)} · ${e(r.seeker.commute)}`],
+            ["경력 · 자격", `${e(r.seeker.recentJob || "신입")} ${r.seeker.careerYears}년 · ${e(r.seeker.certs.join(", ") || "자격 없음")}`], ["희망 조건", `${r.seeker.salary}만원 · ${e(r.seeker.emp)}`],
+            ["비교 공고", `${r.jobs}건 (공고 수집 ${R.fmt(r.dataAt)})`], ["필수조건 충족", `${r.ok}건 · S·A ${r.sa}건`],
+            ["추천 TOP 5", r.top.map((t, i) => `${i + 1}. ${link(t.url, `${t.company} · ${t.title}`)} <b>${t.total}점</b>`).join("<br>") || "-"]],
+          actions: [{ label: "현재 공고로 다시 매칭", primary: true, run: r => rerun(latest(r)) }, { label: "구직자 정보 열기", run: r => { fill(latest(r)); go(1); } }] },
+        { id: "seekers", label: "등록 구직자", rows: () => SeekerStore.all(), note: "data/seekers.json + 이 브라우저에 저장한 구직자",
+          columns: [["이름", r => `<b>${e(r.name)}</b><span class="rb-sub">${e(r.ageGroup)} · ${e(r.education)}</span>`], ["희망 직무", r => e((r.wish || []).join(", "))],
+            ["거주", r => e(r.region)], ["경력", r => `${e(r.recentJob || "신입")} ${r.careerYears}년`], ["저장", r => `${r._from === "local" ? "브라우저" : "파일"}<span class="rb-sub">${R.fmt(r.updatedAt)}</span>`]],
+          text: r => `${r.name} ${(r.wish || []).join(" ")} ${r.skills} ${(r.certs || []).join(" ")} ${r.memo}`, title: r => `${e(r.name)} 구직자`,
+          fields: r => [["ID", e(r.id)], ["연령대 · 학력", `${e(r.ageGroup)} · ${e(r.education)}`], ["거주 · 통근", `${e(r.region)} · ${e(r.commute)}`], ["희망 직무", e((r.wish || []).join(" > "))],
+            ["경력", `${e(r.recentJob || "신입")} ${r.careerYears}년`], ["역량", e(r.skills)], ["자격", e((r.certs || []).join(", ") || "-")], ["희망 조건", `${r.salary}만원 · ${e(r.emp)} · ${r.shiftOk ? "교대 가능" : "주간"}`],
+            ["메모", e(r.memo || "-")], ["등록 · 수정", `${R.fmt(r.createdAt)} · ${R.fmt(r.updatedAt)}`], ["저장 위치", r._from === "local" ? "브라우저(파일 미반영)" : "data/seekers.json"]],
+          actions: [{ label: "AI 매칭 실행", primary: true, run: r => rerun(r) }, { label: "정보 수정", run: r => { fill(r); go(1); } }, { label: "등록 구직자 화면에서 보기", run: r => { state.listSel = r.id; openList(); } }] },
+        { id: "jobs", label: "수집 공고", rows: () => state.jobs, note: "Notion 일자별 채용정보 + 웹 검색으로 모은 모집 중 공고(data/jobs.js)",
+          columns: [["기업 · 공고", r => `<b>${e(r.company)}</b><span class="rb-sub">${e(r.title)}</span>`], ["직무", r => e(r.jobType || "원문 확인")], ["지역", r => e(r.region || "-")],
+            ["급여", r => e(won(r))], ["마감", r => e(dday(r.deadline))], ["출처", r => `${e(r.channel)}<span class="rb-sub">${e(r.source)}</span>`]],
+          text: r => `${r.company} ${r.title} ${r.jobType} ${r.region} ${r.note}`, title: r => e(r.title),
+          fields: r => [["기업", `${e(r.company)}${r.size ? ` · ${e(r.size)}` : ""}`], ["직무", e(r.jobType || "원문 확인")], ["근무지", `${e(r.region || "-")}${r.location ? ` (${e(r.location)})` : ""}`], ["급여", e(won(r))],
+            ["경력 · 학력", `${yr(r.career)} · ${e(r.edu || "원문 확인")}`], ["고용 · 근무", `${e(r.emp || "원문 확인")} · ${e(r.shift || "원문 확인")}`], ["필수 자격", e(r.certsReq.join(", ") || "-")], ["우대 자격", e(r.certsPref.join(", ") || "-")],
+            ["나이 · 제한", `${r.age ? `만 ${r.age[0]}~${r.age[1]}세` : "-"}${r.restricted ? ` · ${e(r.restricted)}` : ""}`], ["마감", e(dday(r.deadline))], ["출처", `${e(r.channel)} · ${e(r.source)}`], ["정보 완성도", `${r.completeness}%`], ["비고", e(r.note || "-")], ["원문", link(r.url, "공고 열기 ↗")]],
+          actions: [{ label: "원문 공고 열기", primary: true, run: r => window.open(r.url, "_blank", "noopener") }] }
+      ]
+    });
   }
 
   function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("is-on"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("is-on"), 2200); }

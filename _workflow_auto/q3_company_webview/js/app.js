@@ -143,6 +143,49 @@
       <button class="btn btn-ghost btn-mini" id="btnReload">다시 불러오기</button>`;
     $("#promptBox").textContent = promptText();
     renderList();
+    // 조회 이력 기록(조회·등록 목록 › 분석 이력)
+    const settings = { sources: [...state.sources], regions: [...state.regions], fields: [...state.fields], type: state.type };
+    Records.log("q3", { dedupeKey: JSON.stringify(settings), settings, total: src.companies.length, count: all.length, posts, soon, sa,
+      fetchedAt: src.fetchedAt, top: all.slice(0, 5).map(r => ({ name: r.company.name, total: r.total, grade: r.grade, type: r.company.type, deadline: r.company.deadline })) });
+  }
+
+  /* ---------- 조회·등록 목록(공용 Records) ---------- */
+  function applySettings(st) {
+    state.sources = new Set(st.sources); state.regions = new Set(st.regions); state.fields = new Set(st.fields); state.type = st.type;
+    document.querySelectorAll("#srcGrid input[data-id]").forEach(i => { i.checked = state.sources.has(i.dataset.id); });
+    [...$("#sizeSeg").children].forEach(b => b.classList.toggle("is-on", b.dataset.v === state.type));
+    renderPickers();
+  }
+  function mountRecords() {
+    const R = Records, e = R.esc, D = () => window.Q3_DATA || { rows: [], postings: [] };
+    const arr = (v) => Array.isArray(v) ? v.join(", ") : (v ?? "");
+    const link = (u, t) => u ? `<a href="${e(u)}" target="_blank" rel="noopener">${e(t || u)}</a>` : "-";
+    const cond = (st) => `${st.regions.join("·")} · ${st.type === "all" ? "전체 유형" : st.type} · 분야 ${st.fields.length}/${FIELDS.length} · 수집처 ${st.sources.length}/${SOURCES.length}`;
+    R.mount({
+      service: "q3", title: "Q3 조회·등록 목록",
+      tabs: [
+        { id: "history", label: "분석 이력", history: true, note: "AI 수집·분석을 실행할 때마다 조건과 결과가 기록됨",
+          columns: [["조회 일시", r => R.fmt(r.at)], ["분석 조건", r => e(cond(r.settings))], ["분석 기업", r => `${r.count}개사<span class="rb-sub">전체 ${r.total}개사</span>`],
+            ["S·A · 7일 내 마감", r => `${r.sa}개사 · ${r.soon}개사`], ["1순위", r => r.top[0] ? `<b>${e(r.top[0].name)}</b><span class="rb-sub">${r.top[0].total}점 ${r.top[0].grade}</span>` : "-"]],
+          text: r => `${cond(r.settings)} ${r.top.map(t => t.name).join(" ")}`, title: r => `분석 결과 · ${e(cond(r.settings))}`,
+          fields: r => [["지역", e(r.settings.regions.join(", "))], ["기업유형", e(r.settings.type === "all" ? "전체" : r.settings.type)], ["채용분야", e(r.settings.fields.join(", "))], ["수집처", e(r.settings.sources.join(", "))],
+            ["분석 기업", `${r.count}개사(전체 ${r.total}개사)`], ["진행 공고", `${r.posts}건`], ["우선 접촉(S·A)", `${r.sa}개사`], ["7일 내 마감", `${r.soon}개사`], ["Notion 수집", R.fmt(r.fetchedAt)],
+            ["상위 5개사", r.top.map((t, i) => `${i + 1}. ${e(t.name)} · ${t.total}점 ${t.grade}`).join("<br>")]],
+          actions: [{ label: "같은 조건으로 다시 분석", primary: true, run: r => { applySettings(r.settings); run(); } }, { label: "조건만 불러오기", run: r => { applySettings(r.settings); go(1); } }] },
+        { id: "corps", label: "Notion 기업 DB", rows: () => D().rows, note: "Notion 「기업 DB」에 등록된 기업(data/companies.js)",
+          columns: [["기업명", r => `<b>${e(r["기업명"])}</b><span class="rb-sub">${e(r["소재지"])}</span>`], ["지역 · 유형", r => `${e(r["지역"])} · ${e(r["기업유형"])}`], ["채용분야", r => e(arr(r["채용분야"]))],
+            ["공고 · 인원", r => `${r["진행공고수"] ?? "-"}건 · ${r["모집인원"] ?? "미기재"}`], ["가장 빠른 마감", r => e(r["가장 빠른 마감일"] || "-")]],
+          text: r => `${r["기업명"]} ${r["소재지"]} ${arr(r["채용분야"])} ${r["기업유형"]}`, title: r => e(r["기업명"]),
+          fields: r => [["지역", e(r["지역"])], ["소재지", e(r["소재지"])], ["기업유형", e(r["기업유형"])], ["채용분야", e(arr(r["채용분야"]))], ["고용형태", e(arr(r["고용형태"]))], ["진행공고수", r["진행공고수"] ?? "-"],
+            ["모집인원", r["모집인원"] ?? "미기재"], ["가장 빠른 마감", e(r["가장 빠른 마감일"] || "-")], ["수집처", e(arr(r["수집처"]))], ["확인일", e(r["확인일"] || "-")], ["대표 공고", link(r["대표 공고"], "공고 열기 ↗")], ["Notion", link(r.url, "Notion 페이지 ↗")]],
+          actions: [{ label: "Notion 기업 페이지 열기", primary: true, run: r => window.open(r.url, "_blank", "noopener") }, { label: "대표 공고 열기", run: r => window.open(r["대표 공고"], "_blank", "noopener") }] },
+        { id: "posts", label: "채용공고", rows: () => (D().postings || []).map((p, i) => ({ ...p, id: `P${i}` })), note: "Notion 「대전·충남 일자별 채용정보」",
+          columns: [["공고명", r => `<b>${e(r["공고명"])}</b><span class="rb-sub">${e(r["기업"])}</span>`], ["지역", r => e(r["지역"])], ["고용형태", r => e(r["고용형태"] || "원문 참조")], ["마감일", r => e(r["마감일"] || "-")]],
+          text: r => `${r["공고명"]} ${r["기업"]} ${r["비고"]}`, title: r => e(r["공고명"]),
+          fields: r => [["기업", e(r["기업"])], ["지역", e(r["지역"])], ["고용형태", e(r["고용형태"] || "원문 참조")], ["마감일", e(r["마감일"] || "-")], ["비고", e(r["비고"])], ["출처", link(r["출처"], "원문 ↗")]],
+          actions: [{ label: "원문 공고 열기", primary: true, run: r => window.open(r["출처"], "_blank", "noopener") }] }
+      ]
+    });
   }
 
   function renderList() {
@@ -269,5 +312,5 @@ ${r.actions.map(x => ` · ${x.t}: ${x.d}`).join("\n")}
   }
   function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("is-on"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("is-on"), 1800); }
 
-  initSetup(); initResult();
+  initSetup(); initResult(); mountRecords();
 })();
