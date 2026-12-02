@@ -50,11 +50,13 @@
   }
 
   /* ---------- 실행: Notion 두 DB 불러오기 → 필터 → 지수 계산 ---------- */
-  async function run() {
+  /* opts.quick: 로딩 애니메이션 없이 결과로 바로 이동(목록에서 상세 보기)
+     opts.selectName: 결과 화면에서 이 기업을 선택해 상세 표시 · opts.noLog: 조회 이력에 새로 기록하지 않음 */
+  async function run(opts = {}) {
     if (!state.regions.size || !state.fields.size || !state.sources.size) return toast("수집처·지역·채용분야를 1개 이상 선택하세요");
     if (state.running) return;
     state.running = true;
-    state.mapArea = ""; state.sel = null;
+    state.mapArea = ""; state.sel = null; state.noLog = !!opts.noLog;
     const steps = ["Notion 「기업 DB」 불러오기", "Notion 「일자별 채용정보」 공고 연결", "수집처·지역·분야 필터 적용", "우선 접촉 지수 계산", "접촉 방안·제안 메일 생성"];
     $("#loadingSteps").innerHTML = steps.map(s => `<li>${s}</li>`).join("");
     $("#loadErr").classList.add("is-hidden");
@@ -85,6 +87,17 @@
       (state.type === "all" || c.type === state.type) && c.sources.some(s => state.sources.has(s)));
     state.results = Scorer.run(target);
 
+    if (opts.quick) {
+      state.running = false;
+      if (opts.selectName) { $("#fGrade").value = "C"; $("#fInd").value = ""; $("#fType").value = ""; $("#fHideClosed").checked = false; }
+      renderResult();
+      if (opts.selectName) {
+        const hit = state.results.find(r => r.company.name === opts.selectName);
+        if (hit) { state.sel = hit.company.id; renderList(); setTimeout(() => document.querySelector("#rankTable tr.is-sel")?.scrollIntoView({ block: "center" }), 60); }
+        else toast(`'${opts.selectName}'은(는) 현재 조건의 분석 대상에 없음`);
+      }
+      go(3); state.noLog = false; return;
+    }
     items.slice(1).forEach((li, i) => {
       setTimeout(() => li.classList.add("is-run"), i * 300);
       setTimeout(() => li.classList.replace("is-run", "is-ok"), i * 300 + 260);
@@ -145,7 +158,7 @@
     renderList();
     // 조회 이력 기록(조회·등록 목록 › 분석 이력)
     const settings = { sources: [...state.sources], regions: [...state.regions], fields: [...state.fields], type: state.type };
-    Records.log("q3", { dedupeKey: JSON.stringify(settings), settings, total: src.companies.length, count: all.length, posts, soon, sa,
+    if (!state.noLog) Records.log("q3", { dedupeKey: JSON.stringify(settings), settings, total: src.companies.length, count: all.length, posts, soon, sa,
       fetchedAt: src.fetchedAt, top: all.slice(0, 5).map(r => ({ name: r.company.name, total: r.total, grade: r.grade, type: r.company.type, deadline: r.company.deadline })) });
   }
 
@@ -171,8 +184,9 @@
           text: r => `${cond(r.settings)} ${r.top.map(t => t.name).join(" ")}`, title: r => `분석 결과 · ${e(cond(r.settings))}`,
           fields: r => [["지역", e(r.settings.regions.join(", "))], ["기업유형", e(r.settings.type === "all" ? "전체" : r.settings.type)], ["채용분야", e(r.settings.fields.join(", "))], ["수집처", e(r.settings.sources.join(", "))],
             ["분석 기업", `${r.count}개사(전체 ${r.total}개사)`], ["진행 공고", `${r.posts}건`], ["우선 접촉(S·A)", `${r.sa}개사`], ["7일 내 마감", `${r.soon}개사`], ["Notion 수집", R.fmt(r.fetchedAt)],
-            ["상위 5개사", r.top.map((t, i) => `${i + 1}. ${e(t.name)} · ${t.total}점 ${t.grade}`).join("<br>")]],
-          actions: [{ label: "같은 조건으로 다시 분석", primary: true, run: r => { applySettings(r.settings); run(); } }, { label: "조건만 불러오기", run: r => { applySettings(r.settings); go(1); } }] },
+            ["상위 5개사", r.top.map((t, i) => `${i + 1}. <a href="#" data-act="0" data-arg="${e(t.name)}">${e(t.name)}</a> · ${t.total}점 ${t.grade}`).join("<br>") + `<span class="rb-sub">기업명을 누르면 분석 결과에서 그 기업 상세가 열림</span>`]],
+          actions: [{ label: "분석 결과 상세 보기", primary: true, run: (r, name) => { applySettings(r.settings); run({ quick: true, noLog: true, selectName: name || r.top[0]?.name }); } },
+            { label: "같은 조건으로 다시 분석", run: r => { applySettings(r.settings); run(); } }, { label: "조건만 불러와 수정", run: r => { applySettings(r.settings); go(1); } }] },
         { id: "corps", label: "Notion 기업 DB", rows: () => D().rows, note: "Notion 「기업 DB」에 등록된 기업(data/companies.js)",
           filters: [{ label: "지역", get: r => r["지역"] }, { label: "기업유형", get: r => r["기업유형"] }, { label: "채용분야", get: r => r["채용분야"] }, { label: "고용형태", get: r => r["고용형태"] },
             { label: "수집처", get: r => r["수집처"] }, { label: "마감", get: r => { const d = (Date.parse(r["가장 빠른 마감일"]) - Date.now()) / 86400000; return isNaN(d) ? "미기재" : d < 0 ? "마감" : d <= 7 ? "7일 이내" : "7일 이후"; }, options: ["7일 이내", "7일 이후", "마감", "미기재"] }],
@@ -183,14 +197,16 @@
           text: r => `${r["기업명"]} ${r["소재지"]} ${arr(r["채용분야"])} ${r["기업유형"]}`, title: r => e(r["기업명"]),
           fields: r => [["지역", e(r["지역"])], ["소재지", e(r["소재지"])], ["기업유형", e(r["기업유형"])], ["채용분야", e(arr(r["채용분야"]))], ["고용형태", e(arr(r["고용형태"]))], ["진행공고수", r["진행공고수"] ?? "-"],
             ["모집인원", r["모집인원"] ?? "미기재"], ["가장 빠른 마감", e(r["가장 빠른 마감일"] || "-")], ["수집처", e(arr(r["수집처"]))], ["확인일", e(r["확인일"] || "-")], ["대표 공고", link(r["대표 공고"], "공고 열기 ↗")], ["Notion", link(r.url, "Notion 페이지 ↗")]],
-          actions: [{ label: "Notion 기업 페이지 열기", primary: true, stay: true, run: r => window.open(r.url, "_blank", "noopener") }, { label: "대표 공고 열기", stay: true, run: r => window.open(r["대표 공고"], "_blank", "noopener") }] },
+          actions: [{ label: "발굴 분석에서 이 기업 보기", primary: true, run: r => { applySettings({ sources: SOURCES.map(x => x.id), regions: [...REGIONS], fields: [...FIELDS], type: "all" }); run({ quick: true, noLog: true, selectName: r["기업명"] }); } },
+            { label: "Notion 기업 페이지 열기", stay: true, run: r => window.open(r.url, "_blank", "noopener") }, { label: "대표 공고 열기", stay: true, run: r => window.open(r["대표 공고"], "_blank", "noopener") }] },
         { id: "posts", label: "채용공고", rows: () => (D().postings || []).map((p, i) => ({ ...p, id: `P${i}` })), note: "Notion 「대전·충남 일자별 채용정보」",
           filters: [{ label: "지역", get: r => r["지역"] }, { label: "기업", get: r => r["기업"] }, { label: "고용형태", get: r => r["고용형태"] || "원문 참조" }],
           sorts: [{ label: "마감 임박순", fn: (a, b) => String(a["마감일"] || "9").localeCompare(String(b["마감일"] || "9")) }, { label: "기업명순", fn: (a, b) => String(a["기업"]).localeCompare(String(b["기업"]), "ko") }],
           columns: [["공고명", r => `<b>${e(r["공고명"])}</b><span class="rb-sub">${e(r["기업"])}</span>`], ["지역", r => e(r["지역"])], ["고용형태", r => e(r["고용형태"] || "원문 참조")], ["마감일", r => e(r["마감일"] || "-")]],
           text: r => `${r["공고명"]} ${r["기업"]} ${r["비고"]}`, title: r => e(r["공고명"]),
           fields: r => [["기업", e(r["기업"])], ["지역", e(r["지역"])], ["고용형태", e(r["고용형태"] || "원문 참조")], ["마감일", e(r["마감일"] || "-")], ["비고", e(r["비고"])], ["출처", link(r["출처"], "원문 ↗")]],
-          actions: [{ label: "원문 공고 열기", primary: true, stay: true, run: r => window.open(r["출처"], "_blank", "noopener") }] }
+          actions: [{ label: "발굴 분석에서 이 기업 보기", primary: true, run: r => { applySettings({ sources: SOURCES.map(x => x.id), regions: [...REGIONS], fields: [...FIELDS], type: "all" }); run({ quick: true, noLog: true, selectName: r["기업"] }); } },
+            { label: "원문 공고 열기", stay: true, run: r => window.open(r["출처"], "_blank", "noopener") }] }
     ];
     const byId = Object.fromEntries(tabs.map(t => [t.id, t]));
     home = R.mount({

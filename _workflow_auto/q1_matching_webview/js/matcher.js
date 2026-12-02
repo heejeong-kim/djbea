@@ -92,7 +92,7 @@ const Matcher = (() => {
 
   /* 공고 1건 평가 */
   function evaluate(s, p) {
-    const w = WEIGHTS[s.priority] || WEIGHTS["균형"];
+    const w = s.weights || WEIGHTS[s.priority] || WEIGHTS["균형"];     // 매칭 설정 › 직접 조정 가중치 우선
     const f = { job: scoreJob(s, p), career: scoreCareer(s, p), cert: scoreCert(s, p), salary: scoreSalary(s, p), commute: scoreCommute(s, p), cond: scoreCond(s, p) };
     let total = Object.keys(w).reduce((sum, k) => sum + f[k].score * w[k] / 100, 0);
 

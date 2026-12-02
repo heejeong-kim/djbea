@@ -84,6 +84,14 @@
     setTimeout(() => { state.running = false; openRun(state.runs[state.runs.length - 1].id); }, steps.length * 220 + 250);
   }
 
+  // 결과 화면에서 특정 항목만 보이게(목록 › 수집 데이터 상세 보기)
+  function openItem(r) {
+    openRun(r.runId);
+    state.tab = r.type; state.cat = ""; state.src = ""; state.onlyNew = false; state.q = r.title;
+    $("#fSearch").value = r.title; $("#fSource").value = ""; $("#fNew").checked = false;
+    renderTab();
+    setTimeout(() => document.querySelector("#tabBody")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+  }
   function openRun(id) {
     const r = (state.data?.runs || []).find(x => x.id === id);
     if (!r) return toast("해당 회차가 없습니다");
@@ -278,6 +286,62 @@ ${E.map(e => `· ${e.title}\n   ${e.link}`).join("\n") || "이번 주 신규 교
 
   /* ---------- 조회·등록 목록(공용 Records) ---------- */
   let home = null;
+
+  /* ---------- 주간 대시보드(목록 첫 화면 상단) ---------- */
+  function weekLabel(iso) {
+    const d = new Date(iso), mon = new Date(d); mon.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+    const sun = new Date(mon); sun.setDate(mon.getDate() + 6);
+    const thu = new Date(mon); thu.setDate(mon.getDate() + 3);              // 주의 목요일이 속한 달·순번으로 주차 계산(ISO 방식)
+    const wk = Math.ceil(thu.getDate() / 7);
+    const f = (x) => `${x.getMonth() + 1}.${x.getDate()}`;
+    return `${thu.getFullYear()}년 ${thu.getMonth() + 1}월 ${wk}주차 (${f(mon)}~${f(sun)})`;
+  }
+  function dashRender() {
+    const runs = state.data?.runs || [];
+    if (!runs.length) return `<div class="dash-empty">아직 수집 회차가 없습니다. [⟳ 지금 수집]으로 첫 주간 데이터를 모으세요.</div>`;
+    const idx = Math.max(0, runs.findIndex(r => r.id === state.dashWeek)), cur = runs[state.dashWeek ? idx : runs.length - 1], ci = runs.indexOf(cur), prev = runs[ci - 1];
+    const by = (r, t) => r.items.filter(x => x.type === t);
+    const kpi = (label, v, pv, sub) => `<div class="dash-kpi"><span>${label}</span><b>${v}</b><small>${pv === undefined ? sub : `전주 대비 <em class="${v - pv > 0 ? "up" : v - pv < 0 ? "down" : ""}">${v - pv > 0 ? "▲" : v - pv < 0 ? "▼" : "−"} ${Math.abs(v - pv)}</em>`}</small></div>`;
+    const jobs = by(cur, "job"), edus = by(cur, "edu"), news = cur.items.filter(x => x.isNew);
+    const okSrc = cur.sources.filter(x => x.kept > 0).length;
+    const cats = (list) => { const m = {}; list.forEach(x => m[x.cat] = (m[x.cat] || 0) + 1); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
+    const bars = (pairs, cls) => { const max = Math.max(1, ...pairs.map(p => p[1])); return pairs.map(([k, v]) => `<div class="dash-bar"><span>${esc(k)}</span><i><s class="${cls}" style="width:${v / max * 100}%"></s></i><em>${v}</em></div>`).join("") || `<p class="dash-none">없음</p>`; };
+    const trend = runs.slice(-8), tmax = Math.max(1, ...trend.map(r => r.items.length));
+    const newList = (t) => cur.items.map((x, i) => ({ x, i })).filter(o => o.x.type === t && o.x.isNew).slice(0, 5)
+      .map(o => `<li><a href="#" data-item="${cur.id}|${o.i}">${esc(o.x.title)}</a><span>${esc(o.x.sourceName)} · ${esc(o.x.date || "-")}</span></li>`).join("") || `<li class="dash-none">이번 주 신규 없음</li>`;
+    return `<div class="dash-head"><div><b>📊 주간 대시보드</b><span>${weekLabel(cur.runAt)} · 수집 ${Records.fmt(cur.runAt)} · ${esc(cur.method || "")}</span></div>
+        <label>주간 선택 <select data-dash="week">${runs.slice().reverse().map(r => `<option value="${r.id}" ${r === cur ? "selected" : ""}>${weekLabel(r.runAt)}</option>`).join("")}</select></label>
+        <button type="button" class="btn btn-primary btn-mini" data-dash="open" data-run="${cur.id}">이 주 결과 상세 보기 →</button></div>
+      <div class="dash-kpis">
+        ${kpi("채용공고", jobs.length, prev && by(prev, "job").length, "첫 수집 주")}
+        ${kpi("교육 개설", edus.length, prev && by(prev, "edu").length, "첫 수집 주")}
+        ${kpi("이번 주 신규", news.length, prev && prev.items.filter(x => x.isNew).length, "지난주에 없던 정보")}
+        <div class="dash-kpi"><span>수집 대상</span><b>${okSrc}/${cur.sources.length}</b><small>결과가 있는 대상 / 전체</small></div></div>
+      <div class="dash-grid">
+        <div class="dash-card"><h4>주간 추이 <small>최근 ${trend.length}주 · 채용/교육</small></h4>
+          <div class="dash-trend">${trend.map(r => { const j = by(r, "job").length, e = by(r, "edu").length; return `<button type="button" class="tw ${r === cur ? "is-on" : ""}" data-week="${r.id}" title="${weekLabel(r.runAt)}">
+            <span class="tw-col"><s class="j" style="height:${j / tmax * 100}%"></s><s class="e" style="height:${e / tmax * 100}%"></s></span><b>${j + e}</b><small>${new Date(r.runAt).getMonth() + 1}.${new Date(r.runAt).getDate()}</small></button>`; }).join("")}</div>
+          ${trend.length < 2 ? `<p class="dash-none">매주 월요일 자동 수집이 쌓이면 추이가 그려짐</p>` : ""}
+          <div class="dash-legend"><span><i class="j"></i>채용</span><span><i class="e"></i>교육</span></div></div>
+        <div class="dash-card"><h4>채용 분야별 <small>${jobs.length}건</small></h4>${bars(cats(jobs), "j")}</div>
+        <div class="dash-card"><h4>교육 분야별 <small>${edus.length}건</small></h4>${bars(cats(edus), "e")}</div>
+      </div>
+      <div class="dash-grid">
+        <div class="dash-card"><h4>이번 주 신규 채용</h4><ul class="dash-list">${newList("job")}</ul></div>
+        <div class="dash-card"><h4>이번 주 신규 교육</h4><ul class="dash-list">${newList("edu")}</ul></div>
+        <div class="dash-card"><h4>수집 대상별 현황</h4><ul class="dash-src">${cur.sources.map(x => `<li class="${x.error ? "err" : x.kept ? "" : "zero"}"><span>${esc(x.name)}</span><em>${x.kept}/${x.raw}</em></li>`).join("")}</ul>
+          <p class="dash-none">게시/검색 결과 · 0건은 검색어·도메인 점검 필요</p></div>
+      </div>`;
+  }
+  function dashBind(el, h) {
+    el.addEventListener("change", e => { if (e.target.dataset.dash === "week") { state.dashWeek = e.target.value; h.render(); } });
+    el.addEventListener("click", e => {
+      const w = e.target.closest("[data-week]")?.dataset.week; if (w) { state.dashWeek = w; h.render(); return; }
+      const run = e.target.closest("[data-dash=open]")?.dataset.run; if (run) { h.leave(); openRun(run); return; }
+      const it = e.target.closest("[data-item]")?.dataset.item;
+      if (it) { e.preventDefault(); const [rid, i] = it.split("|"), r = state.data.runs.find(x => x.id === rid); h.leave(); openItem({ ...r.items[Number(i)], runId: rid }); }
+    });
+  }
   function mountRecords() {
     const R = Records, e = R.esc;
     const runRows = () => (state.data?.runs || []).slice().reverse().map(r => ({ id: r.id, runAt: r.runAt, method: r.method || "", stats: r.stats,
@@ -307,12 +371,14 @@ ${E.map(e => `· ${e.title}\n   ${e.link}`).join("\n") || "이번 주 신규 교
           columns: [["회차", r => e(r.runId)], ["유형", r => r.type === "job" ? "채용" : "교육"], ["분류", r => e(r.cat)], ["제목 · 요약", r => `${r.isNew ? "🆕 " : ""}<b>${e(r.title)}</b><span class="rb-sub">${e(String(r.snippet || "").slice(0, 70))}</span>`], ["출처", r => e(r.sourceName)], ["날짜", r => e(r.date || "-")]],
           text: r => `${r.title} ${r.snippet} ${r.cat} ${r.sourceName}`, title: r => e(r.title),
           fields: r => [["회차", e(r.runId)], ["유형", r.type === "job" ? "채용공고" : "교육 개설"], ["분류", e(r.cat)], ["요약", e(r.snippet)], ["출처", `${e(r.sourceName)} · ${e(r.host)}`], ["날짜", e(r.date || "-")], ["원문", link(r.link)]],
-          actions: [{ label: "원문 열기", primary: true, stay: true, run: r => window.open(r.link, "_blank", "noopener") }, { label: "이 회차 결과 열기", run: r => openRun(r.runId) }] }
+          actions: [{ label: "결과 화면에서 이 항목 보기", primary: true, run: r => openItem(r) }, { label: "원문 열기", stay: true, run: r => window.open(r.link, "_blank", "noopener") },
+            { label: "이 회차 전체 결과 열기", run: r => openRun(r.runId) }] }
     ];
     const byId = Object.fromEntries(tabs.map(t => [t.id, t]));
     const last = () => state.runs[state.runs.length - 1];
     home = R.mount({
-      service: "q2", title: "중장년 경력전환 수집 목록",
+      service: "q2", title: "중장년 경력전환 주간 대시보드",
+      dashboard: { render: dashRender, bind: dashBind },
       desc: `보관 회차 ${state.runs.length}회 · 최근 수집 ${last() ? R.fmt(last().runAt) : "-"} · 매주 월 09:00 자동 수집`,
       cta: [{ label: "⟳ 지금 수집", stay: true, run: () => CollectNow.now({ target: "q2", label: "Q2 채용·교육 정보", file: "data/q2-data.js", varName: "Q2_DATA",
           stamp: d => d.runs?.[d.runs.length - 1]?.runAt || d.generatedAt, onDone: async () => { await loadData(); renderSources(); renderHistory(); chip?.render(); home.render(); } }) },

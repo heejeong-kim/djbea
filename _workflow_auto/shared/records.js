@@ -105,6 +105,7 @@ const Records = (() => {
     firstView.insertAdjacentHTML("beforebegin", `<main class="view rb-home" id="view-home">
         <div class="rb-hero"><div><h2>${esc(cfg.title)}</h2><p>${esc(cfg.desc || "")}</p></div>
           <div class="rb-cta">${(cfg.cta || []).map((c, i) => `<button type="button" class="btn ${c.primary ? "btn-primary" : "btn-ghost"}" data-cta="${i}">${esc(c.label)}</button>`).join("")}</div></div>
+        ${cfg.dashboard ? `<section class="rb-dash"></section>` : ""}
         <section class="rb-cond">
           <div class="rb-cond-row"><span class="rb-cond-title">🔎 조회 조건</span>
             <input type="search" class="rb-q" placeholder="통합 검색 — 모든 탭에서 이름·직무·기업·공고·메모 등을 한 번에 찾기" data-rb="q" />
@@ -160,6 +161,7 @@ const Records = (() => {
         : `<span class="rb-cond-title">필터</span><span style="font-size:13px;color:var(--muted)">이 탭은 검색·기간·정렬로 조회</span><span class="rb-count"></span>`;
     }
     function render() {
+      if (cfg.dashboard) { const d = $h(".rb-dash"); d.innerHTML = cfg.dashboard.render(); }
       const t = tabOf(), q = st.q.trim();
       home.querySelector(".rb-tabs").innerHTML = cfg.tabs.map(x => {
         const total = rowsOf(x).length, hit = q ? filtered(x, true).length : total;
@@ -191,7 +193,7 @@ const Records = (() => {
            <button type="button" class="btn btn-ghost btn-mini" data-bulk="export">선택 항목 JSON 내보내기</button>
            ${canDel ? `<button type="button" class="btn btn-ghost btn-mini" data-bulk="delete">선택 삭제</button>` : ""}
            <button type="button" class="btn btn-ghost btn-mini" data-bulk="clear">선택 해제</button>`
-        : `<span>☑ 체크박스로 여러 건을 고르면 한꺼번에 내보내기${canDel ? "·삭제" : ""}할 수 있음</span>
+        : `<span>☑ 체크박스로 여러 건을 골라 한꺼번에 내보내기${canDel ? "·삭제" : ""} · 행을 <b>두 번 누르면</b> 상세 화면으로 이동</span>
            <button type="button" class="btn btn-ghost btn-mini" data-bulk="exportAll" style="margin-left:auto">조회 결과 ${rows.length}건 JSON 내보내기</button>`;
     }
     function renderDetail(t, rows) {
@@ -205,11 +207,13 @@ const Records = (() => {
           ${t.history ? `<button type="button" class="btn btn-ghost btn-mini" data-act="del">이 기록 삭제</button>` : ""}</div>
         <details><summary style="cursor:pointer;font-size:12.5px;color:var(--muted)">원본 JSON 보기</summary><pre class="rb-json">${esc(JSON.stringify(r, null, 1))}</pre></details>`;
       box.onclick = (e) => {
-        const a = e.target.dataset.act; if (a === undefined) return;
+        const el = e.target.closest("[data-act]"); if (!el) return;
+        if (el.tagName === "A") e.preventDefault();
+        const a = el.dataset.act, arg = el.dataset.arg;          // data-arg: 상세 안 링크가 넘기는 값(예: 기업명)
         if (a === "del") { remove(cfg.service, r.id); st.sel = null; render(); return; }
         const act = t.actions[Number(a)];
-        if (act.stay) { Promise.resolve(act.run(r)).then(render); return; }
-        leave(); act.run(r);
+        if (act.stay) { Promise.resolve(act.run(r, arg)).then(render); return; }
+        leave(); act.run(r, arg);
       };
     }
     function download(rows, suffix) {
@@ -250,8 +254,20 @@ const Records = (() => {
         render(); return;
       }
       const tr = e.target.closest("tbody tr[data-k]");
-      if (tr) { st.sel = tr.dataset.k; render(); }
+      if (tr && st.sel !== tr.dataset.k) {                       // 표는 그대로 두고 선택 표시·상세만 갱신(더블클릭 유지)
+        st.sel = tr.dataset.k;
+        home.querySelectorAll(".rb-table tbody tr").forEach(x => x.classList.toggle("is-sel", x === tr));
+        renderDetail(tabOf(), filtered(tabOf()));
+      }
     });
+    home.addEventListener("dblclick", e => {
+      const tr = e.target.closest("tbody tr[data-k]"); if (!tr || e.target.closest("input,a,button")) return;
+      const t = tabOf(), x = filtered(t).find(y => rid(t, y.r, y.i) === tr.dataset.k); if (!x) return;
+      const act = (t.actions || []).find(a => !a.stay) || (t.actions || [])[0]; if (!act) return;
+      if (act.stay) { act.run(x.r); return; }
+      leave(); act.run(x.r);
+    });
+    if (cfg.dashboard?.bind) cfg.dashboard.bind($h(".rb-dash"), { render, leave, show });
     home.addEventListener("change", e => {
       const c = condOf(tabOf());
       if (e.target.dataset.filter !== undefined) { c.f[e.target.dataset.filter] = e.target.value; st.checked.clear(); render(); }
@@ -264,6 +280,26 @@ const Records = (() => {
     show();
     return { show, leave, render };
   }
+
+  /* ---------- 맨 위로(TOP) 플로팅 버튼: 스크롤하면 우측 하단에 표시 ---------- */
+  function topButton() {
+    if (document.querySelector(".rb-top")) return;
+    document.head.insertAdjacentHTML("beforeend", `<style id="rb-top-style">
+      .rb-top{position:fixed;right:28px;bottom:28px;z-index:70;width:52px;height:52px;border-radius:var(--radius,14px);border:1px solid var(--line);
+        background:var(--panel);color:var(--primary);font:inherit;font-size:12px;font-weight:700;letter-spacing:.3px;cursor:pointer;display:grid;place-items:center;line-height:1.1;
+        box-shadow:0 10px 26px rgba(15,23,42,.16);opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .2s,transform .2s}
+      .rb-top.is-on{opacity:1;transform:none;pointer-events:auto}
+      .rb-top:hover{background:var(--primary);color:#fff;border-color:var(--primary)}
+      .rb-top span{font-size:16px;display:block}
+      @media print{.rb-top{display:none}}
+    </style>`);
+    document.body.insertAdjacentHTML("beforeend", `<button type="button" class="rb-top" aria-label="맨 위로" title="맨 위로"><span>↑</span>TOP</button>`);
+    const b = document.querySelector(".rb-top");
+    const sync = () => b.classList.toggle("is-on", window.scrollY > 320);
+    window.addEventListener("scroll", sync, { passive: true }); sync();
+    b.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", topButton); else topButton();
 
   return { mount, log, list, remove, clear, fmt, esc };
 })();
