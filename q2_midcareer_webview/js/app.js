@@ -1,0 +1,275 @@
+/* =========================================================
+   app.js - Q2 중장년 경력전환 주간 업데이트
+   - 서버 없음: GitHub Actions(collector/collect.py)가 매주 sources.json 대상을 웹 검색해
+     data/q2-data.js(수집 대상 + 최근 회차 결과)를 갱신 → 이 화면은 그 파일을 읽어 표시
+   ========================================================= */
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const esc = (t) => String(t ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  const state = { data: null, cfg: null, picked: new Set(), runs: [], run: null, tab: "job", cat: "", src: "", q: "", onlyNew: false, brief: "seeker", running: false };
+
+  // 교육 분류 → 수료 후 연계 가능한 채용 직무(null = 전체)
+  const EDU_TO_JOB = {
+    "재취업·전직지원": null,
+    "자격취득": ["생산·기술", "시설·경비·안전", "운전·물류", "돌봄·복지"],
+    "디지털 역량": ["사무·회계", "영업·서비스", "전문·컨설팅"],
+    "창업·사회공헌": ["전문·컨설팅", "돌봄·복지"],
+    "기타": null
+  };
+
+  // 수집 데이터 파일 읽기(서버 없이 <script>로 로드)
+  async function loadData() {
+    state.data = await DataLoader.load("data/q2-data.js", "Q2_DATA");
+    state.cfg = state.data?.config || null;
+    state.runs = (state.data?.runs || []).map(r => ({ id: r.id, runAt: r.runAt, jobs: r.items.filter(i => i.type === "job").length, edus: r.items.filter(i => i.type === "edu").length }));
+    chip?.render();
+    return state.data;
+  }
+  let chip = null;
+
+  /* ---------- STEP 1 : 수집 대상(JSON) ---------- */
+  function renderSources() {
+    if (!state.cfg) {
+      $("#srcJob").innerHTML = $("#srcEdu").innerHTML = `<p class="empty">data/q2-data.js를 찾지 못했음 — 저장소에 collector 결과 파일이 있는지 확인</p>`;
+      return;
+    }
+    const list = state.cfg.sources.filter(s => s.enabled !== false);
+    if (!state.picked.size) list.forEach(s => state.picked.add(s.id));
+    const card = s => `<label class="src"><input type="checkbox" data-id="${s.id}" ${state.picked.has(s.id) ? "checked" : ""} />
+        <b>${esc(s.name)} <em>${s.type === "job" ? "채용" : "교육"}</em></b>
+        <small>${s.domains.length ? esc(s.domains.join(", ")) : "도메인 제한 없음(뉴스)"} · 검색어 ${s.queries.length}개</small>
+        <a href="${esc(s.homepage)}" target="_blank" rel="noopener" class="src-link">사이트 ↗</a></label>`;
+    $("#srcJob").innerHTML = list.filter(s => s.type === "job").map(card).join("");
+    $("#srcEdu").innerHTML = list.filter(s => s.type === "edu").map(card).join("");
+    $("#srcCount").textContent = `대상 ${list.length}곳 · v${state.cfg.version}`;
+    const r = state.cfg.region;
+    $("#ruleList").innerHTML = `
+      <div class="rule"><b>대상 사이트</b><span>대상별 domains에 해당하는 결과만 남김(뉴스는 제한 없음)</span></div>
+      <div class="rule"><b>지역 포함어</b><span>${r.include.map(w => `<i>${esc(w)}</i>`).join("")}</span></div>
+      <div class="rule"><b>제외어</b><span>${r.excludeWords.map(w => `<i class="x">${esc(w)}</i>`).join("")}</span></div>
+      <div class="rule"><b>중복 제거</b><span>같은 링크·같은 제목은 1건으로</span></div>`;
+  }
+
+  function renderHistory() {
+    $("#history").innerHTML = state.runs.length ? state.runs.slice().reverse().map(r =>
+      `<li><b>${r.id}</b><span>채용 ${r.jobs} · 교육 ${r.edus}</span><button class="btn btn-ghost btn-mini" data-run="${r.id}">보기</button></li>`).join("")
+      : `<li><span>아직 수집 이력이 없음 — GitHub Actions에서 '주간 자동 수집'을 실행하세요</span></li>`;
+  }
+
+  /* ---------- 수집 실행 ---------- */
+  async function run() {
+    if (state.running) return;
+    if (!state.picked.size) return toast("수집 대상을 1곳 이상 선택하세요");
+    state.running = true;
+    const picked = (state.cfg?.sources || []).filter(s => state.picked.has(s.id));
+    $("#loadingSteps").innerHTML = ["최신 수집 데이터 파일 불러오기", ...picked.map(s => `${s.name} 결과 정리`), "분류 · 신규 표시 · 연계"].map(t => `<li>${esc(t)}</li>`).join("");
+    $("#loadErr").classList.add("is-hidden");
+    go(2);
+    const steps = [...document.querySelectorAll("#loadingSteps li")];
+    steps[0].classList.add("is-run");
+    await loadData();
+    renderSources(); renderHistory();
+    if (!state.runs.length) {
+      steps[0].classList.remove("is-run");
+      const url = DataLoader.actionsUrl();
+      $("#loadErr").innerHTML = `<b>아직 수집된 결과가 없습니다.</b><br>GitHub 저장소 › Actions › '주간 자동 수집' › Run workflow로 첫 수집을 실행한 뒤 다시 시도하세요.${url ? `<br><a href="${url}" target="_blank" rel="noopener">GitHub Actions 열기 ↗</a>` : ""}<div class="btn-row" style="justify-content:center"><button class="btn btn-ghost btn-mini" data-act="back">설정으로</button><button class="btn btn-primary btn-mini" data-act="retry">다시 불러오기</button></div>`;
+      $("#loadErr").classList.remove("is-hidden");
+      state.running = false;
+      return;
+    }
+    steps.forEach((li, i) => {
+      setTimeout(() => li.classList.add("is-run"), i * 220);
+      setTimeout(() => li.classList.replace("is-run", "is-ok"), i * 220 + 200);
+    });
+    setTimeout(() => { state.running = false; openRun(state.runs[state.runs.length - 1].id); }, steps.length * 220 + 250);
+  }
+
+  function openRun(id) {
+    const r = (state.data?.runs || []).find(x => x.id === id);
+    if (!r) return toast("해당 회차가 없습니다");
+    state.run = r; renderResult(); go(3);
+  }
+
+  function go(step) {
+    $("#view-setup").classList.toggle("is-hidden", step !== 1);
+    $("#view-loading").classList.toggle("is-hidden", step !== 2);
+    $("#view-result").classList.toggle("is-hidden", step !== 3);
+    document.querySelectorAll(".step").forEach(el => { const n = Number(el.dataset.step); el.classList.toggle("is-active", n === step); el.classList.toggle("is-done", n < step); });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  /* ---------- STEP 3 : 결과 ---------- */
+  const items = (type) => (state.run?.items || []).filter(x => (!type || x.type === type) && state.picked.has(x.sourceId));
+  const filtered = (type) => items(type).filter(x =>
+    (!state.cat || x.cat === state.cat) && (!state.src || x.sourceId === state.src) && (!state.onlyNew || x.isNew) &&
+    (!state.q || (x.title + x.snippet).includes(state.q)));
+
+  function renderResult() {
+    const r = state.run, jobs = items("job"), edus = items("edu");
+    const idx = state.runs.findIndex(x => x.id === r.id), prev = idx > 0 ? state.runs[idx - 1] : null;
+    $("#runSeg").innerHTML = state.runs.slice(-6).map(x => `<button data-run="${x.id}" class="${x.id === r.id ? "is-on" : ""}">${x.id.slice(5).replace("-", ".")}</button>`).join("");
+    $("#runMeta").textContent = `수집 ${DataLoader.fmt(r.runAt)} (GitHub Actions) · 대상 ${r.sources.length}곳 · 웹 검색 ${r.stats.raw}건 확인 · 선택 대상 ${state.picked.size}곳 표시`;
+    const newCnt = r.items.filter(x => x.isNew).length;
+    const diff = prev ? jobs.length - prev.jobs : null;
+    $("#kpis").innerHTML = `
+      <div class="kpi"><span>채용공고</span><b>${jobs.length}건</b><small>대전권 · 중장년 관련</small></div>
+      <div class="kpi"><span>교육 개설 정보</span><b>${edus.length}건</b><small>재취업·자격·디지털·창업</small></div>
+      <div class="kpi hot"><span>지난 회차 이후 신규</span><b>${newCnt}건</b><small>처음 수집된 링크</small></div>
+      <div class="kpi up"><span>전 회차 대비 채용</span><b>${diff === null ? "-" : (diff >= 0 ? "+" : "") + diff}</b><small>${prev ? `${prev.id} ${prev.jobs}건` : "비교 회차 없음"}</small></div>`;
+
+    const s = r.stats, rows = [["웹 검색 결과", s.raw, false], ["대상 외 제외", -s.outOfScope, true], ["중복 제거", -s.duplicate, true], ["최종 게시", s.final, false]];
+    $("#funnel").innerHTML = rows.map(([k, v, m]) => `<div class="fn ${m ? "minus" : ""}">${k}<i><s style="width:${s.raw ? Math.abs(v) / s.raw * 100 : 0}%"></s></i><em>${v}건</em></div>`).join("") +
+      `<p class="fn-note">대상 외 = 대상 사이트가 아니거나, 대전권 단어가 없거나, 제외어(청년 전용 등)가 포함된 결과</p>`;
+    $("#funnelNote").textContent = s.raw ? `정제율 ${Math.round((s.raw - s.final) / s.raw * 100)}%` : "";
+
+    const runs = state.runs.slice(-6), max = Math.max(1, ...runs.map(x => Math.max(x.jobs, x.edus)));
+    $("#trend").innerHTML = runs.map(x => `<div class="tw ${x.id === r.id ? "is-on" : ""}" data-run="${x.id}"><div class="tw-bars">
+      <s class="j" data-v="${x.jobs}" style="height:${x.jobs / max * 150}px"></s><s class="e" data-v="${x.edus}" style="height:${x.edus / max * 150}px"></s></div><span>${x.id.slice(5).replace("-", ".")}</span></div>`).join("")
+      || `<p class="empty">회차가 쌓이면 추이가 표시됨</p>`;
+
+    const cats = Object.keys(state.cfg?.jobCategories || {}).concat("기타");
+    const cmax = Math.max(1, ...cats.map(c => jobs.filter(x => x.cat === c).length));
+    $("#catDist").innerHTML = cats.map(c => { const n = jobs.filter(x => x.cat === c).length; return `<div class="cd">${c}<i><s style="width:${n / cmax * 100}%"></s></i><em>${n}</em></div>`; }).join("");
+
+    $("#fSource").innerHTML = `<option value="">전체 출처</option>` + r.sources.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join("");
+    state.cat = state.src = ""; renderTab();
+  }
+
+  function itemTable(list) {
+    if (!list.length) return `<p class="empty">조건에 맞는 결과가 없습니다.</p>`;
+    return `<div class="tbl-wrap"><table class="tbl"><thead><tr><th style="width:46%">제목 · 요약</th><th>분류</th><th>출처</th><th>날짜</th><th>원문</th></tr></thead><tbody>${list.map(x => `<tr>
+      <td>${x.isNew ? '<span class="new-dot">NEW</span>' : ""}<b>${esc(x.title)}</b><div class="snip">${esc(x.snippet)}</div></td>
+      <td><span class="chip ${x.type === "job" ? "" : "chip-green"}">${esc(x.cat)}</span></td>
+      <td style="font-size:12.5px">${esc(x.sourceName)}<br><span style="color:var(--muted)">${esc(x.host)}</span></td>
+      <td style="white-space:nowrap">${x.date || "-"}</td>
+      <td><a href="${esc(x.link)}" target="_blank" rel="noopener">열기 ↗</a></td></tr>`).join("")}</tbody></table></div>`;
+  }
+
+  function renderTab() {
+    [...$("#mainTabs").children].forEach(b => b.classList.toggle("is-on", b.dataset.tab === state.tab));
+    const listTab = state.tab === "job" || state.tab === "edu";
+    $("#filters").style.visibility = listTab ? "visible" : "hidden";
+    $("#catChips").style.display = listTab ? "flex" : "none";
+
+    if (listTab) {
+      const base = items(state.tab), cats = Object.keys(state.tab === "job" ? state.cfg?.jobCategories || {} : state.cfg?.eduCategories || {}).concat("기타");
+      $("#catChips").innerHTML = [["", "전체", base.length], ...cats.map(c => [c, c, base.filter(x => x.cat === c).length])].filter(x => x[2] || x[0] === "")
+        .map(([v, l, n]) => `<button data-c="${v}" class="${state.cat === v ? "is-on" : ""}">${l}<em>${n}</em></button>`).join("");
+      $("#tabBody").innerHTML = itemTable(filtered(state.tab));
+      return;
+    }
+    if (state.tab === "link") {
+      const edus = items("edu"), jobs = items("job");
+      $("#tabBody").innerHTML = `<p class="note" style="margin-bottom:16px"><b>경력전환 연계</b> · 이번 회차 교육 정보마다 수료 후 지원할 만한 채용공고를 분류 기준으로 연결했습니다. 실제 지원 자격은 원문으로 확인합니다.</p>
+        <div class="link-grid">${edus.map(e => {
+          const targets = EDU_TO_JOB[e.cat] || null;
+          const match = jobs.filter(j => !targets || targets.includes(j.cat));
+          return `<article class="lk"><div class="lk-head"><div><span class="chip chip-green">${esc(e.cat)}</span><h4>${esc(e.title)}</h4>
+            <div class="lk-sub">${esc(e.sourceName)} · <a href="${esc(e.link)}" target="_blank" rel="noopener">원문 ↗</a></div></div></div>
+            <div class="lk-arrow">↓ 연계 가능 채용 ${match.length}건</div>
+            <ul>${match.slice(0, 3).map(j => `<li><a href="${esc(j.link)}" target="_blank" rel="noopener"><b>${esc(j.title)}</b></a><span>${esc(j.cat)}</span></li>`).join("") || "<li>연계 공고 없음</li>"}</ul></article>`;
+        }).join("") || `<p class="empty">이번 회차 교육 정보가 없습니다.</p>`}</div>`;
+      return;
+    }
+    if (state.tab === "brief") {
+      $("#tabBody").innerHTML = `<div class="seg brief-tabs"><button data-brief="seeker" class="${state.brief === "seeker" ? "is-on" : ""}">구직자 안내용(문자·카카오)</button><button data-brief="report" class="${state.brief === "report" ? "is-on" : ""}">내부 주간 보고용</button></div>
+        <div class="prompt-box" id="outBox">${esc(state.brief === "seeker" ? briefSeeker() : briefReport())}</div>
+        <div class="btn-row"><button class="btn btn-primary btn-mini" id="btnCopy">복사하기</button></div>
+        <p class="note" style="margin-top:12px"><b>발송 전 확인</b> · 웹 검색 결과는 게시일·마감일이 빠지거나 지난 공고일 수 있으니 원문을 열어 확인한 뒤 안내합니다.</p>`;
+      return;
+    }
+    // 수집 대상 현황
+    $("#tabBody").innerHTML = `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>수집 대상</th><th>유형</th><th class="num">검색 결과</th><th class="num">게시</th><th>상태</th></tr></thead><tbody>${state.run.sources.map(s => `<tr>
+      <td><b>${esc(s.name)}</b></td><td>${s.type === "job" ? "채용" : "교육"}</td><td class="num">${s.raw}</td><td class="num">${s.kept}</td>
+      <td>${s.error ? `<span class="chip chip-red">${esc(s.error.slice(0, 60))}</span>` : s.kept ? '<span class="chip chip-green">정상</span>' : '<span class="chip chip-gray">해당 결과 없음</span>'}</td></tr>`).join("")}</tbody></table></div>
+      <p class="note" style="margin-top:12px"><b>대상 추가·수정</b> · <code>q2_midcareer_webview/data/sources.json</code>의 <code>sources</code>에 기관명·도메인·검색어를 추가해 GitHub에 올리면 다음 자동 수집부터 반영됩니다.</p>`;
+  }
+
+  function briefSeeker() {
+    const newJ = items("job").filter(x => x.isNew), newE = items("edu").filter(x => x.isNew);
+    const J = (newJ.length ? newJ : items("job")).slice(0, 5), E = (newE.length ? newE : items("edu")).slice(0, 3);
+    return `[대전일자리경제진흥원] 중장년 일자리·교육 주간 소식 (${state.run.id})
+
+■ 채용 소식
+${J.map((j, i) => `${i + 1}. ${j.title}\n   ${j.link}`).join("\n") || "이번 주 신규 채용 소식 없음"}
+
+■ 교육 개설 소식
+${E.map(e => `· ${e.title}\n   ${e.link}`).join("\n") || "이번 주 신규 교육 소식 없음"}
+
+자세한 지원 상담은 중장년 일자리 상담창구로 문의해 주세요.
+※ 수신을 원하지 않으시면 '거부'라고 회신해 주세요.`;
+  }
+  function briefReport() {
+    const r = state.run, jobs = items("job"), edus = items("edu");
+    const top = Object.keys(state.cfg?.jobCategories || {}).map(c => [c, jobs.filter(x => x.cat === c).length]).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    return `중장년 경력전환 주간 웹 수집 결과 보고 (${r.id})
+
+1. 수집 현황
+ - 수집 대상 ${r.sources.length}곳(sources.json), 웹 검색 결과 ${r.stats.raw}건 → 정제 후 ${r.stats.final}건
+ - 채용 ${jobs.length}건, 교육 개설 ${edus.length}건, 지난 회차 이후 신규 ${r.items.filter(x => x.isNew).length}건
+
+2. 주요 동향
+ - 채용 직무 상위: ${top.map(([c, n]) => `${c} ${n}건`).join(", ")}
+ - 결과가 없거나 오류가 난 대상: ${r.sources.filter(s => !s.kept || s.error).map(s => s.name).join(", ") || "없음"}
+
+3. 후속 조치(안)
+ - 신규 공고 원문 확인 후 중장년 구직자 문자 안내
+ - 결과가 없는 대상은 sources.json 검색어 보완
+
+※ 웹 검색 기반 자동 수집 결과로, 원문 확인 후 활용`;
+  }
+
+  function downloadCsv() {
+    const rows = [["구분", "분류", "제목", "요약", "출처", "사이트", "날짜", "신규", "링크"]];
+    state.run.items.forEach(x => rows.push([x.type === "job" ? "채용" : "교육", x.cat, x.title, x.snippet, x.sourceName, x.host, x.date, x.isNew ? "Y" : "", x.link]));
+    const csv = "﻿" + rows.map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    a.download = `중장년_주간수집_${state.run.id}.csv`; a.click();
+  }
+
+  function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("is-on"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("is-on"), 2000); }
+
+  /* ---------- 이벤트 ---------- */
+  function bind() {
+    document.addEventListener("change", e => {
+      if (e.target.matches(".src input[data-id]")) {
+        e.target.checked ? state.picked.add(e.target.dataset.id) : state.picked.delete(e.target.dataset.id);
+        if (state.run) renderResult();
+      }
+    });
+    $("#btnRun").addEventListener("click", run);
+    $("#btnArchive").addEventListener("click", () => {
+      if (!state.runs.length) return toast("아직 수집 이력이 없습니다");
+      openRun(state.runs[Math.max(0, state.runs.length - 2)].id);
+    });
+    $("#history").addEventListener("click", e => { const id = e.target.dataset.run; if (id) openRun(id); });
+    $("#runSeg").addEventListener("click", e => { const id = e.target.dataset.run; if (id) openRun(id); });
+    $("#trend").addEventListener("click", e => { const id = e.target.closest(".tw")?.dataset.run; if (id) openRun(id); });
+    $("#loadErr").addEventListener("click", e => { if (e.target.dataset.act === "retry") run(); if (e.target.dataset.act === "back") go(1); });
+    $("#mainTabs").addEventListener("click", e => { if (e.target.dataset.tab) { state.tab = e.target.dataset.tab; state.cat = ""; renderTab(); } });
+    $("#catChips").addEventListener("click", e => { const c = e.target.closest("button")?.dataset.c; if (c !== undefined) { state.cat = c; renderTab(); } });
+    $("#fSource").addEventListener("change", e => { state.src = e.target.value; renderTab(); });
+    $("#fNew").addEventListener("change", e => { state.onlyNew = e.target.checked; renderTab(); });
+    $("#fSearch").addEventListener("input", e => { state.q = e.target.value.trim(); renderTab(); });
+    $("#tabBody").addEventListener("click", e => {
+      const b = e.target.closest("[data-brief]"); if (b) { state.brief = b.dataset.brief; renderTab(); }
+      if (e.target.id === "btnCopy") navigator.clipboard.writeText($("#outBox").textContent).then(() => toast("복사했습니다"));
+    });
+    $("#btnSetup").addEventListener("click", () => go(1));
+    $("#btnCsv").addEventListener("click", downloadCsv);
+  }
+
+  async function init() {
+    bind();
+    await loadData();
+    chip = DataLoader.bindChip({
+      chip: "#srcMode", file: "_workflow_auto/q2_midcareer_webview/data/q2-data.js",
+      secrets: "<code>NAVER_CLIENT_ID</code>, <code>NAVER_CLIENT_SECRET</code>",
+      getStatus: () => { const r = state.runs[state.runs.length - 1]; return r ? { at: r.runAt, label: `${state.runs.length}회차 보관` } : {}; },
+      onReload: async () => { await loadData(); renderSources(); renderHistory(); if (!$("#view-result").classList.contains("is-hidden") && state.runs.length) openRun(state.runs[state.runs.length - 1].id); toast("데이터를 다시 불러왔습니다"); }
+    });
+    renderSources(); renderHistory();
+  }
+  init();
+})();
