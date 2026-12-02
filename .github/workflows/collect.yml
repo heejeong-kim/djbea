@@ -1,8 +1,8 @@
 # 대전일자리경제진흥원 웹뷰 — 주간 자동 수집
 # 매주 월요일 09:00(KST)에 실행 + Actions 탭에서 'Run workflow'로 즉시 실행 가능
 # 필요한 Secrets(Settings › Secrets and variables › Actions):
-#   NAVER_CLIENT_ID, NAVER_CLIENT_SECRET  → Q2 중장년 경력전환 웹 검색
-#   NOTION_TOKEN                          → Q3 기업 발굴 Notion 기업 DB
+#   NAVER_CLIENT_ID, NAVER_CLIENT_SECRET  → Q1 구인·구직 매칭 · Q2 중장년 경력전환 웹 검색
+#   NOTION_TOKEN                          → Q1 매칭 공고 · Q3 기업 발굴 (Notion 기업 DB·일자별 채용정보)
 name: 주간 자동 수집
 
 on:
@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       target:
-        description: "수집 대상 (all · q2 · q3)"
+        description: "수집 대상 (all · q1 · q2 · q3)"
         required: false
         default: "all"
 
@@ -44,7 +44,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
-          git add _workflow_auto/q2_midcareer_webview/data _workflow_auto/q3_company_webview/data
+          git add _workflow_auto/q1_matching_webview/data _workflow_auto/q2_midcareer_webview/data _workflow_auto/q3_company_webview/data
           if git diff --cached --quiet; then
             echo "변경 없음"
           else

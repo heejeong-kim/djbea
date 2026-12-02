@@ -1,26 +1,32 @@
 /* =========================================================
-   app.js - Q1 화면 제어 (입력 · 미리보기 · 매칭 결과 렌더링)
+   app.js - Q1 화면 제어
+   구직자 정보(JSON 저장·불러오기) → 수집 공고(data/jobs.js)와 매칭 → 우선순위 추천
    ========================================================= */
 (() => {
   const $ = (s) => document.querySelector(s);
   const form = $("#seekerForm");
-  const state = { wish: [], certs: new Set(), priority: "균형", results: [], seeker: null, tab: "sms" };
-  const esc = (t) => String(t).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  const state = { id: "", createdAt: "", wish: [], certs: new Set(), priority: "균형", results: [], seeker: null, tab: "sms", jobs: [], meta: null };
+  const esc = (t) => String(t ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
   const colorOf = (v) => v >= 80 ? "var(--green)" : v >= 60 ? "var(--blue)" : v >= 40 ? "var(--amber)" : "var(--red)";
+  const won = Matcher.won;
+  const dday = (d) => {
+    if (!d) return "마감 미기재";
+    if (d === "상시") return "상시·채용시까지";
+    const t = new Date(); t.setHours(0, 0, 0, 0);
+    const n = Math.round((new Date(d + "T00:00:00") - t) / 86400000);
+    return n < 0 ? "마감" : n === 0 ? "오늘 마감" : `D-${n} (${d.slice(5).replace("-", ".")})`;
+  };
+  let chipCtl = null;
 
-  /* ---------- 초기 렌더링 ---------- */
-  function init() {
+  /* ---------- 초기화 ---------- */
+  async function init() {
     $("#eduSelect").innerHTML = EDU_LEVELS.slice(1).map(e => `<option>${e}</option>`).join("");
-    $("#regionSelect").innerHTML = REGIONS.map(r => `<option>${r.name}</option>`).join("");
+    $("#regionSelect").innerHTML = REGIONS.filter(r => r.home).map(r => `<option>${r.name}</option>`).join("");
     $("#recentJobSelect").innerHTML = `<option value="">없음(신입)</option>` + JOB_TYPES.map(j => `<option>${j.name}</option>`).join("");
     $("#prioritySeg").innerHTML = Object.keys(WEIGHTS).map(k => `<button type="button" data-v="${k}">${k}</button>`).join("");
-    $("#presetButtons").innerHTML = PRESETS.map((p, i) => `<button type="button" data-i="${i}">${p.label}</button>`).join("");
-    $("#dbCount").textContent = `${POSTINGS.length}건`;
-    $("#dbPreview").innerHTML = POSTINGS.map(p => `
-      <div class="db-item"><b>${esc(p.title)}</b><em>${p.jobType}</em>
-      <span>${esc(p.company)} · ${p.region} · ${p.salary[0].toLocaleString()}~${p.salary[1].toLocaleString()}만원</span></div>`).join("");
 
-    $("#presetButtons").addEventListener("click", e => { const i = e.target.dataset.i; if (i !== undefined) fill(PRESETS[i].data); });
+    $("#seekerSelect").addEventListener("change", e => { const s = SeekerStore.all().find(x => x.id === e.target.value); if (s) fill(s); });
+    $("#btnNew").addEventListener("click", () => { form.reset(); clearState(); toast("새 구직자를 입력하세요"); });
     $("#prioritySeg").addEventListener("click", e => { if (e.target.dataset.v) { state.priority = e.target.dataset.v; renderSeg(); preview(); } });
     $("#wishPicker").addEventListener("click", e => {
       const v = e.target.closest("button")?.dataset.v; if (!v) return;
@@ -35,14 +41,80 @@
     });
     form.addEventListener("input", preview);
     form.addEventListener("submit", onSubmit);
-    $("#btnReset").addEventListener("click", () => setTimeout(() => { state.wish = []; state.certs.clear(); state.priority = "균형"; renderTags(); renderSeg(); preview(); }, 0));
+    $("#btnReset").addEventListener("click", () => setTimeout(clearState, 0));
+    $("#btnSave").addEventListener("click", () => saveSeeker(true));
+    $("#btnExport").addEventListener("click", () => { SeekerStore.exportJson(); toast("seekers.json을 내려받았습니다 — data 폴더의 파일과 교체하세요"); });
+    $("#fileImport").addEventListener("change", async e => {
+      const f = e.target.files[0]; if (!f) return;
+      try { const n = await SeekerStore.importJson(f); renderSeekers(); toast(`구직자 ${n}명을 불러왔습니다`); } catch (err) { toast(`불러오기 실패: ${err.message}`); }
+      e.target.value = "";
+    });
+    $("#btnFolder").addEventListener("click", async () => {
+      try { const name = await SeekerStore.connectFolder(); renderSeekers(); toast(`'${name}' 폴더에 seekers.json 저장 연결됨`); }
+      catch (err) { if (err.name !== "AbortError") toast(err.message); }
+    });
+    $("#btnDelete").addEventListener("click", async () => {
+      if (!state.id) return toast("삭제할 저장 구직자를 먼저 선택하세요");
+      await SeekerStore.remove(state.id); form.reset(); clearState(); renderSeekers(); toast("구직자를 삭제했습니다");
+    });
     $("#btnEdit").addEventListener("click", () => go(1));
     $("#hideBlocked").addEventListener("change", renderTop);
     $("#btnCsv").addEventListener("click", downloadCsv);
     $("#outTabs").addEventListener("click", e => { if (e.target.dataset.tab) { state.tab = e.target.dataset.tab; renderOut(); } });
     $("#btnCopy").addEventListener("click", () => navigator.clipboard.writeText($("#outBox").textContent).then(() => toast("복사했습니다")));
 
-    renderTags(); renderSeg(); preview();
+    chipCtl = DataLoader.bindChip({
+      chip: "#srcMode", file: "_workflow_auto/q1_matching_webview/data/jobs.js",
+      secrets: "<code>NOTION_TOKEN</code>(Notion 공고) · <code>NAVER_CLIENT_ID</code>·<code>NAVER_CLIENT_SECRET</code>(웹 검색)",
+      getStatus: () => window.Q1_JOBS ? { at: window.Q1_JOBS.generatedAt, label: `모집 중 공고 ${window.Q1_JOBS.count}건` } : {},
+      onReload: async () => { await loadJobs(); toast("채용공고 데이터를 다시 불러왔습니다"); }
+    });
+
+    renderTags(); renderSeg();
+    await Promise.all([loadJobs(), SeekerStore.load()]);
+    renderSeekers();
+    const first = SeekerStore.all()[0];
+    if (first) fill(first, true); else preview();
+  }
+
+  /* ---------- 공고 데이터 ---------- */
+  async function loadJobs() {
+    try {
+      const d = await JobSource.load();
+      state.meta = d; state.jobs = d.jobs;
+    } catch (err) { state.meta = null; state.jobs = []; toast(err.message); }
+    chipCtl?.render(); renderDb();
+  }
+  function renderDb() {
+    const d = state.meta;
+    $("#dbCount").textContent = `${state.jobs.length}건`;
+    $("#srcSummary").innerHTML = d ? d.sources.map(s => `<div class="src-row"><b>${esc(s.channel)}</b><span>${esc(s.name)}</span><em>${s.kept}건</em>${s.note ? `<small>${esc(s.note)}</small>` : ""}${s.error ? `<small class="err">${esc(s.error)}</small>` : ""}</div>`).join("") : "";
+    $("#dbPreview").innerHTML = state.jobs.map(p => `
+      <div class="db-item"><b>${esc(p.title)}</b><em>${p.jobType || "직무 확인"}</em>
+      <span>${esc(p.company)} · ${p.region || "근무지 확인"} · ${won(p)} · ${dday(p.deadline)}</span>
+      <span class="db-ch ${p.channel === "웹 검색" ? "web" : ""}">${esc(p.channel)}${p.source ? " · " + esc(p.source) : ""}</span></div>`).join("") || `<p class="co-empty">공고 데이터가 없습니다.</p>`;
+  }
+
+  /* ---------- 저장된 구직자 ---------- */
+  function renderSeekers() {
+    const list = SeekerStore.all(), st = SeekerStore.status();
+    $("#seekerSelect").innerHTML = `<option value="">— 선택 —</option>` + list.map(s => `<option value="${s.id}" ${s.id === state.id ? "selected" : ""}>${esc(s.name)} · ${s.ageGroup} · ${esc(s.wish?.[0] || "")}${s._from === "local" ? " (브라우저 저장)" : ""}</option>`).join("");
+    $("#seekerCount").textContent = `${list.length}명`;
+    $("#storeStatus").innerHTML = `
+      <div class="st-row"><b>data/seekers.json</b><span>${st.file}명 불러옴</span></div>
+      <div class="st-row"><b>브라우저 저장</b><span>${st.local}명${st.local ? " · 파일 미반영(내보내기 필요)" : ""}</span></div>
+      <div class="st-row"><b>파일 직접 저장</b><span class="${st.connected ? "ok" : ""}">${st.connected ? "● data 폴더 연결됨 — 저장 시 seekers.json 갱신" : st.folderApi ? "미연결 · 'data 폴더 연결'로 켜기(Chrome·Edge)" : "이 브라우저 미지원 · 내보내기 사용"}</span></div>
+      <p class="st-note">GitHub에 반영하려면 내보낸 <code>seekers.json</code>을 <code>q1_matching_webview/data/</code>에 올리면 다음 수집 때 <code>seekers.js</code>가 다시 만들어짐. 공개 저장소이므로 비식별 정보만 저장.</p>`;
+  }
+
+  async function saveSeeker(showToast) {
+    const s = readSeeker();
+    if (!s.name.trim()) { toast("이름(비식별)을 입력하세요"); return null; }
+    const { item, where } = await SeekerStore.save({ ...s, id: state.id, createdAt: state.createdAt });
+    state.id = item.id; state.createdAt = item.createdAt;
+    renderSeekers();
+    if (showToast) toast(where === "file" ? `'${item.name}' 저장 · data/seekers.json 갱신` : `'${item.name}' 브라우저에 저장 · 파일 반영은 JSON 내보내기`);
+    return item;
   }
 
   function renderTags() {
@@ -52,28 +124,27 @@
     }).join("");
     $("#certPicker").innerHTML = CERTS.map(c => `<button type="button" data-v="${c}" class="${state.certs.has(c) ? "is-on" : ""}">${c}</button>`).join("");
   }
-  function renderSeg() {
-    [...$("#prioritySeg").children].forEach(b => b.classList.toggle("is-on", b.dataset.v === state.priority));
-  }
+  function renderSeg() { [...$("#prioritySeg").children].forEach(b => b.classList.toggle("is-on", b.dataset.v === state.priority)); }
+  function clearState() { state.id = ""; state.createdAt = ""; state.wish = []; state.certs.clear(); state.priority = "균형"; renderTags(); renderSeg(); renderSeekers(); preview(); }
 
-  /* ---------- 폼 → 구직자 객체 ---------- */
+  /* ---------- 폼 ↔ 구직자 객체 ---------- */
   function readSeeker() {
     const fd = new FormData(form);
     return {
       name: fd.get("name") || "", ageGroup: fd.get("ageGroup"), education: fd.get("education"),
       region: fd.get("region"), commute: fd.get("commute"), careerYears: Number(fd.get("careerYears")) || 0,
       recentJob: fd.get("recentJob"), skills: fd.get("skills") || "", salary: Number(fd.get("salary")) || 0,
-      emp: fd.get("emp"), shiftOk: fd.get("shiftOk") === "on",
+      emp: fd.get("emp"), shiftOk: fd.get("shiftOk") === "on", special: fd.get("special") === "on", memo: fd.get("memo") || "",
       wish: [...state.wish], certs: [...state.certs], priority: state.priority
     };
   }
-
-  function fill(d) {
-    ["name", "ageGroup", "education", "region", "commute", "careerYears", "recentJob", "skills", "salary", "emp"].forEach(k => { form.elements[k].value = d[k]; });
-    form.elements.shiftOk.checked = d.shiftOk;
-    state.wish = [...d.wish]; state.certs = new Set(d.certs); state.priority = d.priority;
-    renderTags(); renderSeg(); preview();
-    toast(`샘플 구직자 '${d.name}'을 불러왔습니다`);
+  function fill(d, silent) {
+    ["name", "ageGroup", "education", "region", "commute", "careerYears", "recentJob", "skills", "salary", "emp", "memo"].forEach(k => { if (form.elements[k]) form.elements[k].value = d[k] ?? ""; });
+    form.elements.shiftOk.checked = !!d.shiftOk; form.elements.special.checked = !!d.special;
+    state.id = d.id || ""; state.createdAt = d.createdAt || "";
+    state.wish = [...(d.wish || [])]; state.certs = new Set(d.certs || []); state.priority = d.priority || "균형";
+    renderTags(); renderSeg(); renderSeekers(); preview();
+    if (!silent) toast(`저장된 구직자 '${d.name}'을 불러왔습니다`);
   }
 
   function profileHtml(s) {
@@ -86,11 +157,11 @@
       row("경력", s.recentJob ? `${s.recentJob} ${s.careerYears}년` : `신입(경력 ${s.careerYears}년)`),
       row("역량", chips(s.skills.split(",").map(x => x.trim()).filter(Boolean), "chip-gray")),
       row("자격", chips(s.certs, "chip-green")),
-      row("희망 조건", `${s.salary.toLocaleString()}만원 · ${s.emp} · ${s.shiftOk ? "교대 가능" : "주간만"}`),
+      row("희망 조건", `${s.salary.toLocaleString()}만원 · ${s.emp} · ${s.shiftOk ? "교대 가능" : "주간만"}${s.special ? " · 취업지원대상자" : ""}`),
+      row("메모", esc(s.memo)),
       row("우선순위", `<span class="chip chip-violet">${s.priority}</span>`)
     ].join("")}</dl>`;
   }
-
   function preview() {
     const s = readSeeker();
     $("#profilePreview").innerHTML = profileHtml(s);
@@ -99,55 +170,51 @@
   }
 
   /* ---------- 실행 ---------- */
-  function onSubmit(e) {
+  async function onSubmit(e) {
     e.preventDefault();
-    const s = readSeeker();
-    if (!s.wish.length) return toast("희망 직무를 1개 이상 선택하세요");
-    state.seeker = s;
-    state.results = Matcher.run(s);
+    if (!state.wish.length) return toast("희망 직무를 1개 이상 선택하세요");
+    if (!state.jobs.length) return toast("채용공고 데이터가 없습니다 — 데이터 원천 버튼을 확인하세요");
+    const saved = await saveSeeker(false);
+    if (!saved) return;
+    state.seeker = readSeeker();
+    const steps = [`구직자 '${saved.name}' 정보 JSON 저장`, `수집 공고 ${state.jobs.length}건 불러오기(${state.meta.sources.map(s => s.channel).join(" + ")})`,
+      "필수조건 점검(자격·학력·교대·통근·나이·제한경쟁)", "6개 요인 적합도 점수 계산", "우선순위 정렬 · 추천 근거 생성"];
+    $("#loadingSteps").innerHTML = steps.map(t => `<li>${esc(t)}</li>`).join("");
+    state.results = Matcher.run(state.seeker, state.jobs);
     go(2);
     const items = [...document.querySelectorAll("#loadingSteps li")];
-    items.forEach(li => li.className = "");
     items.forEach((li, i) => {
-      setTimeout(() => { li.classList.add("is-run"); }, i * 420);
-      setTimeout(() => { li.classList.replace("is-run", "is-ok"); }, i * 420 + 380);
+      setTimeout(() => li.classList.add("is-run"), i * 380);
+      setTimeout(() => li.classList.replace("is-run", "is-ok"), i * 380 + 340);
     });
-    setTimeout(() => { renderResult(); go(3); }, items.length * 420 + 300);
+    setTimeout(() => { renderResult(); go(3); }, items.length * 380 + 300);
   }
-
   function go(step) {
     $("#view-input").classList.toggle("is-hidden", step !== 1);
     $("#view-loading").classList.toggle("is-hidden", step !== 2);
     $("#view-result").classList.toggle("is-hidden", step !== 3);
-    document.querySelectorAll(".step").forEach(el => {
-      const n = Number(el.dataset.step);
-      el.classList.toggle("is-active", n === step);
-      el.classList.toggle("is-done", n < step);
-    });
+    document.querySelectorAll(".step").forEach(el => { const n = Number(el.dataset.step); el.classList.toggle("is-active", n === step); el.classList.toggle("is-done", n < step); });
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  /* ---------- 결과 렌더링 ---------- */
+  /* ---------- 결과 ---------- */
   function renderResult() {
     const s = state.seeker, r = state.results;
     $("#seekerSummary").innerHTML = profileHtml(s);
     $("#priorityChip").textContent = s.priority;
     const w = WEIGHTS[s.priority];
     $("#weightBars").innerHTML = Object.keys(w).map(k => `<div class="wb">${FACTOR_LABELS[k]}<i><s style="width:${w[k] / 40 * 100}%"></s></i><em>${w[k]}%</em></div>`).join("");
-
-    const ok = r.filter(x => !x.blockers.length);
-    const sa = r.filter(x => x.grade === "S" || x.grade === "A");
+    const ok = r.filter(x => !x.blockers.length), sa = ok.filter(x => x.grade === "S" || x.grade === "A");
+    const best = ok[0] || r[0];
     $("#kpis").innerHTML = `
-      <div class="kpi"><span>비교한 채용공고</span><b>${r.length}건</b><small>필수조건·6개 요인 자동 비교</small></div>
-      <div class="kpi up"><span>필수조건 충족</span><b>${ok.length}건</b><small>자격·학력·교대·통근 기준</small></div>
-      <div class="kpi"><span>S·A 등급 추천</span><b>${sa.length}건</b><small>종합 75점 이상</small></div>
-      <div class="kpi"><span>1순위 적합도</span><b>${r[0].total}점</b><small>${esc(r[0].posting.company)}</small></div>`;
-
+      <div class="kpi"><span>비교한 채용공고</span><b>${r.length}건</b><small>모집 중 공고 · ${state.meta.sources.map(x => x.channel).join(" + ")}</small></div>
+      <div class="kpi up"><span>필수조건 충족</span><b>${ok.length}건</b><small>자격·학력·교대·통근·나이·제한경쟁</small></div>
+      <div class="kpi"><span>S·A 등급 추천</span><b>${sa.length}건</b><small>필수조건 충족 · 75점 이상</small></div>
+      <div class="kpi"><span>1순위 적합도</span><b>${best ? best.total : 0}점</b><small>${esc(best?.posting.company || "-")}</small></div>`;
     const opp = Matcher.certOpportunities(s, r);
     $("#certOpp").innerHTML = opp.length ? opp.map(o => `
       <div class="co-item"><b>＋ ${o.cert} 취득 시</b><ul>${o.gains.slice(0, 3).map(g => `<li>${esc(g.title)} <strong>${g.before}→${g.after}점</strong></li>`).join("")}</ul></div>`).join("")
       : `<p class="co-empty">추가 자격으로 크게 달라지는 공고가 없습니다. 현재 조건으로 지원을 권장합니다.</p>`;
-
     renderTop(); renderTable(); renderOut();
   }
 
@@ -159,36 +226,36 @@
       return `<article class="tc ${x.blockers.length ? "is-blocked" : ""}">
         <div class="tc-rank"><b>${i + 1}</b><span>순위</span></div>
         <div class="tc-main">
-          <div class="tc-co">${esc(p.company)} · ${p.size}</div>
-          <h3>${esc(p.title)}</h3>
+          <div class="tc-co">${esc(p.company)}${p.size ? ` · ${esc(p.size)}` : ""} · <span class="db-ch ${p.channel === "웹 검색" ? "web" : ""}">${esc(p.channel)}${p.source ? " · " + esc(p.source) : ""}</span></div>
+          <h3>${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)} ↗</a>` : esc(p.title)}</h3>
           <div class="tc-meta">
-            <span class="chip">${p.jobType}</span><span class="chip chip-gray">${p.region}</span>
-            <span class="chip chip-gray">${p.salary[0].toLocaleString()}~${p.salary[1].toLocaleString()}만원</span>
-            <span class="chip chip-gray">${p.emp} · ${p.shift}</span><span class="chip chip-amber">마감 ${p.deadline}</span>
+            <span class="chip">${p.jobType || "직무 확인"}</span><span class="chip chip-gray">${p.region || "근무지 확인"}</span>
+            <span class="chip chip-gray">${won(p)}</span>
+            <span class="chip chip-gray">${p.emp || "고용형태 확인"}${p.shift ? " · " + p.shift : ""}</span><span class="chip chip-amber">${dday(p.deadline)}</span>
+            <span class="chip chip-gray">정보 완성도 ${p.completeness}%</span>
           </div>
           <div class="tc-reason">
             <div class="pros"><h4>추천 근거</h4><ul>${x.pros.slice(0, 4).map(t => `<li>${esc(t)}</li>`).join("") || "<li>뚜렷한 강점 없음 · 유사 직무 참고용</li>"}</ul></div>
             <div class="cons"><h4>확인·보완 필요</h4><ul>${x.cons.slice(0, 4).map(t => `<li>${esc(t)}</li>`).join("") || "<li>특이사항 없음</li>"}</ul></div>
           </div>
-          ${x.blockers.length ? `<div class="tc-block">⚠ ${x.blockers.join(" · ")}</div>` : ""}
+          ${x.blockers.length ? `<div class="tc-block">⚠ ${x.blockers.map(esc).join(" · ")}</div>` : ""}
         </div>
         <div class="tc-score">
           <div class="tc-total"><b>${x.total}<small style="font-size:15px">점</small></b><span class="grade grade-${x.grade}">${x.grade}</span></div>
           ${Object.keys(FACTOR_LABELS).map(k => `<div class="fbar">${FACTOR_LABELS[k]}<i><s style="width:${f[k].score}%;background:${colorOf(f[k].score)}"></s></i><em>${f[k].score}</em></div>`).join("")}
         </div>
       </article>`;
-    }).join("") || `<p class="co-empty">조건을 충족하는 공고가 없습니다.</p>`;
+    }).join("") || `<p class="co-empty">필수조건을 충족하는 공고가 없습니다. 체크를 해제하면 보완 후 지원 가능한 공고를 볼 수 있습니다.</p>`;
   }
 
   function renderTable() {
-    const head = `<thead><tr><th>순위</th><th>기업 · 공고</th><th>직무</th><th>지역</th><th>연봉(만원)</th><th>종합</th><th>등급</th><th>필수조건</th></tr></thead>`;
-    const body = state.results.map((x, i) => `<tr>
-      <td>${i + 1}</td><td><b>${esc(x.posting.company)}</b><br><span style="color:var(--sub);font-size:13px">${esc(x.posting.title)}</span></td>
-      <td>${x.posting.jobType}</td><td>${x.posting.region}</td>
-      <td class="num">${x.posting.salary[0].toLocaleString()}~${x.posting.salary[1].toLocaleString()}</td>
+    const head = `<thead><tr><th>순위</th><th>기업 · 공고</th><th>직무</th><th>지역</th><th>급여(연 환산)</th><th>마감</th><th>종합</th><th>등급</th><th>필수조건</th></tr></thead>`;
+    const body = state.results.map((x, i) => { const p = x.posting; return `<tr>
+      <td>${i + 1}</td><td><b>${esc(p.company)}</b><br><span style="color:var(--sub);font-size:13px">${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a>` : esc(p.title)}</span></td>
+      <td>${p.jobType || "확인"}</td><td>${p.region || "확인"}</td><td class="num">${won(p)}</td><td style="font-size:13px">${dday(p.deadline)}</td>
       <td><span class="mini-bar"><s style="width:${x.total}%"></s></span><b>${x.total}</b></td>
       <td><span class="grade grade-${x.grade}" style="width:26px;height:26px;font-size:13px">${x.grade}</span></td>
-      <td>${x.blockers.length ? `<span class="chip chip-red">${esc(x.blockers[0])}</span>` : `<span class="chip chip-green">충족</span>`}</td></tr>`).join("");
+      <td>${x.blockers.length ? `<span class="chip chip-red">${esc(x.blockers[0])}</span>` : `<span class="chip chip-green">충족</span>`}</td></tr>`; }).join("");
     $("#rankTable").innerHTML = head + `<tbody>${body}</tbody>`;
   }
 
@@ -197,50 +264,44 @@
     [...$("#outTabs").children].forEach(b => b.classList.toggle("is-on", b.dataset.tab === state.tab));
     const s = state.seeker; if (!s) return;
     const top = state.results.filter(x => !x.blockers.length).slice(0, 3);
-    if (state.tab === "sms") {
-      $("#outBox").textContent =
-`[대전일자리경제진흥원] ${s.name}님, 상담 시 말씀하신 조건(${s.wish.join("·")} / ${s.region} / 희망 ${s.salary.toLocaleString()}만원)으로 채용공고를 비교해 적합도가 높은 공고를 안내드립니다.
+    const w = WEIGHTS[s.priority];
+    $("#outBox").textContent = state.tab === "sms"
+      ? `[대전일자리경제진흥원] ${s.name}님, 상담 시 말씀하신 조건(${s.wish.join("·")} / ${s.region} / 희망 ${s.salary.toLocaleString()}만원)으로 현재 모집 중인 채용공고를 비교해 적합도가 높은 공고를 안내드립니다.
 
 ${top.map((x, i) => `${i + 1}. ${x.posting.company} - ${x.posting.title}
-   · ${x.posting.region} / 연봉 ${x.posting.salary[0].toLocaleString()}~${x.posting.salary[1].toLocaleString()}만원 / 마감 ${x.posting.deadline}
-   · 추천 이유: ${x.pros.slice(0, 2).join(", ")}`).join("\n")}
+   · ${x.posting.region || "근무지 확인"} / ${won(x.posting)} / ${dday(x.posting.deadline)}
+   · 추천 이유: ${x.pros.slice(0, 2).join(", ") || "희망 조건과 유사"}`).join("\n") || "현재 조건을 모두 충족하는 공고가 없어 상담 시 함께 조건을 조정해 보겠습니다."}
 
-지원서 작성이나 면접 준비가 필요하시면 담당 상담사에게 편하게 연락 주세요.`;
-    } else {
-      $("#outBox").textContent =
-`# 역할
+지원서 작성이나 면접 준비가 필요하시면 담당 상담사에게 편하게 연락 주세요.`
+      : `# 역할
 너는 대전일자리경제진흥원 취업알선 담당자를 돕는 채용 매칭 분석가야.
 
 # 입력
-- 구직자 정보: 희망직무 ${s.wish.join(" > ")}, 최근직무 ${s.recentJob || "없음"} ${s.careerYears}년, 학력 ${s.education}, 거주 ${s.region}(통근 ${s.commute}), 자격 ${s.certs.join(", ") || "없음"}, 역량 ${s.skills || "-"}, 희망연봉 ${s.salary}만원, ${s.emp}, 교대${s.shiftOk ? "가능" : "불가"}
-- 채용공고: 첨부한 엑셀(기업명, 공고명, 직무, 지역, 연봉, 요구경력, 학력, 필수자격, 우대자격, 고용형태, 교대여부)
+- 구직자 정보(JSON): 희망직무 ${s.wish.join(" > ")}, 최근직무 ${s.recentJob || "없음"} ${s.careerYears}년, 학력 ${s.education}, 연령대 ${s.ageGroup}, 거주 ${s.region}(통근 ${s.commute}), 자격 ${s.certs.join(", ") || "없음"}, 역량 ${s.skills || "-"}, 희망연봉 ${s.salary}만원, ${s.emp}, 교대${s.shiftOk ? "가능" : "불가"}${s.special ? ", 취업지원대상자 해당" : ""}
+- 채용공고: 첨부한 jobs.json(기업, 공고명, 직무, 지역, 급여, 경력, 학력, 필수·우대 자격, 고용형태, 교대, 나이 제한, 마감일, 원문 링크)
 
 # 작업
-1. 필수조건(필수자격·학력·교대·통근범위) 미충족 공고를 먼저 표시해.
-2. 직무 ${WEIGHTS[s.priority].job}%, 경력 ${WEIGHTS[s.priority].career}%, 자격 ${WEIGHTS[s.priority].cert}%, 급여 ${WEIGHTS[s.priority].salary}%, 통근 ${WEIGHTS[s.priority].commute}%, 근무조건 ${WEIGHTS[s.priority].cond}% 가중치로 100점 만점 점수를 계산해.
+1. 마감된 공고를 빼고, 필수조건(필수자격·학력·교대·통근범위·나이 제한·제한경쟁) 미충족 공고를 먼저 표시해.
+2. 직무 ${w.job}%, 경력 ${w.career}%, 자격 ${w.cert}%, 급여 ${w.salary}%, 통근 ${w.commute}%, 근무조건 ${w.cond}% 가중치로 100점 만점 점수를 계산해.
 3. 상위 5개 공고를 표로 정리하고 공고별 '추천 근거 2개'와 '확인·보완 필요 사항 1개'를 써.
 4. 자격증 1개를 추가로 취득하면 순위가 크게 오르는 공고가 있으면 알려 줘.
 
 # 출력 규칙
-- 점수 계산 근거를 함께 표시하고, 공고에 없는 정보는 추측하지 말고 '확인 필요'로 표시해.
+- 공고에 없는 정보(급여·경력 등)는 추측하지 말고 '원문 확인 필요'로 표시해.
 - 구직자 실명·연락처는 사용하지 않아.`;
-    }
   }
 
   function downloadCsv() {
-    const rows = [["순위", "기업", "공고", "직무", "지역", "연봉최소", "연봉최대", "종합점수", "등급", ...Object.values(FACTOR_LABELS), "필수조건", "추천근거", "보완사항"]];
-    state.results.forEach((x, i) => rows.push([i + 1, x.posting.company, x.posting.title, x.posting.jobType, x.posting.region, x.posting.salary[0], x.posting.salary[1], x.total, x.grade,
-      ...Object.keys(FACTOR_LABELS).map(k => x.factors[k].score), x.blockers.join(" / ") || "충족", x.pros.join(" / "), x.cons.join(" / ")]));
+    const rows = [["순위", "기업", "공고", "직무", "지역", "급여(연 환산 만원)", "마감", "출처", "종합점수", "등급", ...Object.values(FACTOR_LABELS), "필수조건", "추천근거", "보완사항", "원문"]];
+    state.results.forEach((x, i) => { const p = x.posting; rows.push([i + 1, p.company, p.title, p.jobType || "", p.region || "", won(p), p.deadline || "", `${p.channel} ${p.source}`, x.total, x.grade,
+      ...Object.keys(FACTOR_LABELS).map(k => x.factors[k].score), x.blockers.join(" / ") || "충족", x.pros.join(" / "), x.cons.join(" / "), p.url]); });
     const csv = "﻿" + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
     a.download = `매칭결과_${state.seeker.name || "구직자"}.csv`; a.click();
   }
 
-  function toast(msg) {
-    const t = $("#toast"); t.textContent = msg; t.classList.add("is-on");
-    clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("is-on"), 1800);
-  }
+  function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("is-on"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("is-on"), 2200); }
 
   init();
 })();

@@ -6,8 +6,11 @@
   Q2 중장년 경력전환 : q2_midcareer_webview/data/sources.json 대상 → 네이버 검색 API 웹 검색
                        → data/collected/YYYY-MM-DD.json(회차 보관) + data/q2-data.js(웹뷰용)
   Q3 기업 발굴       : Notion 페이지(20261204 구인정보 파싱)의 '기업 DB'+'일자별 채용정보' 조회 → data/companies.js(웹뷰용)
+  Q1 구인·구직 매칭  : 같은 Notion 공고 + q1_matching_webview/data/sources.json 네이버 웹 검색
+                       → 공고 정규화(직무·지역·급여·경력·학력·자격·마감) → data/jobs.json + data/jobs.js
+                       구직자: data/seekers.json(웹뷰에서 저장·내보낸 파일) → data/seekers.js
 
-필요한 저장소 Secrets: NAVER_CLIENT_ID, NAVER_CLIENT_SECRET (Q2) / NOTION_TOKEN (Q3)
+필요한 저장소 Secrets: NAVER_CLIENT_ID, NAVER_CLIENT_SECRET (Q1·Q2 웹 검색) / NOTION_TOKEN (Q1·Q3 Notion)
 비밀값이 없는 쪽은 건너뛰고 기존 데이터를 그대로 둠. 로컬 테스트: 같은 폴더 .env 에 같은 이름으로 넣고 python3 collect.py
 """
 import html
@@ -23,10 +26,14 @@ from datetime import datetime, timezone, timedelta
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import q1_jobs  # noqa: E402  Q1 공고 정규화·구직자 JSON
+
 HERE = Path(__file__).resolve().parent              # …/_workflow_auto/collector
 AUTO = HERE.parent                                   # …/_workflow_auto
 Q2_DIR = AUTO / "q2_midcareer_webview" / "data"
 Q3_DIR = AUTO / "q3_company_webview" / "data"
+Q1_DIR = AUTO / "q1_matching_webview" / "data"
 KST = timezone(timedelta(hours=9))
 NAVER_API = os.environ.get("NAVER_API_BASE", "https://openapi.naver.com/v1/search")
 NOTION_API = os.environ.get("NOTION_API_BASE", "https://api.notion.com/v1")
@@ -212,8 +219,13 @@ def pick(dbs, *keywords):
     return sorted(hit, key=lambda x: x[1], reverse=True)[0] if hit else None
 
 
-def collect_q3():
-    """Notion 페이지(20261204 구인정보 파싱)의 「기업 DB」 + 「일자별 채용정보」 두 DB를 조회"""
+_NOTION_CACHE = {}
+
+
+def notion_pair():
+    """Notion 페이지(20261204 구인정보 파싱)의 「기업 DB」 + 「일자별 채용정보」 두 DB를 조회(Q1·Q3 공용, 1회만 호출)"""
+    if _NOTION_CACHE:
+        return _NOTION_CACHE["v"]
     page_id = os.environ.get("NOTION_PAGE_ID", DEFAULT_PAGE_ID)
     dbs, cur = [], None
     while True:
@@ -228,6 +240,12 @@ def collect_q3():
     post = pick([x for x in dbs if x != corp], "채용정보", "채용", "공고")
     rows = query_all(corp[0])
     postings = query_all(post[0]) if post else []
+    _NOTION_CACHE["v"] = (corp, post, rows, postings)
+    return _NOTION_CACHE["v"]
+
+
+def collect_q3():
+    corp, post, rows, postings = notion_pair()
     data = {"source": f"Notion · {corp[1]}", "databaseId": corp[0].replace("-", ""),
             "postingSource": f"Notion · {post[1]}" if post else "", "postingDatabaseId": post[0].replace("-", "") if post else "",
             "method": "Notion API 조회(GitHub Actions)", "fetchedAt": datetime.now(KST).isoformat(),
@@ -237,10 +255,63 @@ def collect_q3():
     print(f"[Q3] Notion '{corp[1]}' {len(rows)}개사 · '{post[1] if post else '-'}' 공고 {len(postings)}건")
 
 
+# ───────────────────────── Q1 : 구인·구직 매칭 공고 ─────────────────────────
+def web_search_q1(cfg):
+    tasks = [(s, q) for s in cfg["sources"] if s.get("enabled", True) for q in s["queries"]]
+
+    def run(t):
+        s, q = t
+        try:
+            return s, naver("webkr", q), ""
+        except Exception as e:
+            return s, [], str(e)
+
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        results = list(pool.map(run, tasks))
+    items, errors = [], [e for _, _, e in results if e]
+    for s, found, _ in results:
+        for it in found:
+            link = it.get("link", "")
+            host = (urllib.parse.urlparse(link).hostname or "").lower()
+            if s.get("domains") and not any(host.endswith(d) for d in s["domains"]):
+                continue
+            items.append({"title": clean(it.get("title")), "snippet": clean(it.get("description")), "link": link,
+                          "host": host, "sourceName": s["name"]})
+    return items, errors
+
+
+def collect_q1():
+    today = datetime.now(KST).strftime("%Y-%m-%d")
+    cfg = json.loads((Q1_DIR / "sources.json").read_text(encoding="utf-8"))
+    sources, notion_jobs, web_jobs = [], [], []
+    if os.environ.get("NOTION_TOKEN"):
+        corp, post, rows, postings = notion_pair()
+        notion_jobs = q1_jobs.from_notion(rows, postings, today)
+        sources.append({"channel": "Notion 일자별 채용정보", "name": post[1] if post else "-", "raw": len(postings), "kept": len(notion_jobs)})
+    if os.environ.get("NAVER_CLIENT_ID") and os.environ.get("NAVER_CLIENT_SECRET"):
+        items, errors = web_search_q1(cfg)
+        web_jobs, log = q1_jobs.from_web(items, cfg, today)
+        sources.append({"channel": "웹 검색", "name": "네이버 웹 검색", **log, "error": errors[0] if errors else ""})
+    if not sources:
+        print("[Q1] 건너뜀 — NOTION_TOKEN / NAVER 키 없음")
+        return
+    data = q1_jobs.bundle(q1_jobs.merge(notion_jobs, web_jobs), sources, "GitHub Actions 자동 수집")
+    (Q1_DIR / "jobs.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    write_js(Q1_DIR / "jobs.js", "Q1_JOBS", data)
+    print(f"[Q1] 공고 {data['count']}건 (Notion {len(notion_jobs)} · 웹 {len(web_jobs)} · 마감 제외 {data['closedRemoved']})")
+
+
 if __name__ == "__main__":
     load_env()
-    only = sys.argv[1] if len(sys.argv) > 1 else "all"      # all | q2 | q3
+    only = sys.argv[1] if len(sys.argv) > 1 else "all"      # all | q1 | q2 | q3
     failed = False
+    if only in ("all", "q1"):
+        print(f"[Q1] 구직자 {q1_jobs.build_seekers(Q1_DIR, write_js)}명 → seekers.js")
+        try:
+            collect_q1()
+        except Exception as e:
+            failed = True
+            print(f"[Q1] 실패: {e}")
     if only in ("all", "q2"):
         if os.environ.get("NAVER_CLIENT_ID") and os.environ.get("NAVER_CLIENT_SECRET"):
             try:

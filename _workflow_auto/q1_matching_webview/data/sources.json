@@ -1,0 +1,10 @@
+{
+ "_설명": "Q1 구인·구직 매칭 — 웹 검색 대상. GitHub Actions(collector/collect.py q1)가 네이버 웹 검색으로 조회해 data/jobs.js 로 저장. 검색어·허용 도메인을 수정하면 다음 수집부터 반영",
+ "region": {"include": ["대전"], "excludeWords": ["대전역 맛집", "부동산", "분양", "광고"]},
+ "sources": [
+  {"id": "jobdaejeon", "name": "대전일자리정보망", "domains": ["jobdaejeon.or.kr"], "queries": ["대전일자리정보망 채용공고"], "enabled": true},
+  {"id": "work24", "name": "고용24", "domains": ["work24.go.kr", "work.go.kr"], "queries": ["대전 채용시까지 고용24", "대전 구청 채용대행 고용24"], "enabled": true},
+  {"id": "gu-office", "name": "대전 자치구 구인정보", "domains": ["seogu.go.kr", "yuseong.go.kr", "daedeok.go.kr", "donggu.go.kr", "djjunggu.go.kr"], "queries": ["대전 서구청 구인정보", "대전 유성구청 구인정보", "대전 대덕구 구인구직"], "enabled": true},
+  {"id": "portal", "name": "민간 채용 플랫폼", "domains": ["saramin.co.kr", "jobkorea.co.kr", "incruit.com", "albamon.com"], "queries": ["대전 생산직 채용", "대전 사무직 채용", "대전 요양보호사 구인", "대전 지게차 채용", "대전 영업 채용"], "enabled": true}
+ ]
+}

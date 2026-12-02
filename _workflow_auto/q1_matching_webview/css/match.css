@@ -74,3 +74,28 @@
 #rankTable td:first-child { font-weight: 800; color: var(--primary); width: 52px; }
 .mini-bar { display: inline-block; width: 90px; height: 7px; border-radius: 999px; background: #eef1f6; vertical-align: middle; margin-right: 8px; overflow: hidden; }
 .mini-bar s { display: block; height: 100%; background: var(--primary); }
+
+/* ===== 구직자 JSON 저장·불러오기 / 수집 공고 출처 ===== */
+.seeker-select { min-width: 260px; height: 36px; border: 1px solid var(--line); border-radius: 10px; padding: 0 10px; font: inherit; font-size: 14px; background: #fff; }
+.store-status { display: grid; gap: 8px; font-size: 13.5px; }
+.store-status .st-row { display: grid; grid-template-columns: 120px 1fr; gap: 8px; }
+.store-status .st-row b { color: var(--text); }
+.store-status .st-row span { color: var(--sub); }
+.store-status .st-row span.ok { color: var(--green); font-weight: 700; }
+.store-status .st-note { margin: 4px 0 0; font-size: 12.5px; color: var(--sub); line-height: 1.55; }
+.store-status code { background: #f1f4f9; padding: 1px 5px; border-radius: 5px; font-size: 12px; }
+.store-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.store-btns label.btn { cursor: pointer; }
+.src-summary { display: grid; gap: 6px; margin-bottom: 12px; }
+.src-row { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 10px; align-items: center; font-size: 13px; padding: 8px 10px; border-radius: 10px; background: #f6f8fc; }
+.src-row span { color: var(--sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.src-row em { font-style: normal; font-weight: 800; color: var(--primary); }
+.src-row small { grid-column: 1 / -1; color: var(--sub); font-size: 12px; line-height: 1.5; }
+.src-row small.err { color: var(--red); }
+.db-ch { display: inline-block; font-size: 11.5px; font-weight: 700; color: #6b4fd8; }
+.db-ch.web { color: #0f8a5f; }
+.tc-main h3 a { color: inherit; text-decoration: none; }
+.tc-main h3 a:hover { color: var(--primary); text-decoration: underline; }
+.tbl a { color: inherit; }
+.db-item em { grid-row: 1 / span 3; }
+.preset .btn { white-space: nowrap; }
