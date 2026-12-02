@@ -3,6 +3,8 @@
 # 필요한 Secrets(Settings › Secrets and variables › Actions):
 #   NAVER_CLIENT_ID, NAVER_CLIENT_SECRET  → Q1 구인·구직 매칭 · Q2 중장년 경력전환 웹 검색
 #   NOTION_TOKEN                          → Q1 매칭 공고 · Q3 기업 발굴 (Notion 기업 DB·일자별 채용정보)
+#   WORK24_JOB_KEY                        → 고용24 채용정보 Open API (Q1 공고 · Q2 채용)
+#   WORK24_HRD_KEY, WORK24_PGM_KEY        → 고용24 내일배움카드 훈련과정 · 구직자취업역량 강화프로그램 (Q2 교육)
 name: 주간 자동 수집
 
 on:
@@ -37,6 +39,9 @@ jobs:
           NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
           NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          WORK24_JOB_KEY: ${{ secrets.WORK24_JOB_KEY }}
+          WORK24_HRD_KEY: ${{ secrets.WORK24_HRD_KEY }}
+          WORK24_PGM_KEY: ${{ secrets.WORK24_PGM_KEY }}
         run: python3 _workflow_auto/collector/collect.py "${{ github.event.inputs.target || 'all' }}"
 
       - name: 결과 저장(커밋)

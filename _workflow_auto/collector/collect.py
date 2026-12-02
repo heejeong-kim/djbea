@@ -12,7 +12,11 @@
                        구직자: data/seekers.json(웹뷰에서 저장·내보낸 파일) → data/seekers.js
                        매칭: data/matches.json(매칭 보드에서 내보낸 파일) → data/matches.js
 
+  고용24 Open API   : 채용정보(WORK24_JOB_KEY) → Q1 공고·Q2 채용 / 내일배움카드 훈련과정(WORK24_HRD_KEY)·
+                       구직자취업역량 강화프로그램(WORK24_PGM_KEY) → Q2 교육  (collector/work24.py)
+
 필요한 저장소 Secrets: NAVER_CLIENT_ID, NAVER_CLIENT_SECRET (Q1·Q2 웹 검색) / NOTION_TOKEN (Q1·Q3 Notion)
+                       WORK24_JOB_KEY, WORK24_HRD_KEY, WORK24_PGM_KEY (고용24 Open API)
 비밀값이 없는 쪽은 건너뛰고 기존 데이터를 그대로 둠. 로컬 테스트: 같은 폴더 .env 에 같은 이름으로 넣고 python3 collect.py
 """
 import html
@@ -30,6 +34,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import q1_jobs  # noqa: E402  Q1 공고 정규화·구직자 JSON
+import work24   # noqa: E402  고용24 Open API
 
 HERE = Path(__file__).resolve().parent              # …/_workflow_auto/collector
 AUTO = HERE.parent                                   # …/_workflow_auto
@@ -99,12 +104,30 @@ def classify(text, rules):
     return "기타"
 
 
+def has_naver():
+    return bool(os.environ.get("NAVER_CLIENT_ID") and os.environ.get("NAVER_CLIENT_SECRET"))
+
+
+API_FETCH = {   # sources.json 의 api.service → (Secret 이름, 수집 함수, 변환 함수)
+    "210L01": ("WORK24_JOB_KEY", lambda a: work24.fetch_jobs(a.get("region", work24.DJ_REGION)), work24.to_q2_jobs),
+    "310L01": ("WORK24_HRD_KEY", lambda a: work24.fetch_training(a.get("area", work24.DJ_TRA_AREA)), work24.to_q2_training),
+    "217L01": ("WORK24_PGM_KEY", lambda a: work24.fetch_programs(a.get("orgWord", "대전")), work24.to_q2_programs),
+}
+
+
+def q2_api_ready(cfg):
+    return any(s.get("api") and work24.has_key(API_FETCH.get(s["api"]["service"], ("-",))[0])
+               for s in cfg["sources"] if s.get("enabled", True))
+
+
 def collect_q2():
     cfg = json.loads((Q2_DIR / "sources.json").read_text(encoding="utf-8"))
     runs_dir = Q2_DIR / "collected"
     runs_dir.mkdir(parents=True, exist_ok=True)
     sources = [s for s in cfg["sources"] if s.get("enabled", True)]
-    tasks = [(s, q, k) for s in sources for q in s["queries"] for k in s.get("searchTypes", ["webkr"])]
+    web_sources = [s for s in sources if not s.get("api")] if has_naver() else []
+    api_sources = [s for s in sources if s.get("api") and work24.has_key(API_FETCH.get(s["api"]["service"], ("-",))[0])]
+    tasks = [(s, q, k) for s in web_sources for q in s["queries"] for k in s.get("searchTypes", ["webkr"])]
 
     def run(t):
         s, q, k = t
@@ -115,8 +138,6 @@ def collect_q2():
 
     with ThreadPoolExecutor(max_workers=5) as pool:
         results = list(pool.map(run, tasks))
-    if all(r[4] for r in results):
-        raise RuntimeError(results[0][4])
 
     prev_files = sorted(runs_dir.glob("*.json"))
     today = datetime.now(KST).strftime("%Y-%m-%d")
@@ -126,9 +147,35 @@ def collect_q2():
         prev_links = {i["link"] for i in json.loads(prev_files[-1].read_text(encoding="utf-8"))["items"]}
 
     region, excl = cfg["region"]["include"], cfg["region"]["excludeWords"]
-    per = {s["id"]: {"id": s["id"], "name": s["name"], "type": s["type"], "raw": 0, "kept": 0, "error": ""} for s in sources}
+    used = web_sources + api_sources
+    per = {s["id"]: {"id": s["id"], "name": s["name"], "type": s["type"], "raw": 0, "kept": 0, "error": ""} for s in used}
     stats = {"raw": 0, "outOfScope": 0, "duplicate": 0, "final": 0}
     seen_l, seen_t, items = set(), set(), []
+
+    # ① 고용24 Open API (지역 코드로 조회 → 대전 문구 재확인)
+    for s in api_sources:
+        secret, fetch, convert = API_FETCH[s["api"]["service"]]
+        try:
+            rows, raw = fetch(s["api"])
+            rules = cfg["jobCategories"] if s["type"] == "job" else cfg["eduCategories"]
+            got = convert(rows, s, classify, rules, prev_links)
+        except Exception as e:
+            per[s["id"]]["error"] = str(e)
+            continue
+        per[s["id"]]["raw"] = raw
+        stats["raw"] += raw
+        stats["outOfScope"] += raw - len(got)
+        for it in got:
+            kt = re.sub(r"\s+", "", it["title"])[:40] + it["date"]
+            if it["link"] in seen_l or kt in seen_t:
+                stats["duplicate"] += 1
+                continue
+            seen_l.add(it["link"])
+            seen_t.add(kt)
+            items.append(it)
+            per[s["id"]]["kept"] += 1
+
+    # ② 네이버 웹 검색
     for s, q, kind, found, err in results:
         if err:
             per[s["id"]]["error"] = err
@@ -159,11 +206,16 @@ def collect_q2():
                           "title": title, "snippet": desc, "link": link, "host": host, "date": date,
                           "cat": classify(text, rules), "isNew": link not in prev_links})
             per[s["id"]]["kept"] += 1
+    if used and all(per[s["id"]]["error"] for s in used):
+        raise RuntimeError(next(iter(per.values()))["error"])
     stats["final"] = len(items)
-    doc = {"id": today, "runAt": datetime.now(KST).isoformat(), "stats": stats, "sources": list(per.values()), "items": items}
+    method = " + ".join(x for x in ["고용24 Open API" if api_sources else "", "네이버 웹 검색" if web_sources else ""] if x)
+    doc = {"id": today, "runAt": datetime.now(KST).isoformat(), "method": f"{method}(GitHub Actions)", "stats": stats,
+           "sources": list(per.values()), "items": items}
     (runs_dir / f"{today}.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
     build_q2_bundle(cfg)
-    print(f"[Q2] 웹 검색 {stats['raw']}건 → 게시 {stats['final']}건 (대상 {len(sources)}곳)")
+    n_api = sum(per[s["id"]]["kept"] for s in api_sources)
+    print(f"[Q2] {method}: 확인 {stats['raw']}건 → 게시 {stats['final']}건 (고용24 API {n_api}건 · 대상 {len(used)}곳)")
 
 
 def build_q2_bundle(cfg=None):
@@ -291,17 +343,28 @@ def collect_q1():
         corp, post, rows, postings = notion_pair()
         notion_jobs = q1_jobs.from_notion(rows, postings, today)
         sources.append({"channel": "Notion 일자별 채용정보", "name": post[1] if post else "-", "raw": len(postings), "kept": len(notion_jobs)})
+    api_jobs = []
+    if work24.has_key("WORK24_JOB_KEY"):
+        try:
+            rows, raw = work24.fetch_jobs(cfg.get("work24Region", work24.DJ_REGION))
+            api_jobs = work24.to_q1(rows, today)
+            sources.append({"channel": "고용24 Open API", "name": "고용24 채용정보(대전)", "raw": raw, "kept": len(api_jobs)})
+        except Exception as e:
+            sources.append({"channel": "고용24 Open API", "name": "고용24 채용정보(대전)", "raw": 0, "kept": 0, "error": str(e)})
     if os.environ.get("NAVER_CLIENT_ID") and os.environ.get("NAVER_CLIENT_SECRET"):
         items, errors = web_search_q1(cfg)
         web_jobs, log = q1_jobs.from_web(items, cfg, today)
         sources.append({"channel": "웹 검색", "name": "네이버 웹 검색", **log, "error": errors[0] if errors else ""})
     if not sources:
-        print("[Q1] 건너뜀 — NOTION_TOKEN / NAVER 키 없음")
+        print("[Q1] 건너뜀 — NOTION_TOKEN / WORK24_JOB_KEY / NAVER 키 없음")
         return
-    data = q1_jobs.bundle(q1_jobs.merge(notion_jobs, web_jobs), sources, "GitHub Actions 자동 수집")
+    if not (notion_jobs or api_jobs or web_jobs):
+        raise RuntimeError("수집된 공고가 없어 기존 jobs.json 유지 — " + "; ".join(x.get("error", "") for x in sources if x.get("error")))
+    merged = q1_jobs.merge(q1_jobs.merge(notion_jobs, api_jobs), web_jobs)
+    data = q1_jobs.bundle(merged, sources, "GitHub Actions 자동 수집")
     (Q1_DIR / "jobs.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     write_js(Q1_DIR / "jobs.js", "Q1_JOBS", data)
-    print(f"[Q1] 공고 {data['count']}건 (Notion {len(notion_jobs)} · 웹 {len(web_jobs)} · 마감 제외 {data['closedRemoved']})")
+    print(f"[Q1] 공고 {data['count']}건 (Notion {len(notion_jobs)} · 고용24 {len(api_jobs)} · 웹 {len(web_jobs)} · 마감 제외 {data['closedRemoved']})")
 
 
 if __name__ == "__main__":
@@ -325,14 +388,15 @@ if __name__ == "__main__":
             failed = True
             print(f"[Q1] 실패: {e}")
     if only in ("all", "q2"):
-        if os.environ.get("NAVER_CLIENT_ID") and os.environ.get("NAVER_CLIENT_SECRET"):
+        q2cfg = json.loads((Q2_DIR / "sources.json").read_text(encoding="utf-8"))
+        if has_naver() or q2_api_ready(q2cfg):
             try:
                 collect_q2()
             except Exception as e:
                 failed = True
                 print(f"[Q2] 실패: {e}")
         else:
-            print("[Q2] 건너뜀 — NAVER_CLIENT_ID/NAVER_CLIENT_SECRET 없음")
+            print("[Q2] 건너뜀 — 고용24 키·NAVER 키 없음")
             build_q2_bundle()
     if only in ("all", "q3"):
         if os.environ.get("NOTION_TOKEN"):

@@ -1,125 +1,362 @@
 {
-  "_설명": "Q2 중장년 경력전환 주간 수집 대상. GitHub Actions(collector/collect.py)가 매주 월 09:00에 각 대상의 queries를 웹 검색(네이버 검색 API)으로 조회하고, domains가 있으면 해당 사이트 결과만 남겨 data/q2-data.js로 저장함. 대상 추가·수정은 이 파일만 고쳐 GitHub에 올리면 됨.",
-  "version": "2026-12-02",
-  "region": {
-    "include": ["대전", "세종", "충남", "충북", "유성", "대덕", "서구", "중구", "동구", "계룡", "금산", "공주", "논산", "청주", "옥천"],
-    "excludeWords": ["청년 전용", "만 34세 이하", "만 39세 이하", "대학생", "아르바이트", "서울시", "부산", "경기도"]
-  },
-  "jobCategories": {
-    "생산·기술": ["생산", "제조", "가공", "용접", "조립", "정비", "기술직", "CNC"],
-    "시설·경비·안전": ["시설", "설비", "전기", "기전", "경비", "보안", "안전관리", "미화"],
-    "운전·물류": ["운전", "물류", "배송", "택배", "지게차", "버스", "택시"],
-    "사무·회계": ["사무", "회계", "경리", "행정", "총무", "도서관"],
-    "돌봄·복지": ["요양", "돌봄", "복지", "활동지원", "간병", "보육"],
-    "영업·서비스": ["영업", "판매", "매장", "상담", "고객", "관광", "안내"],
-    "전문·컨설팅": ["컨설턴트", "멘토", "강사", "자문", "코디네이터", "전문"]
-  },
-  "eduCategories": {
-    "재취업·전직지원": ["재취업", "전직", "재도약", "생애경력", "취업역량", "이력서", "면접"],
-    "자격취득": ["자격", "기능사", "산업기사", "요양보호사", "폴리텍", "훈련과정", "내일배움카드"],
-    "디지털 역량": ["디지털", "AI", "인공지능", "스마트", "엑셀", "IT", "숏폼", "유튜브", "키오스크"],
-    "창업·사회공헌": ["창업", "사회공헌", "협동조합", "강사 양성", "활동가"]
-  },
-  "sources": [
-    {
-      "id": "work24-job",
-      "name": "고용24 채용정보",
-      "type": "job",
-      "homepage": "https://www.work24.go.kr",
-      "domains": ["work24.go.kr", "work.go.kr"],
-      "queries": ["대전 중장년 채용", "대전 신중년 일자리 채용", "대전 50세 이상 채용 고용24"],
-      "searchTypes": ["webkr"],
-      "enabled": true
-    },
-    {
-      "id": "moel-daejeon",
-      "name": "대전지방고용노동청 공지",
-      "type": "job",
-      "homepage": "https://www.moel.go.kr/local/daejeon/news/notice/noticeList.do",
-      "domains": ["moel.go.kr"],
-      "queries": ["대전지방고용노동청 중장년 채용박람회", "대전 고용노동청 중장년 일자리"],
-      "searchTypes": ["webkr"],
-      "enabled": true
-    },
-    {
-      "id": "djbea",
-      "name": "대전일자리경제진흥원",
-      "type": "job",
-      "homepage": "https://www.djbea.or.kr",
-      "domains": ["djbea.or.kr"],
-      "queries": ["대전일자리경제진흥원 중장년 일자리", "대전일자리경제진흥원 신중년 모집"],
-      "searchTypes": ["webkr"],
-      "enabled": true
-    },
-    {
-      "id": "job-portal",
-      "name": "민간 채용포털(사람인·잡코리아)",
-      "type": "job",
-      "homepage": "https://www.saramin.co.kr/zf_user/jobs/theme/daejeon",
-      "domains": ["saramin.co.kr", "jobkorea.co.kr"],
-      "queries": ["대전 중장년 우대 채용", "대전 경력무관 장년 채용", "대전 50대 채용"],
-      "searchTypes": ["webkr"],
-      "enabled": true
-    },
-    {
-      "id": "news-job",
-      "name": "뉴스 · 중장년 채용 소식",
-      "type": "job",
-      "homepage": "https://news.naver.com",
-      "domains": [],
-      "queries": ["대전 중장년 채용", "대전 신중년 일자리 모집", "대전 중장년 채용박람회"],
-      "searchTypes": ["news"],
-      "enabled": true
-    },
-    {
-      "id": "work24-midcenter",
-      "name": "고용24 중장년내일센터 프로그램",
-      "type": "edu",
-      "homepage": "https://www.work24.go.kr/wk/u/b/1000/seniorAgainJumpPgm.do",
-      "domains": ["work24.go.kr"],
-      "queries": ["대전 중장년내일센터 재도약 프로그램", "대전 중장년내일센터 전직스쿨"],
-      "searchTypes": ["webkr"],
-      "enabled": true
-    },
-    {
-      "id": "daejeon-senior",
-      "name": "대전중장년지원센터(대전시사회서비스원)",
-      "type": "edu",
-      "homepage": "https://daejeonsenior.or.kr",
-      "domains": ["daejeonsenior.or.kr"],
-      "queries": ["대전중장년지원센터 교육 수강생 모집", "대전중장년지원센터 일 활동 지원 교육"],
-      "searchTypes": ["webkr"],
-      "enabled": true
-    },
-    {
-      "id": "polytech-daejeon",
-      "name": "한국폴리텍대학 대전캠퍼스 신중년 특화과정",
-      "type": "edu",
-      "homepage": "https://www.kopo.ac.kr",
-      "domains": ["kopo.ac.kr"],
-      "queries": ["폴리텍 대전캠퍼스 신중년 특화과정 모집", "폴리텍 대전 산업설비과 신중년"],
-      "searchTypes": ["webkr"],
-      "enabled": true
-    },
-    {
-      "id": "work24-training",
-      "name": "고용24 직업훈련(내일배움카드)",
-      "type": "edu",
-      "homepage": "https://www.work24.go.kr",
-      "domains": ["work24.go.kr", "hrd.go.kr"],
-      "queries": ["대전 중장년 직업훈련 과정 모집", "대전 내일배움카드 신중년 훈련"],
-      "searchTypes": ["webkr"],
-      "enabled": true
-    },
-    {
-      "id": "news-edu",
-      "name": "뉴스 · 중장년 교육 개설 소식",
-      "type": "edu",
-      "homepage": "https://news.naver.com",
-      "domains": [],
-      "queries": ["대전 중장년 교육 수강생 모집", "대전 신중년 교육 개설", "대전 50플러스 교육 모집"],
-      "searchTypes": ["news"],
-      "enabled": true
-    }
+ "_설명": "Q2 중장년 경력전환 주간 수집 대상. GitHub Actions(collector/collect.py)가 매주 월 09:00에 각 대상의 queries를 웹 검색(네이버 검색 API)으로 조회하고, domains가 있으면 해당 사이트 결과만 남겨 data/q2-data.js로 저장함. 대상 추가·수정은 이 파일만 고쳐 GitHub에 올리면 됨. api 항목이 있는 대상은 웹 검색 대신 고용24 Open API로 조회함(인증키는 GitHub Secrets에만 저장).",
+ "version": "2026-12-02",
+ "region": {
+  "include": [
+   "대전",
+   "세종",
+   "충남",
+   "충북",
+   "유성",
+   "대덕",
+   "서구",
+   "중구",
+   "동구",
+   "계룡",
+   "금산",
+   "공주",
+   "논산",
+   "청주",
+   "옥천"
+  ],
+  "excludeWords": [
+   "청년 전용",
+   "만 34세 이하",
+   "만 39세 이하",
+   "대학생",
+   "아르바이트",
+   "서울시",
+   "부산",
+   "경기도"
   ]
+ },
+ "jobCategories": {
+  "생산·기술": [
+   "생산",
+   "제조",
+   "가공",
+   "용접",
+   "조립",
+   "정비",
+   "기술직",
+   "CNC"
+  ],
+  "시설·경비·안전": [
+   "시설",
+   "설비",
+   "전기",
+   "기전",
+   "경비",
+   "보안",
+   "안전관리",
+   "미화"
+  ],
+  "운전·물류": [
+   "운전",
+   "물류",
+   "배송",
+   "택배",
+   "지게차",
+   "버스",
+   "택시"
+  ],
+  "사무·회계": [
+   "사무",
+   "회계",
+   "경리",
+   "행정",
+   "총무",
+   "도서관"
+  ],
+  "돌봄·복지": [
+   "요양",
+   "돌봄",
+   "복지",
+   "활동지원",
+   "간병",
+   "보육"
+  ],
+  "영업·서비스": [
+   "영업",
+   "판매",
+   "매장",
+   "상담",
+   "고객",
+   "관광",
+   "안내"
+  ],
+  "전문·컨설팅": [
+   "컨설턴트",
+   "멘토",
+   "강사",
+   "자문",
+   "코디네이터",
+   "전문"
+  ]
+ },
+ "eduCategories": {
+  "재취업·전직지원": [
+   "재취업",
+   "전직",
+   "재도약",
+   "생애경력",
+   "취업역량",
+   "이력서",
+   "면접"
+  ],
+  "자격취득": [
+   "자격",
+   "기능사",
+   "산업기사",
+   "요양보호사",
+   "폴리텍",
+   "훈련과정",
+   "내일배움카드"
+  ],
+  "디지털 역량": [
+   "디지털",
+   "AI",
+   "인공지능",
+   "스마트",
+   "엑셀",
+   "IT",
+   "숏폼",
+   "유튜브",
+   "키오스크"
+  ],
+  "창업·사회공헌": [
+   "창업",
+   "사회공헌",
+   "협동조합",
+   "강사 양성",
+   "활동가"
+  ]
+ },
+ "sources": [
+  {
+   "id": "work24-api-job",
+   "name": "고용24 채용정보 (Open API)",
+   "type": "job",
+   "homepage": "https://www.work24.go.kr",
+   "domains": [
+    "work24.go.kr"
+   ],
+   "queries": [],
+   "api": {
+    "service": "210L01",
+    "secret": "WORK24_JOB_KEY",
+    "region": "30000",
+    "label": "채용정보 목록 · 근무지역 대전"
+   },
+   "enabled": true
+  },
+  {
+   "id": "work24-job",
+   "name": "고용24 채용정보",
+   "type": "job",
+   "homepage": "https://www.work24.go.kr",
+   "domains": [
+    "work24.go.kr",
+    "work.go.kr"
+   ],
+   "queries": [
+    "대전 중장년 채용",
+    "대전 신중년 일자리 채용",
+    "대전 50세 이상 채용 고용24"
+   ],
+   "searchTypes": [
+    "webkr"
+   ],
+   "enabled": true
+  },
+  {
+   "id": "moel-daejeon",
+   "name": "대전지방고용노동청 공지",
+   "type": "job",
+   "homepage": "https://www.moel.go.kr/local/daejeon/news/notice/noticeList.do",
+   "domains": [
+    "moel.go.kr"
+   ],
+   "queries": [
+    "대전지방고용노동청 중장년 채용박람회",
+    "대전 고용노동청 중장년 일자리"
+   ],
+   "searchTypes": [
+    "webkr"
+   ],
+   "enabled": true
+  },
+  {
+   "id": "djbea",
+   "name": "대전일자리경제진흥원",
+   "type": "job",
+   "homepage": "https://www.djbea.or.kr",
+   "domains": [
+    "djbea.or.kr"
+   ],
+   "queries": [
+    "대전일자리경제진흥원 중장년 일자리",
+    "대전일자리경제진흥원 신중년 모집"
+   ],
+   "searchTypes": [
+    "webkr"
+   ],
+   "enabled": true
+  },
+  {
+   "id": "job-portal",
+   "name": "민간 채용포털(사람인·잡코리아)",
+   "type": "job",
+   "homepage": "https://www.saramin.co.kr/zf_user/jobs/theme/daejeon",
+   "domains": [
+    "saramin.co.kr",
+    "jobkorea.co.kr"
+   ],
+   "queries": [
+    "대전 중장년 우대 채용",
+    "대전 경력무관 장년 채용",
+    "대전 50대 채용"
+   ],
+   "searchTypes": [
+    "webkr"
+   ],
+   "enabled": true
+  },
+  {
+   "id": "news-job",
+   "name": "뉴스 · 중장년 채용 소식",
+   "type": "job",
+   "homepage": "https://news.naver.com",
+   "domains": [],
+   "queries": [
+    "대전 중장년 채용",
+    "대전 신중년 일자리 모집",
+    "대전 중장년 채용박람회"
+   ],
+   "searchTypes": [
+    "news"
+   ],
+   "enabled": true
+  },
+  {
+   "id": "work24-api-hrd",
+   "name": "고용24 내일배움카드 훈련과정 (Open API)",
+   "type": "edu",
+   "homepage": "https://www.work24.go.kr",
+   "domains": [
+    "work24.go.kr",
+    "hrd.go.kr"
+   ],
+   "queries": [],
+   "api": {
+    "service": "310L01",
+    "secret": "WORK24_HRD_KEY",
+    "area": "30",
+    "label": "훈련과정 목록 · 훈련지역 대전 · 60일 내 개강"
+   },
+   "enabled": true
+  },
+  {
+   "id": "work24-api-pgm",
+   "name": "고용24 구직자취업역량 강화프로그램 (Open API)",
+   "type": "edu",
+   "homepage": "https://www.work24.go.kr",
+   "domains": [
+    "work24.go.kr"
+   ],
+   "queries": [],
+   "api": {
+    "service": "217L01",
+    "secret": "WORK24_PGM_KEY",
+    "orgWord": "대전",
+    "label": "고용센터 프로그램 일정 · 대전 고용센터"
+   },
+   "enabled": true
+  },
+  {
+   "id": "work24-midcenter",
+   "name": "고용24 중장년내일센터 프로그램",
+   "type": "edu",
+   "homepage": "https://www.work24.go.kr/wk/u/b/1000/seniorAgainJumpPgm.do",
+   "domains": [
+    "work24.go.kr"
+   ],
+   "queries": [
+    "대전 중장년내일센터 재도약 프로그램",
+    "대전 중장년내일센터 전직스쿨"
+   ],
+   "searchTypes": [
+    "webkr"
+   ],
+   "enabled": true
+  },
+  {
+   "id": "daejeon-senior",
+   "name": "대전중장년지원센터(대전시사회서비스원)",
+   "type": "edu",
+   "homepage": "https://daejeonsenior.or.kr",
+   "domains": [
+    "daejeonsenior.or.kr"
+   ],
+   "queries": [
+    "대전중장년지원센터 교육 수강생 모집",
+    "대전중장년지원센터 일 활동 지원 교육"
+   ],
+   "searchTypes": [
+    "webkr"
+   ],
+   "enabled": true
+  },
+  {
+   "id": "polytech-daejeon",
+   "name": "한국폴리텍대학 대전캠퍼스 신중년 특화과정",
+   "type": "edu",
+   "homepage": "https://www.kopo.ac.kr",
+   "domains": [
+    "kopo.ac.kr"
+   ],
+   "queries": [
+    "폴리텍 대전캠퍼스 신중년 특화과정 모집",
+    "폴리텍 대전 산업설비과 신중년"
+   ],
+   "searchTypes": [
+    "webkr"
+   ],
+   "enabled": true
+  },
+  {
+   "id": "work24-training",
+   "name": "고용24 직업훈련(내일배움카드)",
+   "type": "edu",
+   "homepage": "https://www.work24.go.kr",
+   "domains": [
+    "work24.go.kr",
+    "hrd.go.kr"
+   ],
+   "queries": [
+    "대전 중장년 직업훈련 과정 모집",
+    "대전 내일배움카드 신중년 훈련"
+   ],
+   "searchTypes": [
+    "webkr"
+   ],
+   "enabled": true
+  },
+  {
+   "id": "news-edu",
+   "name": "뉴스 · 중장년 교육 개설 소식",
+   "type": "edu",
+   "homepage": "https://news.naver.com",
+   "domains": [],
+   "queries": [
+    "대전 중장년 교육 수강생 모집",
+    "대전 신중년 교육 개설",
+    "대전 50플러스 교육 모집"
+   ],
+   "searchTypes": [
+    "news"
+   ],
+   "enabled": true
+  }
+ ]
 }

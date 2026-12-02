@@ -7,7 +7,7 @@
   const form = $("#seekerForm");
   const state = { id: "", createdAt: "", wish: [], certs: new Set(), priority: "균형", results: [], seeker: null, tab: "sms", jobs: [], meta: null, listSel: "", topCache: new Map(),
     match: null, weights: null, msgPosting: "" };
-  const CHANNELS = ["Notion 일자별 채용정보", "웹 검색"];
+  const CHANNELS = ["Notion 일자별 채용정보", "고용24 Open API", "웹 검색"];
   const defMatch = () => ({ min: 65, top: 5, days: 3, channels: [...CHANNELS], exclude: true });
   const esc = (t) => String(t ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
   const colorOf = (v) => v >= 80 ? "var(--green)" : v >= 60 ? "var(--blue)" : v >= 40 ? "var(--amber)" : "var(--red)";
@@ -227,6 +227,7 @@
     state.id = d.id || ""; state.createdAt = d.createdAt || "";
     state.wish = [...(d.wish || [])]; state.certs = new Set(d.certs || []); state.priority = d.priority || "균형";
     state.weights = d.weights ? { ...d.weights } : null; state.match = { ...defMatch(), ...(d.match || {}) };
+    if (d.match?.channels && !d.match.channels.includes("고용24 Open API")) state.match.channels = [...d.match.channels, "고용24 Open API"];   // 고용24 연동 전 저장된 설정도 새 채널 포함
     if (state.priority === "직접 조정" && !state.weights) state.priority = "균형";
     renderTags(); renderSeg(); renderWeights(); renderMatch(); renderSeekers(); preview();
     if (!silent) toast(`저장된 구직자 '${d.name}'을 불러왔습니다`);

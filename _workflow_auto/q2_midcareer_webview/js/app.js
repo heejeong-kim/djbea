@@ -37,13 +37,14 @@
     if (!state.picked.size) list.forEach(s => state.picked.add(s.id));
     const card = s => `<label class="src"><input type="checkbox" data-id="${s.id}" ${state.picked.has(s.id) ? "checked" : ""} />
         <b>${esc(s.name)} <em>${s.type === "job" ? "채용" : "교육"}</em></b>
-        <small>${s.domains.length ? esc(s.domains.join(", ")) : "도메인 제한 없음(뉴스)"} · 검색어 ${s.queries.length}개</small>
+        <small>${s.api ? `고용24 Open API · ${esc(s.api.label || s.api.service)}` : `${s.domains.length ? esc(s.domains.join(", ")) : "도메인 제한 없음(뉴스)"} · 검색어 ${s.queries.length}개`}</small>
         <a href="${esc(s.homepage)}" target="_blank" rel="noopener" class="src-link">사이트 ↗</a></label>`;
     $("#srcJob").innerHTML = list.filter(s => s.type === "job").map(card).join("");
     $("#srcEdu").innerHTML = list.filter(s => s.type === "edu").map(card).join("");
     $("#srcCount").textContent = `대상 ${list.length}곳 · v${state.cfg.version}`;
     const r = state.cfg.region;
     $("#ruleList").innerHTML = `
+      <div class="rule"><b>고용24 Open API</b><span>채용·훈련과정은 대전 지역 코드로 조회, 고용센터 프로그램은 대전 센터만 남김</span></div>
       <div class="rule"><b>대상 사이트</b><span>대상별 domains에 해당하는 결과만 남김(뉴스는 제한 없음)</span></div>
       <div class="rule"><b>지역 포함어</b><span>${r.include.map(w => `<i>${esc(w)}</i>`).join("")}</span></div>
       <div class="rule"><b>제외어</b><span>${r.excludeWords.map(w => `<i class="x">${esc(w)}</i>`).join("")}</span></div>
