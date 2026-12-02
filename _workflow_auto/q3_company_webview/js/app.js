@@ -1,37 +1,38 @@
 /* =========================================================
    app.js - Q3 신규 구인기업 발굴 화면 제어
+   데이터: Notion「기업 DB」+「대전·충남 일자별 채용정보」(data/companies.js)
    ========================================================= */
 (() => {
   const $ = (s) => document.querySelector(s);
-  const esc = (t) => String(t).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  const esc = (t) => String(t ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
   const colorOf = (v) => v >= 80 ? "var(--green)" : v >= 60 ? "var(--blue)" : v >= 40 ? "var(--amber)" : "var(--red)";
+  const ddayText = (d) => d == null ? "마감 미기재" : d < 0 ? "마감" : d === 0 ? "오늘 마감" : `D-${d}`;
   const GRADE_ORDER = { S: 3, A: 2, B: 1, C: 0 };
   let chipCtl = null;
   const state = {
-    sources: new Set(SOURCES.map(s => s.id)), dists: new Set(DISTRICTS), inds: new Set(Object.keys(INDUSTRIES)),
-    size: "all", results: [], mapDist: "", sel: null, msgTab: "mail"
+    sources: new Set(SOURCES.map(s => s.id)), regions: new Set(REGIONS), fields: new Set(FIELDS),
+    type: "all", results: [], mapArea: "", sel: null, msgTab: "mail"
   };
 
-  /* ---------- STEP 1 ---------- */
+  /* ---------- STEP 1 : 수집 설정 ---------- */
   function initSetup() {
     $("#srcGrid").innerHTML = SOURCES.map(s => `<label class="src"><input type="checkbox" data-id="${s.id}" checked /><b>${s.name}</b><small>${s.desc}</small></label>`).join("");
     $("#srcGrid").addEventListener("change", e => { const id = e.target.dataset.id; e.target.checked ? state.sources.add(id) : state.sources.delete(id); });
     renderPickers();
-    $("#distPicker").addEventListener("click", e => toggle(e, state.dists));
-    $("#indPicker").addEventListener("click", e => toggle(e, state.inds));
+    $("#distPicker").addEventListener("click", e => toggle(e, state.regions));
+    $("#indPicker").addEventListener("click", e => toggle(e, state.fields));
+    $("#sizeSeg").innerHTML = [["all", "전체"], ...COMPANY_TYPES.map(t => [t, t])].map(([v, l]) => `<button type="button" data-v="${v}" class="${state.type === v ? "is-on" : ""}">${l}</button>`).join("");
     $("#sizeSeg").addEventListener("click", e => {
-      if (!e.target.dataset.v) return; state.size = e.target.dataset.v;
-      [...$("#sizeSeg").children].forEach(b => b.classList.toggle("is-on", b.dataset.v === state.size));
+      if (!e.target.dataset.v) return; state.type = e.target.dataset.v;
+      [...$("#sizeSeg").children].forEach(b => b.classList.toggle("is-on", b.dataset.v === state.type));
     });
-    $("#formula").innerHTML = [
-      ["post", "최근 90일 외부 채용공고 건수"], ["growth", "6개월 고용인원 증감률"], ["event", "투자·증설·지원사업 선정·수주"],
-      ["demand", "업종별 지역 채용수요"], ["fit", "진흥원 구직자 풀과 직무 일치"]
-    ].map(([k, d]) => `<div class="fm">${FACTOR_LABELS[k]}<i><s style="width:${WEIGHTS[k] / 30 * 100}%"></s></i><em>${WEIGHTS[k]}</em><small>${d}</small></div>`).join("");
+    $("#formula").innerHTML = Object.keys(WEIGHTS)
+      .map(k => `<div class="fm">${FACTOR_LABELS[k]}<i><s style="width:${WEIGHTS[k] / 25 * 100}%"></s></i><em>${WEIGHTS[k]}</em><small>${FACTOR_DESC[k]}</small></div>`).join("");
     $("#btnRun").addEventListener("click", run);
     $("#srcLink").href = Q3_CONFIG.NOTION_PAGE_URL;
     chipCtl = DataLoader.bindChip({
       chip: "#srcMode", file: "_workflow_auto/q3_company_webview/data/companies.js", secrets: "<code>NOTION_TOKEN</code>",
-      getStatus: () => window.Q3_DATA ? { at: window.Q3_DATA.fetchedAt, label: `Notion 기업 ${window.Q3_DATA.count}개사` } : {},
+      getStatus: () => window.Q3_DATA ? { at: window.Q3_DATA.fetchedAt, label: `Notion 기업 ${window.Q3_DATA.count}개사 · 공고 ${window.Q3_DATA.postingCount ?? 0}건` } : {},
       onReload: async () => { await DataLoader.load("data/companies.js", "Q3_DATA"); chipCtl.render(); toast("Notion 데이터를 다시 불러왔습니다"); }
     });
     $("#view-loading").addEventListener("click", e => {
@@ -44,24 +45,23 @@
     set.has(v) ? set.delete(v) : set.add(v); renderPickers();
   }
   function renderPickers() {
-    $("#distPicker").innerHTML = DISTRICTS.map(d => `<button type="button" data-v="${d}" class="${state.dists.has(d) ? "is-on" : ""}">대전 ${d}</button>`).join("");
-    $("#indPicker").innerHTML = Object.keys(INDUSTRIES).map(d => `<button type="button" data-v="${d}" class="${state.inds.has(d) ? "is-on" : ""}">${d}</button>`).join("");
+    $("#distPicker").innerHTML = REGIONS.map(d => `<button type="button" data-v="${d}" class="${state.regions.has(d) ? "is-on" : ""}">${d}</button>`).join("");
+    $("#indPicker").innerHTML = FIELDS.map(d => `<button type="button" data-v="${d}" class="${state.fields.has(d) ? "is-on" : ""}">${d}</button>`).join("");
   }
 
-  /* ---------- 실행: Notion 기업 발굴 DB 불러오기 → 필터 → 지수 계산 ---------- */
+  /* ---------- 실행: Notion 두 DB 불러오기 → 필터 → 지수 계산 ---------- */
   async function run() {
-    if (!state.dists.size || !state.inds.size) return toast("지역과 업종을 1개 이상 선택하세요");
+    if (!state.regions.size || !state.fields.size || !state.sources.size) return toast("수집처·지역·채용분야를 1개 이상 선택하세요");
     if (state.running) return;
     state.running = true;
-    state.mapDist = ""; state.sel = null;
-    const steps = ["Notion 기업 DB 데이터 불러오기", ...SOURCES.filter(s => s.id !== "notion" && state.sources.has(s.id)).map(s => `${s.name} 신호 결합`), "구인 가능성 지수 계산", "기존 구인처 대조 · 접촉 방안 생성"];
+    state.mapArea = ""; state.sel = null;
+    const steps = ["Notion 「기업 DB」 불러오기", "Notion 「일자별 채용정보」 공고 연결", "수집처·지역·분야 필터 적용", "우선 접촉 지수 계산", "접촉 방안·제안 메일 생성"];
     $("#loadingSteps").innerHTML = steps.map(s => `<li>${s}</li>`).join("");
     $("#loadErr").classList.add("is-hidden");
     go(2);
     const items = [...document.querySelectorAll("#loadingSteps li")];
     items[0].classList.add("is-run");
 
-    // ① Notion 페이지의 기업 DB 실시간 호출
     let loaded;
     try {
       loaded = await NotionSource.load();
@@ -76,21 +76,20 @@
     }
     state.source = loaded;
     items[0].classList.replace("is-run", "is-ok");
-    items[0].textContent = `Notion 기업 DB 데이터 · ${loaded.companies.length}개사`; chipCtl?.render();
+    items[0].textContent = `Notion 「기업 DB」 · ${loaded.companies.length}개사`;
+    items[1].textContent = `Notion 「일자별 채용정보」 · 공고 ${loaded.postingCount}건 연결`;
+    chipCtl?.render();
 
-    // ② 설정 필터 적용 후 점수 계산
-    const target = loaded.companies.filter(c => state.dists.has(c.district) && state.inds.has(c.industry) &&
-      (state.size === "all" || (state.size === "small" ? c.employees < 50 : c.employees >= 50)));
+    const target = loaded.companies.filter(c =>
+      state.regions.has(c.region) && c.fields.some(f => state.fields.has(f)) &&
+      (state.type === "all" || c.type === state.type) && c.sources.some(s => state.sources.has(s)));
     state.results = Scorer.run(target);
 
     items.slice(1).forEach((li, i) => {
       setTimeout(() => li.classList.add("is-run"), i * 300);
       setTimeout(() => li.classList.replace("is-run", "is-ok"), i * 300 + 260);
     });
-    setTimeout(() => {
-      state.running = false;
-      renderResult(); go(3);
-    }, (items.length - 1) * 300 + 400);
+    setTimeout(() => { state.running = false; renderResult(); go(3); }, (items.length - 1) * 300 + 400);
   }
   function go(step) {
     $("#view-setup").classList.toggle("is-hidden", step !== 1);
@@ -102,10 +101,11 @@
 
   /* ---------- 결과 ---------- */
   function initResult() {
-    $("#fInd").innerHTML += Object.keys(INDUSTRIES).map(i => `<option>${i}</option>`).join("");
-    ["#fHideExisting", "#fGrade", "#fInd"].forEach(id => $(id).addEventListener("change", () => { state.sel = null; renderList(); }));
-    $("#djMap").addEventListener("click", e => { const d = e.target.closest(".dj")?.dataset.d; if (d) { state.mapDist = state.mapDist === d ? "" : d; state.sel = null; renderList(); } });
-    $("#btnDistAll").addEventListener("click", () => { state.mapDist = ""; renderList(); });
+    $("#fInd").innerHTML += FIELDS.map(i => `<option>${i}</option>`).join("");
+    $("#fType").innerHTML += COMPANY_TYPES.map(i => `<option>${i}</option>`).join("");
+    ["#fHideClosed", "#fGrade", "#fInd", "#fType"].forEach(id => $(id).addEventListener("change", () => { state.sel = null; renderList(); }));
+    $("#djMap").addEventListener("click", e => { const d = e.target.closest(".dj")?.dataset.d; if (d) { state.mapArea = state.mapArea === d ? "" : d; state.sel = null; renderList(); } });
+    $("#btnDistAll").addEventListener("click", () => { state.mapArea = ""; renderList(); });
     $("#rankTable").addEventListener("click", e => { const id = e.target.closest("tr")?.dataset.id; if (id) { state.sel = id; renderList(); } });
     $("#detail").addEventListener("click", e => {
       if (e.target.dataset.msg) { state.msgTab = e.target.dataset.msg; renderDetail(); }
@@ -117,25 +117,28 @@
     $("#btnCopyPrompt").addEventListener("click", () => navigator.clipboard.writeText($("#promptBox").textContent).then(() => toast("복사했습니다")));
   }
 
-  const candidates = () => state.results.filter(r => !r.company.existing);
+  // 지역·등급 지도용 기본 목록(마감 제외 옵션만 반영)
+  const base = () => state.results.filter(r => !$("#fHideClosed").checked || r.company.dday == null || r.company.dday >= 0);
   function filtered() {
-    const hide = $("#fHideExisting").checked, g = GRADE_ORDER[$("#fGrade").value], ind = $("#fInd").value;
-    return state.results.filter(r => (!hide || !r.company.existing) && GRADE_ORDER[r.grade] >= g &&
-      (!ind || r.company.industry === ind) && (!state.mapDist || r.company.district === state.mapDist));
+    const g = GRADE_ORDER[$("#fGrade").value], fld = $("#fInd").value, typ = $("#fType").value;
+    return base().filter(r => GRADE_ORDER[r.grade] >= g && (!fld || r.company.fields.includes(fld)) &&
+      (!typ || r.company.type === typ) && (!state.mapArea || r.company.area === state.mapArea));
   }
 
   function renderResult() {
-    const all = state.results, cand = candidates();
-    const sa = cand.filter(r => GRADE_ORDER[r.grade] >= 2);
-    const posts = cand.reduce((s, r) => s + r.company.posts, 0);
+    const all = base();
+    const posts = all.reduce((s, r) => s + r.company.postCount, 0);
+    const heads = all.reduce((s, r) => s + (r.company.headcount || 0), 0);
+    const soon = all.filter(r => r.company.dday != null && r.company.dday >= 0 && r.company.dday <= 7).length;
+    const sa = all.filter(r => GRADE_ORDER[r.grade] >= 2).length;
     $("#kpis").innerHTML = `
-      <div class="kpi"><span>분석 기업</span><b>${all.length}개사</b><small>대상 지역·업종·규모 필터 적용</small></div>
-      <div class="kpi up"><span>신규 발굴 후보</span><b>${cand.length}개사</b><small>진흥원 구인처 DB 미등록</small></div>
-      <div class="kpi hot"><span>우선 접촉(S·A)</span><b>${sa.length}개사</b><small>구인 가능성 지수 65점 이상</small></div>
-      <div class="kpi"><span>후보 기업 채용공고</span><b>${posts}건</b><small>최근 90일 외부 공고 합계</small></div>`;
+      <div class="kpi"><span>분석 기업</span><b>${all.length}개사</b><small>수집처·지역·분야·유형 필터 적용</small></div>
+      <div class="kpi up"><span>진행 채용공고</span><b>${posts}건</b><small>명시 모집인원 합계 ${heads}명</small></div>
+      <div class="kpi hot"><span>7일 내 마감</span><b>${soon}개사</b><small>마감 전 구직자 긴급 추천 대상</small></div>
+      <div class="kpi"><span>우선 접촉(S·A)</span><b>${sa}개사</b><small>우선 접촉 지수 65점 이상</small></div>`;
     const src = state.source, t = new Date(src.fetchedAt).toLocaleString("ko-KR", { dateStyle: "short", timeStyle: "short" });
     $("#srcBar").innerHTML = `<span class="chip chip-green">● Notion 동기화</span>
-      <span>데이터 원천: <b>20261204 구인정보 파싱 › ${esc(src.source.replace("Notion · ", ""))}</b> · ${src.companies.length}개사 중 조건 해당 ${all.length}개사 · Notion 수집 ${t}</span>
+      <span>데이터 원천: <b>20261204 구인정보 파싱 › ${esc(src.source.replace("Notion · ", ""))}</b> + <b>${esc(src.postingSource.replace("Notion · ", ""))}</b> · ${src.companies.length}개사 중 조건 해당 ${state.results.length}개사 · Notion 수집 ${t}</span>
       <a class="btn btn-ghost btn-mini" href="${Q3_CONFIG.NOTION_PAGE_URL}" target="_blank" rel="noopener">Notion에서 열기 ↗</a>
       <button class="btn btn-ghost btn-mini" id="btnReload">다시 불러오기</button>`;
     $("#promptBox").textContent = promptText();
@@ -143,24 +146,27 @@
   }
 
   function renderList() {
-    // 구별 지도
-    const cand = candidates().filter(r => GRADE_ORDER[r.grade] >= GRADE_ORDER[$("#fGrade").value]);
-    const max = Math.max(...DISTRICTS.map(d => cand.filter(r => r.company.district === d).length), 1);
-    $("#djMap").innerHTML = DISTRICTS.map(d => {
-      const n = cand.filter(r => r.company.district === d).length, heat = n === 0 ? "" : `heat-${Math.ceil(n / max * 3)}`;
-      return `<div class="dj dj-${d} ${heat} ${state.mapDist === d ? "is-on" : ""}" data-d="${d}"><b>${d}</b><span>${n}개사</span></div>`;
-    }).join("");
+    // 세부 지역별 후보(대전 구 / 충남 시·군)
+    const g = GRADE_ORDER[$("#fGrade").value];
+    const cand = base().filter(r => GRADE_ORDER[r.grade] >= g);
+    const areas = [...new Set(state.results.map(r => r.company.region + "|" + r.company.area))]
+      .sort((a, b) => a.localeCompare(b, "ko")).map(s => s.split("|"));
+    const max = Math.max(...areas.map(([, a]) => cand.filter(r => r.company.area === a).length), 1);
+    $("#djMap").innerHTML = areas.map(([reg, a]) => {
+      const n = cand.filter(r => r.company.area === a).length, heat = n === 0 ? "" : `heat-${Math.ceil(n / max * 3)}`;
+      return `<div class="dj ${heat} ${state.mapArea === a ? "is-on" : ""}" data-d="${a}"><b>${a.includes(reg) ? a : `${reg} ${a}`}</b><span>${n}개사</span></div>`;
+    }).join("") || `<p class="empty">지역 데이터 없음</p>`;
 
     const list = filtered();
     $("#listCount").textContent = `${list.length}개사`;
     if (!state.sel && list.length) state.sel = list[0].company.id;
-    $("#rankTable").innerHTML = `<thead><tr><th>순위</th><th>기업</th><th>업종 · 지역</th><th>신호</th><th>지수</th><th>등급</th></tr></thead><tbody>${list.map((r, i) => {
+    $("#rankTable").innerHTML = `<thead><tr><th>순위</th><th>기업</th><th>채용분야 · 지역</th><th>신호</th><th>지수</th><th>등급</th></tr></thead><tbody>${list.map((r, i) => {
       const c = r.company;
       return `<tr data-id="${c.id}" class="${state.sel === c.id ? "is-sel" : ""}">
         <td>${i + 1}</td>
-        <td><b>${esc(c.name)}</b>${c.existing ? ' <span class="chip chip-gray">기존 구인처</span>' : ' <span class="chip chip-red">신규</span>'}<br><span style="font-size:12.5px;color:var(--sub)">${c.employees}명 · ${c.founded}년 설립</span></td>
-        <td style="font-size:13px">${c.industry}<br><span style="color:var(--sub)">${c.district}</span></td>
-        <td><span class="sig"><span class="${c.posts >= 4 ? "on" : ""}">공고 ${c.posts}</span><span class="${c.growth >= 10 ? "on" : ""}">고용 ${c.growth > 0 ? "+" : ""}${c.growth}%</span><span class="${c.events.length ? "on" : ""}">이벤트 ${c.events.length}</span></span></td>
+        <td><b>${esc(c.name)}</b> <span class="chip ${c.type === "공공기관" ? "chip-gray" : c.type === "사회복지시설" ? "chip-red" : ""}">${c.type}</span><br><span style="font-size:12.5px;color:var(--sub)">${esc(c.postSample)}</span></td>
+        <td style="font-size:13px">${c.fields.join(", ")}<br><span style="color:var(--sub)">${c.region} ${c.area === c.region + " 기타" ? "" : c.area}</span></td>
+        <td><span class="sig"><span class="${c.postCount >= 2 ? "on" : ""}">공고 ${c.postCount}</span><span class="${c.headcount >= 5 ? "on" : ""}">${c.headcount ? `${c.headcount}명` : "인원 미기재"}</span><span class="${c.dday != null && c.dday >= 0 && c.dday <= 7 ? "on" : ""}">${ddayText(c.dday)}</span></span></td>
         <td><span class="score-cell"><i><s style="width:${r.total}%"></s></i><b>${r.total}</b></span></td>
         <td><span class="grade grade-${r.grade}">${r.grade}</span></td></tr>`;
     }).join("")}</tbody>`;
@@ -173,12 +179,13 @@
     if (!r) { $("#detail").innerHTML = `<p class="empty">기업을 선택하면 발굴 근거와 접촉 방안이 표시됩니다.</p>`; return; }
     const c = r.company;
     $("#detail").innerHTML = `
-      <div class="dt-head"><span class="chip">${c.industry}</span> <span class="chip chip-gray">대전 ${c.district}</span>
-        <h3>${esc(c.name)}</h3><p>${c.employees}명 · ${c.founded}년 설립 · 최근 공고: ${esc(c.postSample)}</p>
-        ${c.url ? `<a class="dt-link" href="${c.url}" target="_blank" rel="noopener">Notion 원본 보기 ↗</a>` : ""}${c.sources?.length ? `<div class="dt-src">${c.sources.map(x => `<span class="chip chip-gray">${esc(x)}</span>`).join(" ")}</div>` : ""}</div>
-      <div class="dt-score"><div><span style="font-size:13px;color:var(--sub);font-weight:700">구인 가능성 지수</span><br><b>${r.total}</b>점</div><span class="grade grade-${r.grade}">${r.grade}</span></div>
+      <div class="dt-head"><span class="chip">${c.type}</span> <span class="chip chip-gray">${c.region}${c.location && c.location !== c.region ? ` · ${esc(c.location)}` : ""}</span>
+        <h3>${esc(c.name)}</h3><p>${c.fields.join(", ")} · ${c.empTypes.join(", ") || "고용형태 미기재"} · ${ddayText(c.dday)}${c.deadline ? ` (${c.deadline})` : ""}</p>
+        ${c.url ? `<a class="dt-link" href="${c.url}" target="_blank" rel="noopener">Notion 기업 페이지 ↗</a>` : ""}${c.sources.length ? `<div class="dt-src">${c.sources.map(x => `<span class="chip chip-gray">${esc(x)}</span>`).join(" ")}</div>` : ""}</div>
+      <div class="dt-score"><div><span style="font-size:13px;color:var(--sub);font-weight:700">우선 접촉 지수</span><br><b>${r.total}</b>점</div><span class="grade grade-${r.grade}">${r.grade}</span></div>
+      <div class="dt"><h4>진행 중인 채용공고 (${c.postings.length}건)</h4>${c.postings.map(p => `<div class="act"><b>${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)} ↗</a>` : esc(p.title)}</b><span>${esc(p.empType || "고용형태 원문 참조")} · 마감 ${esc(p.deadline || "-")}${p.note ? ` · ${esc(p.note)}` : ""}</span></div>`).join("") || `<p class="empty">연결된 공고 없음</p>`}</div>
       <div class="dt"><h4>요인별 점수</h4>${Object.keys(FACTOR_LABELS).map(k => `<div class="fbar">${FACTOR_LABELS[k]}<i><s style="width:${r.factors[k]}%;background:${colorOf(r.factors[k])}"></s></i><em>${r.factors[k]}</em></div>`).join("")}</div>
-      <div class="dt"><h4>AI 발굴 근거</h4><ul class="reasons">${r.reasons.map(t => `<li>${esc(t)}</li>`).join("") || "<li>뚜렷한 채용 신호 없음</li>"}</ul></div>
+      <div class="dt"><h4>AI 발굴 근거</h4><ul class="reasons">${r.reasons.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>
       <div class="dt"><h4>추천 접촉 방안</h4>${r.actions.map(a => `<div class="act"><b>${a.t}</b><span>${a.d}</span></div>`).join("")}</div>
       <div class="dt"><h4>접촉 자료 초안</h4>
         <div class="seg"><button data-msg="mail" class="${state.msgTab === "mail" ? "is-on" : ""}">제안 메일</button><button data-msg="call" class="${state.msgTab === "call" ? "is-on" : ""}">전화 스크립트</button></div>
@@ -188,17 +195,16 @@
 
   /* ---------- 접촉 자료 생성 ---------- */
   function mailText(r) {
-    const c = r.company, a = r.actions[0];
+    const c = r.company;
     return `제목: [대전일자리경제진흥원] ${c.name} 채용 지원 서비스 안내
 
 ${c.name} 인사 담당자님께,
 
 안녕하십니까. 대전일자리경제진흥원 기업지원 담당자입니다.
-최근 귀사에서 '${c.postSample}' 채용을 진행하고 계신 것으로 확인하여 연락드립니다.${c.events.length ? `\n아울러 ${c.events[0]} 소식에 축하의 말씀을 드립니다.` : ""}
+최근 귀사에서 '${c.postSample}' 채용을 진행하고 계신 것으로 확인하여 연락드립니다.${c.dday != null && c.dday >= 0 ? `\n공고 마감(${c.deadline}) 전에 적합한 구직자를 먼저 추천해 드릴 수 있습니다.` : ""}
 
-진흥원은 대전 지역 구직자 풀을 바탕으로 아래 지원을 무료로 제공하고 있습니다.
- · ${a.t}: ${a.d}
-${r.actions.slice(1).map(x => ` · ${x.t}: ${x.d}`).join("\n")}
+진흥원은 대전·충남 지역 구직자 풀을 바탕으로 아래 지원을 무료로 제공하고 있습니다.
+${r.actions.map(x => ` · ${x.t}: ${x.d}`).join("\n")}
 
 편하신 시간에 15분 정도 채용 계획을 여쭙고 맞춤 지원 방안을 안내드리고자 합니다.
 회신 주시면 일정 맞춰 연락드리겠습니다.
@@ -209,10 +215,10 @@ ${r.actions.slice(1).map(x => ` · ${x.t}: ${x.d}`).join("\n")}
     const c = r.company;
     return `[도입] 안녕하세요, 대전일자리경제진흥원 기업지원팀 ○○○입니다. 인사·채용 담당자분과 통화 가능할까요?
 
-[연결 고리] 최근 '${c.postSample}' 채용공고를 보고 연락드렸습니다.${c.growth >= 10 ? ` 최근 인력이 많이 늘고 있는 것으로 알고 있습니다.` : ""}
+[연결 고리] ${c.sources.join("·") || "채용 사이트"}에 올리신 '${c.postSample}' 공고를 보고 연락드렸습니다.${c.headcount ? ` ${c.headcount}명 모집으로 확인했습니다.` : ""}
 
 [확인 질문]
- 1. 올해 남은 기간·내년 상반기 채용 계획 인원과 직무는 어떻게 되시나요?
+ 1. 현재 공고(마감 ${c.deadline || "미기재"}) 지원 현황은 어떠신가요? 추가 모집 계획도 있으신가요?
  2. 채용할 때 가장 어려운 점(지원자 부족, 조건 불일치, 조기 퇴사 등)은 무엇인가요?
  3. 정부·지자체 채용 지원사업을 이용해 보신 적이 있으신가요?
 
@@ -220,40 +226,46 @@ ${r.actions.slice(1).map(x => ` · ${x.t}: ${x.d}`).join("\n")}
 
 [마무리] 구인 신청서와 안내자료를 메일로 보내드려도 될까요? 메일 주소를 확인 부탁드립니다.
 
-※ 통화 결과(채용 계획·담당자·후속 일정)는 구인처 DB에 바로 기록`;
+※ 통화 결과(채용 계획·담당자·후속 일정)는 Notion 기업 DB 본문에 바로 기록`;
   }
   function promptText() {
     return `# 역할
-너는 대전일자리경제진흥원 기업지원팀의 신규 구인기업 발굴 분석가야.
+너는 대전일자리경제진흥원 기업지원팀의 구인기업 발굴 분석가야.
 
-# 입력 자료(엑셀로 첨부)
-- ${SOURCES.filter(s => state.sources.has(s.id)).map(s => `${s.name}: ${s.desc}`).join("\n- ")}
+# 입력 자료(Notion에서 CSV로 내보내 첨부)
+- 「기업 DB」: 기업명, 지역, 기업유형, 소재지, 채용분야, 고용형태, 진행공고수, 모집인원, 수집처, 가장 빠른 마감일
+- 「대전·충남 일자별 채용정보」: 공고명, 기업, 고용형태, 마감일, 출처, 비고
 
 # 대상
-- 지역: ${[...state.dists].map(d => "대전 " + d).join(", ")}
-- 업종: ${[...state.inds].join(", ")}
-- 규모: ${state.size === "all" ? "10~299명" : state.size === "small" ? "50명 미만" : "50명 이상"}
+- 수집처: ${[...state.sources].join(", ")}
+- 지역: ${[...state.regions].join(", ")}
+- 채용분야: ${[...state.fields].join(", ")}
+- 기업유형: ${state.type === "all" ? "전체" : state.type}
 
 # 작업
-1. 기업명 기준으로 자료를 합쳐 기업별 1행 표를 만들어.
-2. 진흥원 구인처 DB에 있는 기업은 '기존'으로 표시하고 발굴 후보에서 빼.
-3. 아래 산식으로 '구인 가능성 지수(100점)'를 계산해.
-   채용 신호 ${WEIGHTS.post}% (90일 공고 수) / 고용 증가 ${WEIGHTS.growth}% (6개월 증감률) / 성장 이벤트 ${WEIGHTS.event}% (투자·증설·선정·수주) / 업종 수요 ${WEIGHTS.demand}% / 구직자 매칭 ${WEIGHTS.fit}% (${SEEKER_POOL.join(", ")})
-4. 상위 20개 기업을 표로 정리하고, 기업별 발굴 근거 2줄과 추천 접촉 방안 1개를 써.
-5. 상위 5개 기업에 보낼 채용지원 제안 메일 초안을 작성해.
+1. 두 자료를 기업명으로 연결해 기업별 1행 표를 만들어.
+2. 아래 산식으로 '우선 접촉 지수(100점)'를 계산해.
+   마감 임박 ${WEIGHTS.urgency}% / 채용 규모 ${WEIGHTS.volume}% (모집인원·공고수) / 고용 안정성 ${WEIGHTS.stable}% (정규직·무기계약직) / 구직자 매칭 ${WEIGHTS.fit}% (${SEEKER_POOL.join(", ")}) / 정보 확인도 ${WEIGHTS.detail}%
+3. 마감이 지난 공고는 제외하고, 지수 순으로 표를 정리해. 기업별 근거 2줄과 추천 접촉 방안 1개를 써.
+4. 상위 5개 기업에 보낼 채용지원 제안 메일 초안을 작성해.
 
 # 규칙
-- 자료에 없는 수치는 추정하지 말고 '확인 필요'로 표시해.
+- 자료에 없는 수치(모집인원 등)는 추정하지 말고 '미기재'로 표시해.
+- 공고 원문을 확인하지 못한 항목은 '원문 확인 필요'로 표시해.
 - 개인 연락처는 수집·기재하지 말고 기업 대표 연락처만 사용해.`;
   }
 
   function downloadCsv() {
-    const rows = [["순위", "기업", "구분", "업종", "구", "인원", "90일공고", "고용증감%", "성장이벤트", "지수", "등급", ...Object.values(FACTOR_LABELS), "추천접촉"]];
-    filtered().forEach((r, i) => { const c = r.company; rows.push([i + 1, c.name, c.existing ? "기존" : "신규", c.industry, c.district, c.employees, c.posts, c.growth, c.events.join(" / "), r.total, r.grade, ...Object.keys(FACTOR_LABELS).map(k => r.factors[k]), r.actions.map(a => a.t).join(" / ")]); });
+    const rows = [["순위", "기업", "기업유형", "지역", "소재지", "채용분야", "고용형태", "진행공고", "모집인원", "가장 빠른 마감", "수집처", "지수", "등급", ...Object.values(FACTOR_LABELS), "추천접촉", "대표 공고"]];
+    filtered().forEach((r, i) => {
+      const c = r.company;
+      rows.push([i + 1, c.name, c.type, c.region, c.location, c.fields.join(" / "), c.empTypes.join(" / "), c.postCount, c.headcount ?? "미기재", c.deadline, c.sources.join(" / "),
+        r.total, r.grade, ...Object.keys(FACTOR_LABELS).map(k => r.factors[k]), r.actions.map(a => a.t).join(" / "), c.repUrl]);
+    });
     const csv = "﻿" + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-    a.download = "신규구인기업_발굴결과.csv"; a.click();
+    a.download = "구인기업_발굴결과.csv"; a.click();
   }
   function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("is-on"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("is-on"), 1800); }
 

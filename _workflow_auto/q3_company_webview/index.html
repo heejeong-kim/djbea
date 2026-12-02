@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=1600" />
-  <title>AI 신규 구인기업 발굴 | 대전 기업정보·채용신호 분석</title>
+  <title>AI 구인기업 발굴 | Notion 기업 DB·채용정보 분석</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <link rel="stylesheet" href="css/style.css" />
@@ -16,7 +16,7 @@
         <span class="brand-badge">Q3</span>
         <div>
           <h1>AI 신규 구인기업 발굴</h1>
-          <p>대전 기업정보 · 채용공고 · 고용 증감 수집 → 구인 가능성 지수 → 접촉 제안</p>
+          <p>Notion 기업 DB · 대전·충남 일자별 채용정보 → 우선 접촉 지수 → 접촉 제안</p>
         </div>
       </a>
       <nav class="stepper">
@@ -36,7 +36,7 @@
         <section class="panel">
           <div class="panel-head"><h2>발굴 대상 · 수집 소스 설정</h2></div>
           <fieldset>
-            <legend>① 수집 소스</legend>
+            <legend>① 수집처</legend>
             <div class="src-grid" id="srcGrid"></div>
           </fieldset>
           <fieldset>
@@ -44,15 +44,12 @@
             <div class="tag-picker" id="distPicker"></div>
           </fieldset>
           <fieldset>
-            <legend>③ 대상 업종</legend>
+            <legend>③ 채용분야</legend>
             <div class="tag-picker" id="indPicker"></div>
           </fieldset>
           <fieldset>
-            <legend>④ 기업 규모</legend>
+            <legend>④ 기업유형</legend>
             <div class="seg" id="sizeSeg">
-              <button type="button" data-v="all" class="is-on">전체(10~299명)</button>
-              <button type="button" data-v="small">50명 미만</button>
-              <button type="button" data-v="mid">50명 이상</button>
             </div>
           </fieldset>
           <div class="btn-row"><button class="btn btn-primary" id="btnRun">AI 수집·분석 실행 →</button></div>
@@ -62,13 +59,13 @@
           <section class="panel">
             <div class="panel-head"><h3>데이터 원천</h3></div>
             <button type="button" class="srv-chip off" id="srcMode">○ 데이터 확인 중…</button>
-            <p class="src-desc">서버 없이 동작함. <b>GitHub Actions</b>가 아래 Notion 페이지에 등록된 <b>기업 DB</b>를 매주 월 09:00에 가져와 저장하고, 실행하면 그 데이터를 분석함. Notion 수정 후 바로 반영하려면 Actions에서 수동 실행.</p>
+            <p class="src-desc">서버 없이 동작함. <b>GitHub Actions</b>가 아래 Notion 페이지의 <b>기업 DB</b>와 <b>일자별 채용정보</b>를 매주 월 09:00에 가져와 저장하고, 실행하면 그 데이터를 분석함. Notion 수정 후 바로 반영하려면 Actions에서 수동 실행.</p>
             <a class="btn btn-ghost" id="srcLink" target="_blank" rel="noopener" style="width:100%">20261204 구인정보 파싱 열기 ↗</a>
           </section>
           <section class="panel">
-            <div class="panel-head"><h3>구인 가능성 지수 산식</h3><span class="chip">100점</span></div>
+            <div class="panel-head"><h3>우선 접촉 지수 산식</h3><span class="chip">100점</span></div>
             <div id="formula" class="formula"></div>
-            <p class="note" style="margin-top:14px"><b>‘신규’ 기준</b> · 진흥원 구인처 DB에 없는 기업만 발굴 후보로 표시하고, 기존 거래 기업은 별도 표시합니다.</p>
+            <p class="note" style="margin-top:14px"><b>산정 기준</b> · Notion DB에 실제로 있는 값(마감일·모집인원·고용형태·채용분야·비고)만 사용하고, 없는 값은 추정하지 않습니다.</p>
           </section>
         </aside>
       </div>
@@ -78,7 +75,7 @@
     <main class="view view-loading is-hidden" id="view-loading">
       <div class="loading-card">
         <div class="spinner"></div>
-        <h2>대전 기업 신호 수집·분석 중</h2>
+        <h2>Notion 기업·공고 데이터 분석 중</h2>
         <ul class="loading-steps" id="loadingSteps"></ul>
         <div class="load-err is-hidden" id="loadErr"></div>
       </div>
@@ -92,17 +89,18 @@
       <div class="radar-layout">
         <aside class="side-col">
           <section class="panel">
-            <div class="panel-head"><h3>구별 발굴 후보</h3><button class="btn btn-ghost btn-mini" id="btnDistAll">전체</button></div>
-            <div class="dj-map" id="djMap"></div>
+            <div class="panel-head"><h3>지역별 발굴 후보</h3><button class="btn btn-ghost btn-mini" id="btnDistAll">전체</button></div>
+            <div class="dj-map area-map" id="djMap"></div>
           </section>
           <section class="panel">
             <div class="panel-head"><h3>필터</h3></div>
             <div class="filter-stack">
-              <label class="check"><input type="checkbox" id="fHideExisting" checked /> 기존 구인처 제외</label>
+              <label class="check"><input type="checkbox" id="fHideClosed" checked /> 마감 지난 공고 제외</label>
               <label>최소 등급
-                <select id="fGrade"><option value="C">전체</option><option value="B">B 이상</option><option value="A" selected>A 이상</option><option value="S">S만</option></select>
+                <select id="fGrade"><option value="C" selected>전체</option><option value="B">B 이상</option><option value="A">A 이상</option><option value="S">S만</option></select>
               </label>
-              <label>업종 <select id="fInd"><option value="">전체 업종</option></select></label>
+              <label>채용분야 <select id="fInd"><option value="">전체 분야</option></select></label>
+              <label>기업유형 <select id="fType"><option value="">전체 유형</option></select></label>
             </div>
           </section>
           <section class="panel">
@@ -113,7 +111,7 @@
 
         <section class="panel list-panel">
           <div class="panel-head">
-            <h2>신규 구인기업 발굴 순위 <small id="listCount"></small></h2>
+            <h2>구인기업 우선 접촉 순위 <small id="listCount"></small></h2>
             <button class="btn btn-ghost btn-mini" id="btnCsv">CSV 내려받기</button>
           </div>
           <div class="tbl-wrap"><table class="tbl" id="rankTable"></table></div>
@@ -123,7 +121,7 @@
       </div>
 
       <section class="panel">
-        <div class="panel-head"><h2>ChatGPT로 재현하기 · 월간 자동 발굴 프롬프트</h2><button class="btn btn-primary btn-mini" id="btnCopyPrompt">복사하기</button></div>
+        <div class="panel-head"><h2>ChatGPT로 재현하기 · Notion 데이터 분석 프롬프트</h2><button class="btn btn-primary btn-mini" id="btnCopyPrompt">복사하기</button></div>
         <div class="prompt-box" id="promptBox"></div>
         <p class="note" style="margin-top:12px"><b>운영 유의</b> · 공개된 기업정보·공고만 활용하고, 사이트 이용약관과 크롤링 허용 범위를 확인합니다. AI 점수는 우선 접촉 순서를 정하는 참고자료이며, 실제 채용 계획은 담당자가 전화·방문으로 확인합니다.</p>
       </section>

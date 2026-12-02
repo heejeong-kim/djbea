@@ -5,7 +5,7 @@
 
   Q2 중장년 경력전환 : q2_midcareer_webview/data/sources.json 대상 → 네이버 검색 API 웹 검색
                        → data/collected/YYYY-MM-DD.json(회차 보관) + data/q2-data.js(웹뷰용)
-  Q3 기업 발굴       : Notion 페이지(20261204 구인정보 파싱)의 '기업 DB' 조회 → data/companies.js(웹뷰용)
+  Q3 기업 발굴       : Notion 페이지(20261204 구인정보 파싱)의 '기업 DB'+'일자별 채용정보' 조회 → data/companies.js(웹뷰용)
 
 필요한 저장소 Secrets: NAVER_CLIENT_ID, NAVER_CLIENT_SECRET (Q2) / NOTION_TOKEN (Q3)
 비밀값이 없는 쪽은 건너뛰고 기존 데이터를 그대로 둠. 로컬 테스트: 같은 폴더 .env 에 같은 이름으로 넣고 python3 collect.py
@@ -182,20 +182,38 @@ def flatten(page):
             out[name] = "".join(x["plain_text"] for x in p["title"])
         elif t == "rich_text":
             out[name] = "".join(x["plain_text"] for x in p["rich_text"])
-        elif t == "number":
-            out[name] = p["number"]
+        elif t in ("number", "url", "checkbox", "email", "phone_number"):
+            out[name] = p[t]
         elif t == "select":
             out[name] = p["select"]["name"] if p["select"] else ""
         elif t == "multi_select":
             out[name] = [o["name"] for o in p["multi_select"]]
-        elif t == "checkbox":
-            out[name] = p["checkbox"]
         elif t == "date":
             out[name] = p["date"]["start"] if p["date"] else ""
+        elif t == "relation":
+            out[name] = [r["id"].replace("-", "") for r in p["relation"]]   # 연결된 페이지 id 목록
     return out
 
 
+def query_all(db_id):
+    rows, cur = [], None
+    while True:
+        d = notion("POST", f"/databases/{db_id}/query", {"page_size": 100, **({"start_cursor": cur} if cur else {})})
+        rows += [flatten(p) for p in d["results"]]
+        if not d.get("has_more"):
+            break
+        cur = d["next_cursor"]
+    return rows
+
+
+def pick(dbs, *keywords):
+    """제목에 키워드가 들어간 DB 중 가장 최근 날짜(제목 앞 YYYY-MM-DD) 것을 선택"""
+    hit = [x for x in dbs if any(k in x[1] for k in keywords)]
+    return sorted(hit, key=lambda x: x[1], reverse=True)[0] if hit else None
+
+
 def collect_q3():
+    """Notion 페이지(20261204 구인정보 파싱)의 「기업 DB」 + 「일자별 채용정보」 두 DB를 조회"""
     page_id = os.environ.get("NOTION_PAGE_ID", DEFAULT_PAGE_ID)
     dbs, cur = [], None
     while True:
@@ -204,19 +222,19 @@ def collect_q3():
         if not d.get("has_more"):
             break
         cur = d["next_cursor"]
-    if not dbs:
-        raise RuntimeError("Notion 페이지에 데이터베이스가 없음")
-    db_id, title = next((x for x in dbs if "기업" in x[1]), dbs[0])
-    rows, cur = [], None
-    while True:
-        d = notion("POST", f"/databases/{db_id}/query", {"page_size": 100, **({"start_cursor": cur} if cur else {})})
-        rows += [flatten(p) for p in d["results"]]
-        if not d.get("has_more"):
-            break
-        cur = d["next_cursor"]
-    write_js(Q3_DIR / "companies.js", "Q3_DATA", {"source": f"Notion · {title}", "databaseId": db_id.replace("-", ""),
-                                                  "fetchedAt": datetime.now(KST).isoformat(), "count": len(rows), "rows": rows})
-    print(f"[Q3] Notion '{title}' {len(rows)}개사")
+    corp = pick(dbs, "기업 DB", "기업")
+    if not corp:
+        raise RuntimeError(f"Notion 페이지에 '기업 DB'가 없음 (찾은 DB: {[t for _, t in dbs]})")
+    post = pick([x for x in dbs if x != corp], "채용정보", "채용", "공고")
+    rows = query_all(corp[0])
+    postings = query_all(post[0]) if post else []
+    data = {"source": f"Notion · {corp[1]}", "databaseId": corp[0].replace("-", ""),
+            "postingSource": f"Notion · {post[1]}" if post else "", "postingDatabaseId": post[0].replace("-", "") if post else "",
+            "method": "Notion API 조회(GitHub Actions)", "fetchedAt": datetime.now(KST).isoformat(),
+            "count": len(rows), "postingCount": len(postings), "rows": rows, "postings": postings}
+    (Q3_DIR / "companies.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")   # 원본 JSON
+    write_js(Q3_DIR / "companies.js", "Q3_DATA", data)                                                         # 웹뷰용
+    print(f"[Q3] Notion '{corp[1]}' {len(rows)}개사 · '{post[1] if post else '-'}' 공고 {len(postings)}건")
 
 
 if __name__ == "__main__":

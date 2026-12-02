@@ -1,0 +1,7 @@
+# 비밀값·개인 작업 파일은 올리지 않음
+.env
+*.env
+.claude/
+_backup_*/
+__pycache__/
+.DS_Store
