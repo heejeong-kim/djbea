@@ -1298,3 +1298,8 @@ img.lesson-thumb{animation:kenburns 16s ease-in-out infinite alternate;transform
 .qa-card .qa-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .qa-card .qa-top .qa-no,.qa-card .qa-top .qa-tag{align-self:center}
 .qa-card .qa-top .qa-tag{font-size:12.5px;padding:3px 10px}
+/* 사전 질문: 간단 답변 */
+.qa-card p{flex:none!important}
+.qa-card .qa-ans{flex:1;display:flex;gap:8px;align-items:flex-start;margin-top:2px;padding:12px 14px;border-radius:12px;background:#fff;border:1px solid #dbe4f3;font-size:14.5px;line-height:1.65;color:#1f2937}
+.qa-card .qa-ans b{flex:none;color:#1f6fe5;font-weight:800}
+.qa-card .qa-foot{margin-top:4px}
