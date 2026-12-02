@@ -164,6 +164,8 @@
     const cond = (st) => `${st.regions.join("·")} · ${st.type === "all" ? "전체 유형" : st.type} · 분야 ${st.fields.length}/${FIELDS.length} · 수집처 ${st.sources.length}/${SOURCES.length}`;
     const tabs = [
         { id: "history", label: "분석 이력", history: true, note: "AI 수집·분석을 실행할 때마다 조건과 결과가 기록됨",
+          filters: [{ label: "지역 조건", get: r => r.settings.regions.join("·") }, { label: "기업유형", get: r => r.settings.type === "all" ? "전체" : r.settings.type }],
+          sorts: [{ label: "우선 접촉(S·A) 많은순", fn: (a, b) => b.sa - a.sa }, { label: "분석 기업 많은순", fn: (a, b) => b.count - a.count }],
           columns: [["조회 일시", r => R.fmt(r.at)], ["분석 조건", r => e(cond(r.settings))], ["분석 기업", r => `${r.count}개사<span class="rb-sub">전체 ${r.total}개사</span>`],
             ["S·A · 7일 내 마감", r => `${r.sa}개사 · ${r.soon}개사`], ["1순위", r => r.top[0] ? `<b>${e(r.top[0].name)}</b><span class="rb-sub">${r.top[0].total}점 ${r.top[0].grade}</span>` : "-"]],
           text: r => `${cond(r.settings)} ${r.top.map(t => t.name).join(" ")}`, title: r => `분석 결과 · ${e(cond(r.settings))}`,
@@ -172,6 +174,10 @@
             ["상위 5개사", r.top.map((t, i) => `${i + 1}. ${e(t.name)} · ${t.total}점 ${t.grade}`).join("<br>")]],
           actions: [{ label: "같은 조건으로 다시 분석", primary: true, run: r => { applySettings(r.settings); run(); } }, { label: "조건만 불러오기", run: r => { applySettings(r.settings); go(1); } }] },
         { id: "corps", label: "Notion 기업 DB", rows: () => D().rows, note: "Notion 「기업 DB」에 등록된 기업(data/companies.js)",
+          filters: [{ label: "지역", get: r => r["지역"] }, { label: "기업유형", get: r => r["기업유형"] }, { label: "채용분야", get: r => r["채용분야"] }, { label: "고용형태", get: r => r["고용형태"] },
+            { label: "수집처", get: r => r["수집처"] }, { label: "마감", get: r => { const d = (Date.parse(r["가장 빠른 마감일"]) - Date.now()) / 86400000; return isNaN(d) ? "미기재" : d < 0 ? "마감" : d <= 7 ? "7일 이내" : "7일 이후"; }, options: ["7일 이내", "7일 이후", "마감", "미기재"] }],
+          sorts: [{ label: "마감 임박순", fn: (a, b) => String(a["가장 빠른 마감일"] || "9").localeCompare(String(b["가장 빠른 마감일"] || "9")) }, { label: "모집인원 많은순", fn: (a, b) => (b["모집인원"] || 0) - (a["모집인원"] || 0) },
+            { label: "진행공고 많은순", fn: (a, b) => (b["진행공고수"] || 0) - (a["진행공고수"] || 0) }, { label: "기업명순", fn: (a, b) => String(a["기업명"]).localeCompare(String(b["기업명"]), "ko") }],
           columns: [["기업명", r => `<b>${e(r["기업명"])}</b><span class="rb-sub">${e(r["소재지"])}</span>`], ["지역 · 유형", r => `${e(r["지역"])} · ${e(r["기업유형"])}`], ["채용분야", r => e(arr(r["채용분야"]))],
             ["공고 · 인원", r => `${r["진행공고수"] ?? "-"}건 · ${r["모집인원"] ?? "미기재"}`], ["가장 빠른 마감", r => e(r["가장 빠른 마감일"] || "-")]],
           text: r => `${r["기업명"]} ${r["소재지"]} ${arr(r["채용분야"])} ${r["기업유형"]}`, title: r => e(r["기업명"]),
@@ -179,6 +185,8 @@
             ["모집인원", r["모집인원"] ?? "미기재"], ["가장 빠른 마감", e(r["가장 빠른 마감일"] || "-")], ["수집처", e(arr(r["수집처"]))], ["확인일", e(r["확인일"] || "-")], ["대표 공고", link(r["대표 공고"], "공고 열기 ↗")], ["Notion", link(r.url, "Notion 페이지 ↗")]],
           actions: [{ label: "Notion 기업 페이지 열기", primary: true, stay: true, run: r => window.open(r.url, "_blank", "noopener") }, { label: "대표 공고 열기", stay: true, run: r => window.open(r["대표 공고"], "_blank", "noopener") }] },
         { id: "posts", label: "채용공고", rows: () => (D().postings || []).map((p, i) => ({ ...p, id: `P${i}` })), note: "Notion 「대전·충남 일자별 채용정보」",
+          filters: [{ label: "지역", get: r => r["지역"] }, { label: "기업", get: r => r["기업"] }, { label: "고용형태", get: r => r["고용형태"] || "원문 참조" }],
+          sorts: [{ label: "마감 임박순", fn: (a, b) => String(a["마감일"] || "9").localeCompare(String(b["마감일"] || "9")) }, { label: "기업명순", fn: (a, b) => String(a["기업"]).localeCompare(String(b["기업"]), "ko") }],
           columns: [["공고명", r => `<b>${e(r["공고명"])}</b><span class="rb-sub">${e(r["기업"])}</span>`], ["지역", r => e(r["지역"])], ["고용형태", r => e(r["고용형태"] || "원문 참조")], ["마감일", r => e(r["마감일"] || "-")]],
           text: r => `${r["공고명"]} ${r["기업"]} ${r["비고"]}`, title: r => e(r["공고명"]),
           fields: r => [["기업", e(r["기업"])], ["지역", e(r["지역"])], ["고용형태", e(r["고용형태"] || "원문 참조")], ["마감일", e(r["마감일"] || "-")], ["비고", e(r["비고"])], ["출처", link(r["출처"], "원문 ↗")]],

@@ -25,7 +25,6 @@
     form.addEventListener("change", updatePreview);
     form.addEventListener("submit", onSubmit);
     $("#btnReset").addEventListener("click", () => setTimeout(() => { state.certs.clear(); state.wish.clear(); syncTags(); updatePreview(); }, 0));
-    $("#btnCopyJson").addEventListener("click", () => copy($("#jsonPreview").textContent, "구조화 JSON을 복사함"));
     $("#btnBack").addEventListener("click", () => go(1));
     $("#btnNew").addEventListener("click", () => { form.reset(); state.certs.clear(); state.wish.clear(); syncTags(); updatePreview(); go(1); });
     $("#btnPrint").addEventListener("click", () => window.print());
@@ -119,7 +118,6 @@
       row("희망 직무", tags(p.wishes)),
       row("희망 조건", `${p.conditions.region} · ${p.conditions.salary}만원 · ${p.conditions.workType}`)
     ].join("");
-    $("#jsonPreview").textContent = JSON.stringify(p, null, 2);
   }
 
   /* ---------- 단계 전환 ---------- */
@@ -231,10 +229,18 @@
       ["희망 직무", e((r.wishes || []).join(", ") || "-")], ["추천 직업군", r.top.map((t, i) => `${i + 1}. ${e(t.name)} · ${t.score}`).join("<br>")], ["준비도", `${r.readiness}점`], ["유사 구직자", `${r.peerCount}명 비교`]];
     const tabs = [
         { id: "history", label: "상담 리포트 이력", history: true, note: "AI 분석으로 리포트를 만들 때마다 기록됨",
+          filters: [{ label: "구직자", get: r => r.name }, { label: "연령대", get: r => r.ageGroup }, { label: "추천 1순위", get: r => r.top[0]?.name }],
+          sorts: [{ label: "준비도 높은순", fn: (a, b) => b.readiness - a.readiness }, { label: "적합도 높은순", fn: (a, b) => (b.top[0]?.score || 0) - (a.top[0]?.score || 0) }],
           columns: [["조회 일시", r => R.fmt(r.at)], ...base], text: r => `${r.name} ${r.recentJob} ${(r.wishes || []).join(" ")}`,
           title: r => `${e(r.name)} 님 상담 사전 리포트`, fields,
           actions: [{ label: "리포트 다시 보기", primary: true, run: reopen }, { label: "설문 불러와 수정", run: edit }] },
         { id: "surveys", label: "등록 구직자(설문)", rows: surveys, note: "data/surveys.json + 이 브라우저에 저장한 설문(이름+연령대 기준 최신본)",
+          dateOf: r => r.updatedAt,
+          filters: [{ label: "연령대", get: r => r.ageGroup }, { label: "학력", get: r => r.education }, { label: "최근 직무", get: r => r.recentJob }, { label: "희망 직무", get: r => r.wishes },
+            { label: "추천 1순위", get: r => r.top[0]?.name }, { label: "저장 위치", get: r => r._from === "local" ? "브라우저" : "파일", options: ["파일", "브라우저"] }],
+          sorts: [{ label: "준비도 높은순", fn: (a, b) => b.readiness - a.readiness }, { label: "적합도 높은순", fn: (a, b) => (b.top[0]?.score || 0) - (a.top[0]?.score || 0) },
+            { label: "경력 많은순", fn: (a, b) => b.years - a.years }, { label: "이름순", fn: (a, b) => String(a.name).localeCompare(String(b.name), "ko") }],
+          bulkDelete: async rows => { for (const r of rows) await store.remove(r.surveyId); if (rows.some(r => r.surveyId === currentId)) currentId = ""; renderSaved(); },
           columns: [...base, ["저장 · 수정", r => `${r._from === "local" ? "브라우저" : "파일"}<span class="rb-sub">${R.fmt(r.updatedAt)} · 리포트 ${r.reports || 0}회</span>`]],
           text: r => `${r.name} ${r.recentJob} ${(r.certs || []).join(" ")} ${(r.wishes || []).join(" ")}`, title: r => `${e(r.name)} 님 설문`,
           fields: r => [...fields(r), ["최초 등록", R.fmt(r.createdAt)], ["최근 수정", R.fmt(r.updatedAt)], ["저장 위치", r._from === "local" ? "브라우저(파일 미반영)" : "data/surveys.json"]],

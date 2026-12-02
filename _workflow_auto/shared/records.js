@@ -2,7 +2,8 @@
    records.js - Q1~Q4 공용 「조회·등록 목록」
    · 조회 이력: 서비스에서 결과를 볼 때마다 Records.log()로 기록 → 브라우저(localStorage)에 보관(서비스별 최근 200건)
    · 등록 데이터: 각 서비스가 넘겨준 rows()를 표로 보여 줌(JSON 파일·Notion 수집 데이터 등)
-   · 화면: 서비스 첫 화면이 목록(탭 · 검색 · 표 · 상세 · 실행 버튼 · JSON 내보내기), 등록·매칭은 상단 버튼으로 이동
+   · 화면: 서비스 첫 화면이 목록 — 상단 조회 조건(통합 검색·필터·기간·정렬) · 탭 · 전체 선택 체크 · 표 · 상세 · 일괄 내보내기/삭제
+     등록·매칭은 상단 버튼으로 이동
    · 등록·결과 화면에서는 상단 '📋 목록' 버튼으로 돌아옴
    · 색·모서리·서체는 각 서비스 테마(CSS 변수)를 그대로 따름
    ========================================================= */
@@ -74,55 +75,128 @@ const Records = (() => {
   }
 
   /**
-   * mount({ service, title, desc, cta: [{ label, primary?, run }],
+   * mount({ service, title, desc, cta: [{ label, primary?, stay?, run }],
    *   tabs: [{ id, label, history?: true, rows?: () => [], columns: [[제목, row => html]], text: row => 검색 문자열,
+   *            filters: [{ label, get: row => 값|배열, options? }], sorts: [{ label, fn: (a, b) => 수 }], dateOf: row => ISO, bulkDelete: async rows => {},
    *            title: row => 상세 제목, fields: row => [[키, 값]], actions: [{ label, primary?, run: row => {} }], note, empty }] })
    * → 서비스 첫 화면을 목록(홈)으로 만들고, 등록·매칭 등은 cta 버튼으로 이동
    */
   function mount(cfg) {
     css();
-    const st = { tab: cfg.tabs[0].id, q: "", sel: null };
+    document.head.insertAdjacentHTML("beforeend", `<style id="rb-style2">
+      .rb-cond{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius,12px);padding:16px 18px;margin-bottom:16px;display:grid;gap:12px}
+      .rb-cond-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+      .rb-cond-row label{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--sub);margin:0;white-space:nowrap}
+      .rb-cond-row select{height:38px;min-width:120px;font-size:13.5px;padding:0 10px}
+      .rb-cond .rb-q{flex:1;min-width:280px;height:42px;font-size:14.5px}
+      .rb-cond .rb-cond-title{font-size:13px;font-weight:700;color:var(--text);margin-right:4px}
+      .rb-count{font-size:13px;color:var(--sub);margin-left:auto}
+      .rb-count b{color:var(--primary)}
+      .rb-bulk{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--sub);min-height:34px}
+      .rb-bulk b{color:var(--primary)}
+      .rb-table th.rb-ck,.rb-table td.rb-ck{width:36px;padding-right:0}
+      .rb-table input[type=checkbox]{width:16px;height:16px;cursor:pointer;accent-color:var(--primary)}
+      .rb-tabs button.dim{opacity:.55}
+      .rb-mark{background:rgba(250,204,21,.35);border-radius:3px;padding:0 1px}
+    </style>`);
+    const st = { tab: cfg.tabs[0].id, q: "", sel: null, cond: {}, checked: new Set() };
+    const condOf = (t) => (st.cond[t.id] ||= { f: {}, sort: 0, period: "" });
     const firstView = document.querySelector("main.view");
     firstView.insertAdjacentHTML("beforebegin", `<main class="view rb-home" id="view-home">
         <div class="rb-hero"><div><h2>${esc(cfg.title)}</h2><p>${esc(cfg.desc || "")}</p></div>
-          <div class="rb-cta">${(cfg.cta || []).map((c, i) => `<button type="button" class="btn ${c.primary ? "btn-primary" : "btn-ghost"}" data-cta="${i}">${esc(c.label)}</button>`).join("")}
-            <button type="button" class="btn btn-ghost" data-rb="export">JSON 내보내기</button></div></div>
+          <div class="rb-cta">${(cfg.cta || []).map((c, i) => `<button type="button" class="btn ${c.primary ? "btn-primary" : "btn-ghost"}" data-cta="${i}">${esc(c.label)}</button>`).join("")}</div></div>
+        <section class="rb-cond">
+          <div class="rb-cond-row"><span class="rb-cond-title">🔎 조회 조건</span>
+            <input type="search" class="rb-q" placeholder="통합 검색 — 모든 탭에서 이름·직무·기업·공고·메모 등을 한 번에 찾기" data-rb="q" />
+            <label>기간 <select data-rb="period"><option value="">전체</option><option value="1">오늘</option><option value="7">최근 7일</option><option value="30">최근 30일</option><option value="90">최근 90일</option></select></label>
+            <label>정렬 <select data-rb="sort"></select></label>
+            <button type="button" class="btn btn-ghost btn-mini" data-rb="reset">조건 초기화</button></div>
+          <div class="rb-cond-row" data-rb="filters"></div>
+        </section>
         <div class="rb-tabs"></div>
         <div class="rb-body"><div class="rb-main">
-          <div class="rb-tools"><input type="search" placeholder="검색" data-rb="q" /><span class="rb-note"></span>
-            <button type="button" class="btn btn-ghost btn-mini" data-rb="clear">이력 비우기</button></div>
+          <div class="rb-bulk"></div>
           <div class="rb-tablewrap"><table class="rb-table"></table></div></div>
           <div class="rb-detail"></div></div>
       </main>`);
     const home = document.getElementById("view-home");
+    const $h = (q) => home.querySelector(q);
     const tabOf = () => cfg.tabs.find(t => t.id === st.tab);
     const rowsOf = (t) => (t.history ? list(cfg.service) : (t.rows?.() || []));
     const rid = (t, r, i) => String(r.id ?? r.key ?? `${t.id}-${i}`);
+    const dateOf = (t) => t.dateOf || (t.history ? (r => r.at) : null);
+    const asArr = (v) => Array.isArray(v) ? v : (v === undefined || v === null || v === "" ? [] : [v]);
 
-    // 상단 '목록' 버튼(등록·결과 화면에서 목록으로 돌아오기)
     document.querySelector(cfg.button || ".topbar-meta")?.insertAdjacentHTML("afterbegin",
       `<button type="button" class="btn btn-ghost btn-mini rb-btn" data-rb="home">📋 목록<b></b></button>`);
 
-    function filtered(t) {
-      const q = st.q.trim().toLowerCase();
-      return rowsOf(t).filter(r => !q || (t.text ? t.text(r) : JSON.stringify(r)).toLowerCase().includes(q));
+    // 검색(통합) → 필터 → 기간 → 정렬
+    const matchQ = (t, r) => { const q = st.q.trim().toLowerCase(); return !q || q.split(/\s+/).every(w => (t.text ? t.text(r) : JSON.stringify(r)).toLowerCase().includes(w)); };
+    function filtered(t, onlyQ) {
+      const c = condOf(t), dOf = dateOf(t);
+      let rows = rowsOf(t).map((r, i) => ({ r, i })).filter(x => matchQ(t, x.r));
+      if (onlyQ) return rows;
+      (t.filters || []).forEach((f, k) => { const v = c.f[k]; if (v) rows = rows.filter(x => asArr(f.get(x.r)).map(String).includes(v)); });
+      if (c.period && dOf) { const from = Date.now() - Number(c.period) * 86400000; rows = rows.filter(x => (Date.parse(dOf(x.r)) || 0) >= (c.period === "1" ? new Date().setHours(0, 0, 0, 0) : from)); }
+      const sorts = sortsOf(t), so = sorts[c.sort] || sorts[0];
+      if (so?.fn) rows.sort((a, b) => so.fn(a.r, b.r));
+      return rows;
+    }
+    function sortsOf(t) {
+      const dOf = dateOf(t);
+      const base = dOf ? [{ label: "최신순", fn: (a, b) => (Date.parse(dOf(b)) || 0) - (Date.parse(dOf(a)) || 0) }, { label: "오래된순", fn: (a, b) => (Date.parse(dOf(a)) || 0) - (Date.parse(dOf(b)) || 0) }] : [{ label: "기본 순서", fn: null }];
+      return [...(t.sorts && !dOf ? [] : base), ...(t.sorts || [])];
+    }
+    function renderCond(t) {
+      const c = condOf(t), all = rowsOf(t);
+      $h("[data-rb=period]").closest("label").style.display = dateOf(t) ? "" : "none";
+      $h("[data-rb=period]").value = c.period;
+      $h("[data-rb=sort]").innerHTML = sortsOf(t).map((s, i) => `<option value="${i}" ${i === c.sort ? "selected" : ""}>${esc(s.label)}</option>`).join("");
+      $h("[data-rb=filters]").innerHTML = (t.filters || []).length
+        ? `<span class="rb-cond-title">필터</span>` + t.filters.map((f, k) => {
+            const opts = f.options || [...new Set(all.flatMap(r => asArr(f.get(r)).map(String)))].filter(Boolean).sort((a, b) => a.localeCompare(b, "ko"));
+            return `<label>${esc(f.label)} <select data-filter="${k}"><option value="">전체</option>${opts.map(o => `<option ${c.f[k] === o ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></label>`;
+          }).join("") + `<span class="rb-count"></span>`
+        : `<span class="rb-cond-title">필터</span><span style="font-size:13px;color:var(--muted)">이 탭은 검색·기간·정렬로 조회</span><span class="rb-count"></span>`;
     }
     function render() {
-      const t = tabOf();
-      home.querySelector(".rb-tabs").innerHTML = cfg.tabs.map(x => `<button type="button" data-tab="${x.id}" class="${x.id === st.tab ? "is-on" : ""}">${esc(x.label)}<em>${rowsOf(x).length}</em></button>`).join("");
-      home.querySelector("[data-rb=clear]").style.display = t.history ? "" : "none";
-      home.querySelector(".rb-note").textContent = t.note || "";
-      const rows = filtered(t);
-      if (!rows.some((r, i) => rid(t, r, i) === st.sel)) st.sel = rows.length ? rid(t, rows[0], 0) : null;
+      const t = tabOf(), q = st.q.trim();
+      home.querySelector(".rb-tabs").innerHTML = cfg.tabs.map(x => {
+        const total = rowsOf(x).length, hit = q ? filtered(x, true).length : total;
+        return `<button type="button" data-tab="${x.id}" class="${x.id === st.tab ? "is-on" : ""} ${q && !hit ? "dim" : ""}">${esc(x.label)}<em>${q ? `${hit}/${total}` : total}</em></button>`;
+      }).join("");
+      renderCond(t);
+      const rows = filtered(t), total = rowsOf(t).length;
+      $h(".rb-count").innerHTML = `조회 결과 <b>${rows.length}</b>건 / 전체 ${total}건`;
+      // 선택(체크) 정리: 현재 조회 결과에 없는 항목은 해제
+      const keys = new Set(rows.map(x => rid(t, x.r, x.i)));
+      [...st.checked].forEach(k => { if (!keys.has(k)) st.checked.delete(k); });
+      if (!rows.some(x => rid(t, x.r, x.i) === st.sel)) st.sel = rows.length ? rid(t, rows[0].r, rows[0].i) : null;
+      const allOn = rows.length && rows.every(x => st.checked.has(rid(t, x.r, x.i)));
       home.querySelector(".rb-table").innerHTML = rows.length
-        ? `<thead><tr>${t.columns.map(c => `<th>${esc(c[0])}</th>`).join("")}</tr></thead><tbody>${rows.map((r, i) =>
-            `<tr data-i="${i}" class="${rid(t, r, i) === st.sel ? "is-sel" : ""}">${t.columns.map(c => `<td>${c[1](r)}</td>`).join("")}</tr>`).join("")}</tbody>`
-        : `<tbody><tr><td class="rb-empty">${t.empty || (t.history ? "아직 기록이 없습니다. 위 버튼으로 등록·실행하면 자동으로 쌓입니다." : "데이터가 없습니다.")}</td></tr></tbody>`;
+        ? `<thead><tr><th class="rb-ck"><input type="checkbox" data-ck="all" ${allOn ? "checked" : ""} title="전체 선택" /></th>${t.columns.map(c => `<th>${esc(c[0])}</th>`).join("")}</tr></thead><tbody>${rows.map(x => {
+            const k = rid(t, x.r, x.i);
+            return `<tr data-k="${esc(k)}" class="${k === st.sel ? "is-sel" : ""}"><td class="rb-ck"><input type="checkbox" data-ck="${esc(k)}" ${st.checked.has(k) ? "checked" : ""} /></td>${t.columns.map(c => `<td>${c[1](x.r)}</td>`).join("")}</tr>`;
+          }).join("")}</tbody>`
+        : `<tbody><tr><td class="rb-empty">${total ? "조회 조건에 맞는 항목이 없습니다. 조건을 바꾸거나 [조건 초기화]를 누르세요." : (t.empty || (t.history ? "아직 기록이 없습니다. 위 버튼으로 등록·실행하면 자동으로 쌓입니다." : "데이터가 없습니다."))}</td></tr></tbody>`;
+      if (allOn) home.querySelector("[data-ck=all]").indeterminate = false;
+      else if (st.checked.size && home.querySelector("[data-ck=all]")) home.querySelector("[data-ck=all]").indeterminate = true;
+      renderBulk(t, rows);
       renderDetail(t, rows);
+    }
+    function renderBulk(t, rows) {
+      const n = st.checked.size, canDel = t.history || t.bulkDelete;
+      $h(".rb-bulk").innerHTML = n
+        ? `<span>선택 <b>${n}</b>건</span>
+           <button type="button" class="btn btn-ghost btn-mini" data-bulk="export">선택 항목 JSON 내보내기</button>
+           ${canDel ? `<button type="button" class="btn btn-ghost btn-mini" data-bulk="delete">선택 삭제</button>` : ""}
+           <button type="button" class="btn btn-ghost btn-mini" data-bulk="clear">선택 해제</button>`
+        : `<span>☑ 체크박스로 여러 건을 고르면 한꺼번에 내보내기${canDel ? "·삭제" : ""}할 수 있음</span>
+           <button type="button" class="btn btn-ghost btn-mini" data-bulk="exportAll" style="margin-left:auto">조회 결과 ${rows.length}건 JSON 내보내기</button>`;
     }
     function renderDetail(t, rows) {
       const box = home.querySelector(".rb-detail");
-      const i = rows.findIndex((r, k) => rid(t, r, k) === st.sel), r = rows[i];
+      const x = rows.find(y => rid(t, y.r, y.i) === st.sel), r = x?.r;
       if (!r) { box.innerHTML = `<p class="rb-empty">항목을 선택하면 상세 내용이 표시됩니다.</p>`; return; }
       const fields = t.fields ? t.fields(r) : Object.entries(r);
       box.innerHTML = `<div><h3>${t.title ? t.title(r) : esc(r.title || "")}</h3>${t.history ? `<div class="rb-meta">조회 ${fmt(r.at)}</div>` : ""}</div>
@@ -132,39 +206,62 @@ const Records = (() => {
         <details><summary style="cursor:pointer;font-size:12.5px;color:var(--muted)">원본 JSON 보기</summary><pre class="rb-json">${esc(JSON.stringify(r, null, 1))}</pre></details>`;
       box.onclick = (e) => {
         const a = e.target.dataset.act; if (a === undefined) return;
-        if (a === "del") { remove(cfg.service, r.id); st.sel = null; render(); refreshBadge(); return; }
+        if (a === "del") { remove(cfg.service, r.id); st.sel = null; render(); return; }
         const act = t.actions[Number(a)];
-        if (act.stay) { act.run(r); render(); return; }       // 목록에 머무는 동작(삭제 등)
+        if (act.stay) { Promise.resolve(act.run(r)).then(render); return; }
         leave(); act.run(r);
       };
     }
-    function exportJson() {
+    function download(rows, suffix) {
       const t = tabOf(), a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([JSON.stringify({ service: cfg.service, tab: t.label, exportedAt: new Date().toISOString(), rows: filtered(t) }, null, 1)], { type: "application/json" }));
-      a.download = `${cfg.service}-${t.id}-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+      a.href = URL.createObjectURL(new Blob([JSON.stringify({ service: cfg.service, tab: t.label, query: st.q, exportedAt: new Date().toISOString(), count: rows.length, rows }, null, 1)], { type: "application/json" }));
+      a.download = `${cfg.service}-${t.id}${suffix}-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+    }
+    async function bulk(kind) {
+      const t = tabOf(), rows = filtered(t), picked = rows.filter(x => st.checked.has(rid(t, x.r, x.i))).map(x => x.r);
+      if (kind === "exportAll") return download(rows.map(x => x.r), "");
+      if (kind === "clear") { st.checked.clear(); return render(); }
+      if (kind === "export") return download(picked, "-선택");
+      if (kind === "delete") {
+        if (!confirm(`선택한 ${picked.length}건을 삭제할까요?`)) return;
+        if (t.history) { const ids = new Set(picked.map(r => r.id)); save(cfg.service, list(cfg.service).filter(r => !ids.has(r.id))); }
+        else await t.bulkDelete(picked);
+        st.checked.clear(); render();
+      }
     }
     function show(tab) {
-      if (tab) { st.tab = tab; st.sel = null; }
-      st.q = ""; home.querySelector("[data-rb=q]").value = "";
+      if (tab) { st.tab = tab; st.sel = null; st.checked.clear(); }
       document.body.classList.add("is-home"); render(); window.scrollTo({ top: 0 });
     }
     function leave() { document.body.classList.remove("is-home"); }
-    function refreshBadge() { const b = document.querySelector(".rb-btn b"); if (b) b.textContent = ""; }
+    function refreshBadge() {}
 
     document.addEventListener("click", e => { if (e.target.closest("[data-rb=home]")) show(); });
     home.addEventListener("click", e => {
       const cta = e.target.closest("[data-cta]")?.dataset.cta; if (cta !== undefined) { const c = cfg.cta[Number(cta)]; if (!c.stay) leave(); c.run(); return; }
-      const tab = e.target.closest("[data-tab]")?.dataset.tab; if (tab) { st.tab = tab; st.sel = null; st.q = ""; home.querySelector("[data-rb=q]").value = ""; render(); return; }
-      const rb = e.target.dataset.rb;
-      if (rb === "export") exportJson();
-      if (rb === "clear" && confirm("이 브라우저의 조회 이력을 모두 지울까요?")) { clear(cfg.service); render(); }
-      const tr = e.target.closest("tbody tr[data-i]");
-      if (tr) { const t = tabOf(), rows = filtered(t), i = Number(tr.dataset.i); st.sel = rid(t, rows[i], i); render(); }
+      const tab = e.target.closest("[data-tab]")?.dataset.tab; if (tab) { st.tab = tab; st.sel = null; st.checked.clear(); render(); return; }
+      const bk = e.target.closest("[data-bulk]")?.dataset.bulk; if (bk) { bulk(bk); return; }
+      if (e.target.dataset.rb === "reset") { st.q = ""; $h("[data-rb=q]").value = ""; st.cond[st.tab] = { f: {}, sort: 0, period: "" }; st.checked.clear(); render(); return; }
+      const ck = e.target.dataset.ck;
+      if (ck) {
+        const t = tabOf(), rows = filtered(t);
+        if (ck === "all") { const on = e.target.checked; rows.forEach(x => { const k = rid(t, x.r, x.i); on ? st.checked.add(k) : st.checked.delete(k); }); }
+        else e.target.checked ? st.checked.add(ck) : st.checked.delete(ck);
+        render(); return;
+      }
+      const tr = e.target.closest("tbody tr[data-k]");
+      if (tr) { st.sel = tr.dataset.k; render(); }
     });
-    home.querySelector("[data-rb=q]").addEventListener("input", e => { st.q = e.target.value; render(); });
+    home.addEventListener("change", e => {
+      const c = condOf(tabOf());
+      if (e.target.dataset.filter !== undefined) { c.f[e.target.dataset.filter] = e.target.value; st.checked.clear(); render(); }
+      if (e.target.dataset.rb === "sort") { c.sort = Number(e.target.value); render(); }
+      if (e.target.dataset.rb === "period") { c.period = e.target.value; st.checked.clear(); render(); }
+    });
+    $h("[data-rb=q]").addEventListener("input", e => { st.q = e.target.value; render(); });
 
     ui = { render, refreshBadge, isOpen: () => document.body.classList.contains("is-home") };
-    show();                                                    // 첫 화면 = 목록
+    show();
     return { show, leave, render };
   }
 
