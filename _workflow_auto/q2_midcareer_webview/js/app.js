@@ -120,7 +120,7 @@
     const r = state.run, jobs = items("job"), edus = items("edu");
     const idx = state.runs.findIndex(x => x.id === r.id), prev = idx > 0 ? state.runs[idx - 1] : null;
     $("#runSeg").innerHTML = state.runs.slice(-6).map(x => `<button data-run="${x.id}" class="${x.id === r.id ? "is-on" : ""}">${x.id.slice(5).replace("-", ".")}</button>`).join("");
-    $("#runMeta").textContent = `수집 ${DataLoader.fmt(r.runAt)} (GitHub Actions) · 대상 ${r.sources.length}곳 · 웹 검색 ${r.stats.raw}건 확인 · 선택 대상 ${state.picked.size}곳 표시`;
+    $("#runMeta").textContent = `수집 ${DataLoader.fmt(r.runAt)} (${r.method || "GitHub Actions"}) · 대상 ${r.sources.length}곳 · 웹 검색 ${r.stats.raw}건 확인 · 선택 대상 ${state.picked.size}곳 표시`;
     const newCnt = r.items.filter(x => x.isNew).length;
     const diff = prev ? jobs.length - prev.jobs : null;
     const latest = r.id === state.runs[state.runs.length - 1]?.id;

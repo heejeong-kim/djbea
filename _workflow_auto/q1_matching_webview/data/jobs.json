@@ -1,25 +1,22 @@
 {
- "generatedAt": "2026-12-02T18:30:00+09:00",
- "method": "Claude 수집(Notion 조회 + 웹 검색)",
- "count": 38,
+ "generatedAt": "2026-12-02T22:43:25.090923+09:00",
+ "method": "Claude 웹 크롤링(호출 시 수집)",
+ "count": 48,
  "closedRemoved": 0,
  "sources": [
   {
    "channel": "Notion 일자별 채용정보",
    "name": "2026-12-02 대전·충남 일자별 채용정보",
    "raw": 26,
-   "kept": 26
+   "kept": 26,
+   "note": "Notion 페이지 최종 수정 12.2 16:32 이후 변경 없음"
   },
   {
    "channel": "웹 검색",
-   "name": "Claude 웹 검색(대전일자리정보망·서구청·고용24)",
-   "raw": 12,
-   "outOfScope": 0,
-   "closed": 0,
-   "duplicate": 0,
-   "kept": 12,
-   "searched": 6,
-   "note": "검색 결과 중 7~10월 마감 공고·블로그 모음글은 제외, 12월 현재 모집 중 공고만 반영"
+   "name": "Claude 웹 크롤링(대전일자리정보망·고용24·뉴스)",
+   "raw": 22,
+   "kept": 22,
+   "note": "오늘 등록 공고 10건 신규 + 기존 모집 중 12건 유지 · 7~10월 마감 공고·블로그 모음글 제외"
   }
  ],
  "jobs": [
@@ -868,6 +865,353 @@
   },
   {
    "id": "W01",
+   "company": "주식회사티아이컨설팅",
+   "title": "[대전유성구] 한국전자통신연구원 사무원 모집",
+   "jobType": "연구개발",
+   "region": "대전 유성구",
+   "location": "",
+   "salary": [
+    2808,
+    2808
+   ],
+   "salaryText": "월급 234만원",
+   "career": [
+    2,
+    3
+   ],
+   "edu": "대졸",
+   "emp": null,
+   "shift": null,
+   "certsReq": [],
+   "certsPref": [],
+   "skills": [
+    "연구"
+   ],
+   "age": null,
+   "restricted": "",
+   "headcount": null,
+   "deadline": "2026-12-22",
+   "url": "https://www.jobdaejeon.or.kr/public/html/Business.do?pg=%2Fgabin%2FbusiGuide%2Fworknet.jsp&search=Y&id=0",
+   "source": "대전일자리정보망",
+   "channel": "웹 검색",
+   "size": "",
+   "note": "경력 · 대졸(2~3년) | 대전 유성구 | 월급 234만원 | 마감 26-12-22 (26-12-02 등록)",
+   "completeness": 83
+  },
+  {
+   "id": "W02",
+   "company": "주식회사밝은노인요양원",
+   "title": "[동구청채용대행] 밝은노인요양원 영양사 모집",
+   "jobType": "돌봄·사회복지",
+   "region": "대전 동구",
+   "location": "",
+   "salary": [
+    2880,
+    2880
+   ],
+   "salaryText": "월급 240만원",
+   "career": null,
+   "edu": "무관",
+   "emp": null,
+   "shift": null,
+   "certsReq": [],
+   "certsPref": [],
+   "skills": [
+    "요양"
+   ],
+   "age": null,
+   "restricted": "",
+   "headcount": null,
+   "deadline": "2027-02-01",
+   "url": "https://www.jobdaejeon.or.kr/public/html/Business.do?pg=%2Fgabin%2FbusiGuide%2Fworknet.jsp&search=Y&id=0",
+   "source": "대전일자리정보망",
+   "channel": "웹 검색",
+   "size": "",
+   "note": "경력 · 학력무관 | 대전 동구 | 월급 240만원 | 채용시까지 27-02-01 (26-12-02 등록)",
+   "completeness": 67
+  },
+  {
+   "id": "W03",
+   "company": "연지원어린이집",
+   "title": "어린이집(조리원)조리사 [대전새일센터대행]",
+   "jobType": null,
+   "region": "대전 유성구",
+   "location": "",
+   "salary": [
+    1740,
+    1740
+   ],
+   "salaryText": "월급 145만원",
+   "career": [
+    0,
+    40
+   ],
+   "edu": "무관",
+   "emp": null,
+   "shift": null,
+   "certsReq": [],
+   "certsPref": [],
+   "skills": [],
+   "age": null,
+   "restricted": "",
+   "headcount": null,
+   "deadline": "2027-02-01",
+   "url": "https://www.jobdaejeon.or.kr/public/html/Business.do?pg=%2Fgabin%2FbusiGuide%2Fworknet.jsp&search=Y&id=0",
+   "source": "대전일자리정보망",
+   "channel": "웹 검색",
+   "size": "",
+   "note": "관계없음 · 학력무관 | 대전 유성구 | 월급 145만원 | 채용시까지 27-02-01 (26-12-02 등록)",
+   "completeness": 67
+  },
+  {
+   "id": "W04",
+   "company": "에스이산업주식회사",
+   "title": "건물 기계설비시설물 유지보수 직원 모집",
+   "jobType": "시설·안전관리",
+   "region": "대전 중구",
+   "location": "",
+   "salary": [
+    3000,
+    4000
+   ],
+   "salaryText": "연봉 3000만원 ~ 4000만원",
+   "career": [
+    0,
+    40
+   ],
+   "edu": "무관",
+   "emp": null,
+   "shift": null,
+   "certsReq": [],
+   "certsPref": [],
+   "skills": [
+    "설비",
+    "유지보수",
+    "시설"
+   ],
+   "age": null,
+   "restricted": "",
+   "headcount": null,
+   "deadline": "2026-12-31",
+   "url": "https://www.jobdaejeon.or.kr/public/html/Business.do?pg=%2Fgabin%2FbusiGuide%2Fworknet.jsp&search=Y&id=0",
+   "source": "대전일자리정보망",
+   "channel": "웹 검색",
+   "size": "",
+   "note": "관계없음 · 학력무관 | 대전 중구 | 연봉 3000만원 ~ 4000만원 | 채용시까지 26-12-31 (26-12-02 등록)",
+   "completeness": 83
+  },
+  {
+   "id": "W05",
+   "company": "플래티늄서부노인요양원",
+   "title": "따뜻한 돌봄을 실천하는 요양보호사 모십니다",
+   "jobType": "돌봄·사회복지",
+   "region": "대전 서구",
+   "location": "",
+   "salary": [
+    2664,
+    2664
+   ],
+   "salaryText": "월급 222만원",
+   "career": null,
+   "edu": "무관",
+   "emp": null,
+   "shift": null,
+   "certsReq": [
+    "요양보호사"
+   ],
+   "certsPref": [],
+   "skills": [
+    "요양",
+    "돌봄"
+   ],
+   "age": null,
+   "restricted": "",
+   "headcount": null,
+   "deadline": "2027-02-01",
+   "url": "https://www.jobdaejeon.or.kr/public/html/Business.do?pg=%2Fgabin%2FbusiGuide%2Fworknet.jsp&search=Y&id=0",
+   "source": "대전일자리정보망",
+   "channel": "웹 검색",
+   "size": "",
+   "note": "경력 · 학력무관 | 대전 서구 | 월급 222만원 | 채용시까지 27-02-01 (26-12-02 등록)",
+   "completeness": 67
+  },
+  {
+   "id": "W06",
+   "company": "사단법인대전산업단지관리공단",
+   "title": "대전산업단지관리공단 본부장 공개 채용",
+   "jobType": "IT·개발",
+   "region": "대전 대덕구",
+   "location": "",
+   "salary": [
+    3156,
+    3156
+   ],
+   "salaryText": "월급 263만원",
+   "career": null,
+   "edu": "무관",
+   "emp": null,
+   "shift": null,
+   "certsReq": [],
+   "certsPref": [],
+   "skills": [
+    "전산"
+   ],
+   "age": null,
+   "restricted": "",
+   "headcount": null,
+   "deadline": "2026-12-14",
+   "url": "https://www.jobdaejeon.or.kr/public/html/Business.do?pg=%2Fgabin%2FbusiGuide%2Fworknet.jsp&search=Y&id=0",
+   "source": "대전일자리정보망",
+   "channel": "웹 검색",
+   "size": "",
+   "note": "경력 · 학력무관 | 대전 대덕구 | 월급 263만원 | 마감 26-12-14 (26-12-02 등록)",
+   "completeness": 67
+  },
+  {
+   "id": "W07",
+   "company": "고운마음시티주야간보호센터",
+   "title": "요양보호사 구인합니다",
+   "jobType": "돌봄·사회복지",
+   "region": "대전 서구",
+   "location": "",
+   "salary": [
+    2676,
+    2676
+   ],
+   "salaryText": "월급 223만원",
+   "career": [
+    0,
+    40
+   ],
+   "edu": "무관",
+   "emp": null,
+   "shift": null,
+   "certsReq": [
+    "요양보호사"
+   ],
+   "certsPref": [],
+   "skills": [
+    "요양"
+   ],
+   "age": null,
+   "restricted": "",
+   "headcount": null,
+   "deadline": "2027-02-01",
+   "url": "https://www.jobdaejeon.or.kr/public/html/Business.do?pg=%2Fgabin%2FbusiGuide%2Fworknet.jsp&search=Y&id=0",
+   "source": "대전일자리정보망",
+   "channel": "웹 검색",
+   "size": "",
+   "note": "관계없음 · 학력무관 | 대전 서구 | 월급 223만원 | 채용시까지 27-02-01 (26-12-02 등록)",
+   "completeness": 83
+  },
+  {
+   "id": "W08",
+   "company": "동인여객주식회사",
+   "title": "동인여객(주) 버스운전원 모집",
+   "jobType": "물류·유통",
+   "region": "대전 동구",
+   "location": "",
+   "salary": [
+    3331,
+    3331
+   ],
+   "salaryText": "시급 13280원 (월 209시간 환산)",
+   "career": null,
+   "edu": "무관",
+   "emp": null,
+   "shift": null,
+   "certsReq": [],
+   "certsPref": [],
+   "skills": [
+    "운전"
+   ],
+   "age": null,
+   "restricted": "",
+   "headcount": null,
+   "deadline": "2026-12-16",
+   "url": "https://www.jobdaejeon.or.kr/public/html/Business.do?pg=%2Fgabin%2FbusiGuide%2Fworknet.jsp&search=Y&id=0",
+   "source": "대전일자리정보망",
+   "channel": "웹 검색",
+   "size": "",
+   "note": "경력 · 학력무관 | 대전 동구 | 시급 13280원 | 마감 26-12-16 (26-12-02 등록)",
+   "completeness": 67
+  },
+  {
+   "id": "W09",
+   "company": "뉴케어링재가복지센터",
+   "title": "요양보호사님 구인합니다",
+   "jobType": "돌봄·사회복지",
+   "region": "대전 유성구",
+   "location": "",
+   "salary": [
+    2588,
+    2588
+   ],
+   "salaryText": "시급 10320원 (월 209시간 환산)",
+   "career": [
+    0,
+    40
+   ],
+   "edu": "무관",
+   "emp": null,
+   "shift": null,
+   "certsReq": [
+    "요양보호사"
+   ],
+   "certsPref": [],
+   "skills": [
+    "요양"
+   ],
+   "age": null,
+   "restricted": "",
+   "headcount": null,
+   "deadline": "2026-12-16",
+   "url": "https://www.jobdaejeon.or.kr/public/html/Business.do?pg=%2Fgabin%2FbusiGuide%2Fworknet.jsp&search=Y&id=0",
+   "source": "대전일자리정보망",
+   "channel": "웹 검색",
+   "size": "",
+   "note": "관계없음 · 학력무관 | 대전 유성구 | 시급 10320원 ~ 13200원 | 마감 26-12-16 (26-12-02 등록)",
+   "completeness": 83
+  },
+  {
+   "id": "W10",
+   "company": "더헤리티지요양원",
+   "title": "부드러운 따스함을 선사하는 요양보호사를 찾습니다",
+   "jobType": "돌봄·사회복지",
+   "region": "대전 중구",
+   "location": "",
+   "salary": [
+    2640,
+    2760
+   ],
+   "salaryText": "월급 220만원 ~ 230만원",
+   "career": [
+    0,
+    3
+   ],
+   "edu": "무관",
+   "emp": null,
+   "shift": null,
+   "certsReq": [
+    "요양보호사"
+   ],
+   "certsPref": [],
+   "skills": [
+    "요양"
+   ],
+   "age": null,
+   "restricted": "",
+   "headcount": null,
+   "deadline": "2026-12-16",
+   "url": "https://www.jobdaejeon.or.kr/public/html/Business.do?pg=%2Fgabin%2FbusiGuide%2Fworknet.jsp&search=Y&id=0",
+   "source": "대전일자리정보망",
+   "channel": "웹 검색",
+   "size": "",
+   "note": "신입 · 학력무관 | 대전 중구 | 월급 220만원 ~ 230만원 | 채용시까지 26-12-16 (26-12-02 등록)",
+   "completeness": 83
+  },
+  {
+   "id": "W11",
    "company": "주식회사 파이버프로",
    "title": "(주)파이버프로 생산부문 조립원 모집",
    "jobType": "생산·품질관리",
@@ -903,7 +1247,7 @@
    "completeness": 83
   },
   {
-   "id": "W02",
+   "id": "W12",
    "company": "상명진흥주식회사",
    "title": "[월평동] 이마트트레이더스 미화사원 모집",
    "jobType": "환경·미화",
@@ -938,7 +1282,7 @@
    "completeness": 83
   },
   {
-   "id": "W03",
+   "id": "W13",
    "company": "비지팅엔젤스대전유성지점",
    "title": "[유성구청 채용대행] 2등급 재가요양보호사 채용",
    "jobType": "돌봄·사회복지",
@@ -976,7 +1320,7 @@
    "completeness": 83
   },
   {
-   "id": "W04",
+   "id": "W14",
    "company": "주식회사 수성이앤씨 건축사사무소",
    "title": "토목설계 수자원분야 및 상하수도분야 설계경력직",
    "jobType": "건설·설계",
@@ -1012,7 +1356,7 @@
    "completeness": 83
   },
   {
-   "id": "W05",
+   "id": "W15",
    "company": "정 나눔",
    "title": "식육 포장처리 업무를 담당하는 생산실 근무자 모집",
    "jobType": "생산·품질관리",
@@ -1048,7 +1392,7 @@
    "completeness": 83
   },
   {
-   "id": "W06",
+   "id": "W16",
    "company": "비지팅엔젤스대전유성지점",
    "title": "[유성구청 채용대행] 재가요양보호사 구인",
    "jobType": "돌봄·사회복지",
@@ -1086,7 +1430,7 @@
    "completeness": 83
   },
   {
-   "id": "W07",
+   "id": "W17",
    "company": "비알코리아(주)",
    "title": "[대덕구청 채용대행] 던킨 신탄진공장 생산직",
    "jobType": "생산·품질관리",
@@ -1121,7 +1465,7 @@
    "completeness": 83
   },
   {
-   "id": "W08",
+   "id": "W18",
    "company": "엠마오노인종합센터",
    "title": "요양보호사 모집(노인 돌봄)",
    "jobType": "돌봄·사회복지",
@@ -1159,7 +1503,7 @@
    "completeness": 83
   },
   {
-   "id": "W09",
+   "id": "W19",
    "company": "(주)제이앤에이치 에이전시",
    "title": "배달기사 모집",
    "jobType": "물류·유통",
@@ -1192,7 +1536,7 @@
    "completeness": 83
   },
   {
-   "id": "W10",
+   "id": "W20",
    "company": "(주)탐스",
    "title": "건물 미화원 모집",
    "jobType": "환경·미화",
@@ -1227,7 +1571,7 @@
    "completeness": 83
   },
   {
-   "id": "W11",
+   "id": "W21",
    "company": "가족사랑주간보호센터",
    "title": "[대전 서구청 채용대행] 대전 가족사랑주간보호센터 직원 모집",
    "jobType": "돌봄·사회복지",
@@ -1260,7 +1604,7 @@
    "completeness": 83
   },
   {
-   "id": "W12",
+   "id": "W22",
    "company": "현대통신 서비스",
    "title": "[대전서구청채용대행] 홈네트워크(비디오폰/월패드) 유지보수 및 AS수리 직원모집",
    "jobType": "시설·안전관리",
