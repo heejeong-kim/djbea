@@ -208,6 +208,22 @@ def collect_q2():
             per[s["id"]]["kept"] += 1
     if used and all(per[s["id"]]["error"] for s in used):
         raise RuntimeError(next(iter(per.values()))["error"])
+    # ③ 같은 날 앞서 저장한 결과 중, 이번에 수집하지 않았거나 오류가 난 대상의 항목은 그대로 이어 붙임(직접 크롤링 결과 보존)
+    same_day = runs_dir / f"{today}.json"
+    if same_day.exists():
+        old_doc = json.loads(same_day.read_text(encoding="utf-8"))
+        redo = {sid for sid, v in per.items() if not v["error"]}
+        for src in old_doc.get("sources", []):
+            if src["id"] in redo:
+                continue
+            kept = [it for it in old_doc["items"] if it["sourceId"] == src["id"] and it["link"] not in seen_l]
+            if src["id"] in per:                       # 이번에 오류 → 이전 결과 유지, 오류 문구는 남김
+                per[src["id"]].update(raw=src.get("raw", 0), kept=len(kept))
+            elif kept:
+                per[src["id"]] = {**src, "kept": len(kept)}
+            for it in kept:
+                seen_l.add(it["link"])
+                items.append(it)
     stats["final"] = len(items)
     method = " + ".join(x for x in ["고용24 Open API" if api_sources else "", "네이버 웹 검색" if web_sources else ""] if x)
     doc = {"id": today, "runAt": datetime.now(KST).isoformat(), "method": f"{method}(GitHub Actions)", "stats": stats,
@@ -358,8 +374,9 @@ def collect_q1():
     if not sources:
         print("[Q1] 건너뜀 — NOTION_TOKEN / WORK24_JOB_KEY / NAVER 키 없음")
         return
-    if not (notion_jobs or api_jobs or web_jobs):
-        raise RuntimeError("수집된 공고가 없어 기존 jobs.json 유지 — " + "; ".join(x.get("error", "") for x in sources if x.get("error")))
+    if not (notion_jobs or api_jobs or web_jobs):      # 키 권한 문제 등으로 0건이면 기존 공고를 그대로 둠(실패 처리하지 않음)
+        print("[Q1] 수집된 공고 0건 → 기존 jobs.json 유지 — " + "; ".join(x.get("error", "") for x in sources if x.get("error")))
+        return
     merged = q1_jobs.merge(q1_jobs.merge(notion_jobs, api_jobs), web_jobs)
     data = q1_jobs.bundle(merged, sources, "GitHub Actions 자동 수집")
     (Q1_DIR / "jobs.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")

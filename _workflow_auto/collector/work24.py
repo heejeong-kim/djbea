@@ -66,9 +66,9 @@ def _rows(root, tag):
     return [{c.tag: (c.text or "").strip() for c in el} for el in root.iter(tag)]
 
 
-def _paged(url, params, secret, tag, page_key, size_key, size=100):
+def _paged(url, params, secret, tag, page_key, size_key, size=100, pages=MAX_PAGES):
     rows = []
-    for page in range(1, MAX_PAGES + 1):
+    for page in range(1, pages + 1):
         root = _get(url, {**params, page_key: page, size_key: size}, secret)
         got = _rows(root, tag)
         rows += got
@@ -164,16 +164,22 @@ def to_q2_jobs(rows, src, classify, rules, prev_links, limit=40):
 
 
 # ───────── ② 국민내일배움카드 훈련과정 ─────────
-def fetch_training(area=DJ_TRA_AREA, days=60):
+def fetch_training(area=DJ_TRA_AREA, days=30):
     today = datetime.now(KST)
     rows = _paged(HRD_URL, {"returnType": "XML", "outType": "1", "sort": "ASC", "sortCol": "2", "srchTraArea1": area,
                             "srchTraStDt": today.strftime("%Y%m%d"), "srchTraEndDt": (today + timedelta(days=days)).strftime("%Y%m%d")},
-                  "WORK24_HRD_KEY", "scn_list", "pageNum", "pageSize")
+                  "WORK24_HRD_KEY", "scn_list", "pageNum", "pageSize", pages=10)   # 지역 코드가 적용되지 않는 경우가 있어 넉넉히 받아 '대전'으로 거름
     raw = len(rows)
     return [r for r in rows if "대전" in r.get("address", "")], raw
 
 
-def to_q2_training(rows, src, classify, rules, prev_links, limit=30):
+def _train_cat(title, classify, rules):
+    """과정명으로 먼저 분류하고, 맞는 분류가 없으면 '자격취득'(직업훈련)으로 둠. 주소·기관명은 분류에 쓰지 않음"""
+    c = classify(title, rules)
+    return c if c != "기타" else "자격취득"
+
+
+def to_q2_training(rows, src, classify, rules, prev_links, limit=40):
     items, seen = [], set()
     for r in rows:
         key = f"{r.get('trprId', '')}-{r.get('trprDegr', '')}" if r.get("trprId") else r.get("title", "")
@@ -190,7 +196,7 @@ def to_q2_training(rows, src, classify, rules, prev_links, limit=30):
         snippet = " · ".join(p for p in parts if p)
         items.append({"type": "edu", "sourceId": src["id"], "sourceName": src["name"], "query": "Open API 310L01", "kind": "openapi",
                       "title": title, "snippet": snippet, "link": link, "host": urllib.parse.urlparse(link).hostname or "www.work24.go.kr",
-                      "date": start, "cat": classify(f"{title} {r.get('trainTarget', '')} 내일배움카드 훈련과정", rules), "isNew": link not in prev_links})
+                      "date": start, "cat": _train_cat(title, classify, rules), "isNew": link not in prev_links})
     return items[:limit]
 
 
