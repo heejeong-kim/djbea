@@ -147,3 +147,12 @@ table.tbl { font-size: 15px; }
 .dash-src li.zero { color: var(--muted); } .dash-src li.err { color: var(--red); }
 .dash-none { font-size: 12.5px; color: var(--muted); margin: 8px 0 0; }
 .dash-empty { padding: 30px; text-align: center; color: var(--sub); background: var(--panel); border: 1px dashed var(--line); border-radius: var(--radius); }
+
+/* 주간 업데이트 제목 · KPI 카드 클릭 */
+.week-title { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin: 6px 0 16px; }
+.week-title b { font-family: var(--serif); font-size: 26px; font-weight: 600; letter-spacing: -.5px; }
+.week-title span { color: var(--sub); font-size: 15px; }
+.week-title .btn { margin-left: auto; }
+button.kpi { text-align: left; font: inherit; color: inherit; cursor: pointer; transition: transform .15s, box-shadow .15s, border-color .15s; }
+button.kpi:hover { transform: translateY(-2px); border-color: var(--primary); box-shadow: 0 8px 22px rgba(60,40,20,.10); }
+button.kpi:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }

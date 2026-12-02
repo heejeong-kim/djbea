@@ -254,6 +254,11 @@ const Records = (() => {
         render(); return;
       }
       const tr = e.target.closest("tbody tr[data-k]");
+      if (tr && tabOf().clickOpen && !e.target.closest("input,a,button,label")) {   // clickOpen 탭: 한 번 클릭으로 바로 상세 화면 이동
+        const t = tabOf(), x = filtered(t).find(y => rid(t, y.r, y.i) === tr.dataset.k);
+        const act = x && ((t.actions || []).find(a => !a.stay) || (t.actions || [])[0]);
+        if (act) { if (!act.stay) leave(); act.run(x.r); return; }
+      }
       if (tr && st.sel !== tr.dataset.k) {                       // 표는 그대로 두고 선택 표시·상세만 갱신(더블클릭 유지)
         st.sel = tr.dataset.k;
         home.querySelectorAll(".rb-table tbody tr").forEach(x => x.classList.toggle("is-sel", x === tr));
@@ -277,7 +282,7 @@ const Records = (() => {
     $h("[data-rb=q]").addEventListener("input", e => { st.q = e.target.value; render(); });
 
     ui = { render, refreshBadge, isOpen: () => document.body.classList.contains("is-home") };
-    show();
+    if (cfg.startHome !== false) show();                        // startHome:false → 서비스 화면을 첫 화면으로
     return { show, leave, render };
   }
 

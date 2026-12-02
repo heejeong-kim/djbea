@@ -92,10 +92,11 @@
     renderTab();
     setTimeout(() => document.querySelector("#tabBody")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
   }
-  function openRun(id) {
+  function openRun(id, opts = {}) {
     const r = (state.data?.runs || []).find(x => x.id === id);
     if (!r) return toast("해당 회차가 없습니다");
-    state.run = r; renderResult(); go(3);
+    home?.leave(); state.run = r; renderResult(); go(3);
+    if (opts.noLog) return;
     // 조회 이력 기록(조회·등록 목록 › 회차 조회 이력)
     Records.log("q2", { dedupeKey: r.id, runId: r.id, runAt: r.runAt, method: r.method || "", jobs: items("job").length, edus: items("edu").length,
       newCnt: r.items.filter(x => x.isNew).length, picked: (state.cfg?.sources || []).filter(x => state.picked.has(x.id)).map(x => x.name) });
@@ -122,11 +123,14 @@
     $("#runMeta").textContent = `수집 ${DataLoader.fmt(r.runAt)} (GitHub Actions) · 대상 ${r.sources.length}곳 · 웹 검색 ${r.stats.raw}건 확인 · 선택 대상 ${state.picked.size}곳 표시`;
     const newCnt = r.items.filter(x => x.isNew).length;
     const diff = prev ? jobs.length - prev.jobs : null;
+    const latest = r.id === state.runs[state.runs.length - 1]?.id;
+    $("#weekTitle").innerHTML = `<b>${latest ? "이번 주 주간 업데이트" : "지난 주간 업데이트"}</b><span>${weekLabel(r.runAt)}</span>` +
+      (latest ? "" : `<button type="button" class="btn btn-ghost btn-mini" data-run="${state.runs[state.runs.length - 1].id}">이번 주로 →</button>`);
     $("#kpis").innerHTML = `
-      <div class="kpi"><span>채용공고</span><b>${jobs.length}건</b><small>대전권 · 중장년 관련</small></div>
-      <div class="kpi"><span>교육 개설 정보</span><b>${edus.length}건</b><small>재취업·자격·디지털·창업</small></div>
-      <div class="kpi hot"><span>지난 회차 이후 신규</span><b>${newCnt}건</b><small>처음 수집된 링크</small></div>
-      <div class="kpi up"><span>전 회차 대비 채용</span><b>${diff === null ? "-" : (diff >= 0 ? "+" : "") + diff}</b><small>${prev ? `${prev.id} ${prev.jobs}건` : "비교 회차 없음"}</small></div>`;
+      <button type="button" class="kpi" data-kpi="job"><span>채용공고</span><b>${jobs.length}건</b><small>대전권 · 중장년 관련 · 목록 보기</small></button>
+      <button type="button" class="kpi" data-kpi="edu"><span>교육 개설 정보</span><b>${edus.length}건</b><small>재취업·자격·디지털·창업 · 목록 보기</small></button>
+      <button type="button" class="kpi hot" data-kpi="new"><span>지난 회차 이후 신규</span><b>${newCnt}건</b><small>처음 수집된 링크 · 신규만 보기</small></button>
+      <button type="button" class="kpi up" data-kpi="job"><span>전 회차 대비 채용</span><b>${diff === null ? "-" : (diff >= 0 ? "+" : "") + diff}</b><small>${prev ? `${prev.id} ${prev.jobs}건` : "비교 회차 없음"}</small></button>`;
 
     const s = r.stats, rows = [["웹 검색 결과", s.raw, false], ["대상 외 제외", -s.outOfScope, true], ["중복 제거", -s.duplicate, true], ["최종 게시", s.final, false]];
     $("#funnel").innerHTML = rows.map(([k, v, m]) => `<div class="fn ${m ? "minus" : ""}">${k}<i><s style="width:${s.raw ? Math.abs(v) / s.raw * 100 : 0}%"></s></i><em>${v}건</em></div>`).join("") +
@@ -267,6 +271,16 @@ ${E.map(e => `· ${e.title}\n   ${e.link}`).join("\n") || "이번 주 신규 교
       const b = e.target.closest("[data-brief]"); if (b) { state.brief = b.dataset.brief; renderTab(); }
       if (e.target.id === "btnCopy") navigator.clipboard.writeText($("#outBox").textContent).then(() => toast("복사했습니다"));
     });
+    $("#weekTitle").addEventListener("click", e => { const id = e.target.closest("[data-run]")?.dataset.run; if (id) openRun(id); });
+    // KPI 카드 → 아래 목록을 해당 조건으로 바꾸고 이동
+    $("#kpis").addEventListener("click", e => {
+      const k = e.target.closest("[data-kpi]")?.dataset.kpi; if (!k) return;
+      const onlyNew = k === "new";
+      state.tab = k === "edu" ? "edu" : (onlyNew && !items("job").some(x => x.isNew) ? "edu" : "job");
+      state.cat = ""; state.src = ""; state.q = ""; state.onlyNew = onlyNew;
+      $("#fNew").checked = onlyNew; $("#fSource").value = ""; $("#fSearch").value = "";
+      renderTab(); $("#mainTabs").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
     $("#btnSetup").addEventListener("click", () => go(1));
     $("#btnCsv").addEventListener("click", downloadCsv);
   }
@@ -282,6 +296,8 @@ ${E.map(e => `· ${e.title}\n   ${e.link}`).join("\n") || "이번 주 신규 교
     });
     renderSources(); renderHistory();
     mountRecords();
+    // 첫 화면 = 이번 주 주간 업데이트(최신 회차). 회차가 없으면 목록·대시보드
+    if (state.runs.length) openRun(state.runs[state.runs.length - 1].id, { noLog: true }); else home.show();
   }
 
   /* ---------- 조회·등록 목록(공용 Records) ---------- */
@@ -356,14 +372,14 @@ ${E.map(e => `· ${e.title}\n   ${e.link}`).join("\n") || "이번 주 신규 교
           text: r => `${r.runId} ${r.picked.join(" ")}`, title: r => `${e(r.runId)} 회차 조회`,
           fields: r => [["회차", e(r.runId)], ["수집 시각", R.fmt(r.runAt)], ["수집 방법", e(r.method)], ["채용공고", `${r.jobs}건`], ["교육 개설", `${r.edus}건`], ["신규", `${r.newCnt}건`], ["선택 대상", e(r.picked.join(", "))]],
           actions: [{ label: "이 회차 다시 열기", primary: true, run: r => openRun(r.runId) }] },
-        { id: "runs", label: "수집 회차", rows: runRows, note: "GitHub Actions가 매주 저장한 회차(data/q2-data.js)",
+        { id: "runs", label: "수집 회차", rows: runRows, clickOpen: true, note: "회차를 누르면 그 주의 주간 업데이트 화면으로 이동",
           dateOf: r => r.runAt, sorts: [{ label: "게시 건수 많은순", fn: (a, b) => (b.jobs + b.edus) - (a.jobs + a.edus) }],
           columns: [["회차", r => `<b>${e(r.id)}</b>`], ["수집 시각", r => R.fmt(r.runAt)], ["채용", r => `${r.jobs}건`], ["교육", r => `${r.edus}건`], ["신규", r => `${r.newCnt}건`], ["웹 검색 → 게시", r => `${r.stats?.raw ?? "-"} → ${r.stats?.final ?? "-"}`]],
           text: r => r.id, title: r => `${e(r.id)} 수집 회차`,
           fields: r => [["수집 시각", R.fmt(r.runAt)], ["수집 방법", e(r.method)], ["웹 검색 결과", `${r.stats?.raw ?? "-"}건`], ["대상 외 제외", `${r.stats?.outOfScope ?? "-"}건`], ["중복 제거", `${r.stats?.duplicate ?? "-"}건`], ["최종 게시", `${r.stats?.final ?? "-"}건`],
             ["대상별 결과", r.sources.map(x => `${e(x.name)} ${x.kept}/${x.raw}${x.error ? ` (${e(x.error)})` : ""}`).join("<br>")]],
           actions: [{ label: "이 회차 결과 열기", primary: true, run: r => openRun(r.id) }] },
-        { id: "items", label: "수집 데이터(채용·교육)", rows: itemRows, note: "보관된 모든 회차의 채용공고·교육 개설 정보",
+        { id: "items", label: "수집 데이터(채용·교육)", rows: itemRows, clickOpen: true, note: "항목을 누르면 주간 업데이트 화면에서 그 항목만 보여 줌",
           filters: [{ label: "유형", get: r => r.type === "job" ? "채용" : "교육", options: ["채용", "교육"] }, { label: "분류", get: r => r.cat }, { label: "출처", get: r => r.sourceName },
             { label: "회차", get: r => r.runId }, { label: "신규", get: r => r.isNew ? "신규만" : "기존", options: ["신규만", "기존"] }],
           sorts: [{ label: "날짜 최신순", fn: (a, b) => String(b.date || "").localeCompare(String(a.date || "")) }, { label: "날짜 오래된순", fn: (a, b) => String(a.date || "9").localeCompare(String(b.date || "9")) },
@@ -381,7 +397,8 @@ ${E.map(e => `· ${e.title}\n   ${e.link}`).join("\n") || "이번 주 신규 교
       dashboard: { render: dashRender, bind: dashBind },
       desc: `보관 회차 ${state.runs.length}회 · 최근 수집 ${last() ? R.fmt(last().runAt) : "-"} · 매주 월 09:00 자동 수집`,
       cta: [{ label: "⟳ 지금 수집", stay: true, run: () => CollectNow.now({ target: "q2", label: "Q2 채용·교육 정보", file: "data/q2-data.js", varName: "Q2_DATA",
-          stamp: d => d.runs?.[d.runs.length - 1]?.runAt || d.generatedAt, onDone: async () => { await loadData(); renderSources(); renderHistory(); chip?.render(); home.render(); } }) },
+          stamp: d => d.runs?.[d.runs.length - 1]?.runAt || d.generatedAt, onDone: async () => { await loadData(); renderSources(); renderHistory(); chip?.render(); home.render();
+            if (state.runs.length) openRun(state.runs[state.runs.length - 1].id); } }) },
         { label: "＋ 수집 대상 설정·조회", primary: true, run: () => go(1) }],
       tabs: [byId.runs, byId.items, byId.history]
     });
