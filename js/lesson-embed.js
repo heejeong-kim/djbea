@@ -183,3 +183,60 @@ document.querySelectorAll('.law-head').forEach(head => {
     btn.click();
   });
 });
+
+// ===== 강의교안 패턴 v2: PART는 항상 펼침, 목차는 지금 보고 있는 PART 것만 TOP 버튼 위에 표시 =====
+(() => {
+  document.querySelectorAll('.period-acc .acc-item').forEach(d => {
+    d.open = true;
+    const s = d.querySelector(':scope > summary');
+    if (s) { s.tabIndex = -1; s.addEventListener('click', e => e.preventDefault()); }
+    d.addEventListener('toggle', () => { if (!d.open) d.open = true; });
+  });
+  const tocs = [...document.querySelectorAll('.lesson-scope .l-layout > .toc')];
+  if (!tocs.length || !('IntersectionObserver' in window)) { tocs.forEach(t => t.classList.add('is-here')); return; }
+  // 화면 가운데 줄에 걸친 PART의 목차만 표시
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    const t = e.target.querySelector(':scope > .toc');
+    if (t) t.classList.toggle('is-here', e.isIntersecting);
+  }), { rootMargin: '-45% 0px -45% 0px' });
+  tocs.forEach(t => io.observe(t.parentElement));
+})();
+
+/* 완료 확인 옆 AI 결과 예시: 클릭하면 열고, 다시 클릭·닫기·바깥 클릭·Esc로 닫음 */
+(() => {
+  const btns = document.querySelectorAll('.result-tip-btn');
+  if (!btns.length) return;
+  const place = (btn, pop) => {
+    const box = (btn.closest('.lab, .sub, .step') || btn.parentElement).getBoundingClientRect();
+    const b = (btn.closest('.lesson-completion') || btn).getBoundingClientRect();
+    const top = b.bottom + 8;
+    pop.style.left = Math.max(12, box.left) + 'px';
+    pop.style.width = Math.min(box.width, window.innerWidth - 24) + 'px';
+    pop.style.top = top + 'px';
+    pop.style.maxHeight = Math.max(200, window.innerHeight - top - 16) + 'px';
+  };
+  const closeAll = except => btns.forEach(x => {
+    if (x === except) return;
+    const p = document.getElementById(x.getAttribute('aria-controls'));
+    if (p && !p.hidden) { p.hidden = true; x.setAttribute('aria-expanded', 'false'); }
+  });
+  btns.forEach(btn => {
+    const pop = document.getElementById(btn.getAttribute('aria-controls'));
+    if (!pop) return;
+    const isOpen = () => btn.getAttribute('aria-expanded') === 'true';
+    const close = () => { pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      if (isOpen()) { close(); return; }
+      closeAll(btn);
+      btn.setAttribute('aria-expanded', 'true'); pop.hidden = false; place(btn, pop);
+    });
+    pop.addEventListener('click', e => e.stopPropagation());
+    pop.querySelector('.rp-close')?.addEventListener('click', close);
+    document.addEventListener('click', () => { if (isOpen()) close(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen()) close(); });
+    const re = () => { if (isOpen()) place(btn, pop); };
+    window.addEventListener('scroll', re, { passive: true });
+    window.addEventListener('resize', re);
+  });
+})();
