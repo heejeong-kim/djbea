@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1600" />
+  <title>AI 구직자 맞춤형 상담 | 사전 구조화 · SWOT 분석</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- ===== 상단 헤더 ===== -->
+    <header class="topbar">
+      <a class="brand" href="index.html" title="서비스 처음 화면으로">
+        <span class="brand-badge">Q4</span>
+        <div>
+          <h1>AI 구직자 맞춤형 상담</h1>
+          <p>상담 예약 설문 → AI 사전 구조화 → 유사 구직자 직업군 · SWOT 리포트</p>
+        </div>
+      </a>
+      <nav class="stepper" id="stepper">
+        <div class="step is-active" data-step="1"><b>1</b><span>설문 · 파일 등록</span></div>
+        <div class="step" data-step="2"><b>2</b><span>AI 분석</span></div>
+        <div class="step" data-step="3"><b>3</b><span>상담 리포트</span></div>
+      </nav>
+      <div class="topbar-meta">
+        <span class="chip chip-mode">프로토타입 · 샘플 데이터</span>
+      </div>
+    </header>
+
+    <!-- ===== STEP 1 : 예약 설문 ===== -->
+    <main class="view" id="view-survey">
+      <section class="survey-col">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>상담 예약 사전 설문</h2>
+            <div class="preset">
+              <span>샘플 구직자 불러오기</span>
+              <div id="presetButtons" class="preset-buttons"></div>
+            </div>
+          </div>
+
+          <!-- 입력 방식 선택 -->
+          <div class="input-mode" id="inputMode" role="tablist">
+            <button type="button" data-mode="manual" class="is-on"><span>✍️</span>직접 입력<small>상담 예약 설문 작성</small></button>
+            <button type="button" data-mode="file"><span>📎</span>파일 등록<small>이력서 · 신청서 · 명단 엑셀</small></button>
+          </div>
+
+          <!-- 파일 등록 패널 -->
+          <section class="import is-hidden" id="importPanel">
+            <div class="drop-zone" id="dropZone" tabindex="0" role="button" aria-label="파일 선택">
+              <div class="drop-icon">⬆</div>
+              <b>파일을 끌어다 놓거나 클릭해서 선택</b>
+              <p>이력서 · 상담신청서 1건은 항목을 자동 추출하고, 구직자 명단(여러 행)은 일괄 사전 분석함</p>
+              <div class="format-chips">
+                <span>XLSX</span><span>CSV</span><span>JSON</span><span>DOCX</span><span>PDF</span><span>HWPX</span><span>TXT</span>
+              </div>
+              <input type="file" id="fileInput" hidden accept=".csv,.tsv,.xlsx,.xls,.json,.txt,.md,.docx,.pdf,.hwpx,.hwp" />
+            </div>
+            <div class="import-tools">
+              <span>📋 명단을 처음 만든다면 양식을 내려받아 작성함</span>
+              <button type="button" class="btn-line" id="btnTemplate">일괄등록 양식(CSV) 받기</button>
+            </div>
+            <div id="importResult" class="import-result"></div>
+          </section>
+
+          <form id="surveyForm" autocomplete="off">
+            <fieldset>
+              <legend>① 기본 정보</legend>
+              <div class="grid-3">
+                <label>이름 <input name="name" placeholder="홍길동" required /></label>
+                <label>연령대
+                  <select name="ageGroup" required>
+                    <option value="">선택</option>
+                    <option>20대</option><option>30대</option><option>40대</option>
+                    <option>50대</option><option>60대 이상</option>
+                  </select>
+                </label>
+                <label>최종학력
+                  <select name="education" required>
+                    <option value="">선택</option>
+                    <option>고졸</option><option>전문대졸</option><option>대졸</option><option>대학원졸</option>
+                  </select>
+                </label>
+              </div>
+              <label>전공 / 계열 <input name="major" placeholder="예: 경영학, 기계공학" /></label>
+            </fieldset>
+
+            <fieldset>
+              <legend>② 경력</legend>
+              <div class="grid-2">
+                <label>총 경력(년) <input name="careerYears" type="number" min="0" max="45" value="0" /></label>
+                <label>최근 직무
+                  <select name="recentJob" id="recentJob"></select>
+                </label>
+              </div>
+              <label>주요 경력 · 업무 내용 <textarea name="careerDetail" rows="3" placeholder="예: 제조업 생산관리 12년, 품질검사·공정개선 담당, 협력사 관리"></textarea></label>
+            </fieldset>
+
+            <fieldset>
+              <legend>③ 자격 · 역량</legend>
+              <label>보유 자격증 <span class="hint">(여러 개 선택)</span></label>
+              <div class="tag-picker" id="certPicker"></div>
+              <label>디지털 활용 수준</label>
+              <div class="segmented" id="digitalLevel">
+                <label><input type="radio" name="digital" value="1" />기초</label>
+                <label><input type="radio" name="digital" value="2" checked />보통</label>
+                <label><input type="radio" name="digital" value="3" />능숙</label>
+                <label><input type="radio" name="digital" value="4" />전문</label>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>④ 희망 조건</legend>
+              <label>희망 직무 <span class="hint">(최대 3개)</span></label>
+              <div class="tag-picker" id="wishPicker"></div>
+              <div class="grid-3">
+                <label>희망 지역
+                  <select name="region">
+                    <option>대전 전역</option><option>유성구</option><option>서구</option>
+                    <option>대덕구</option><option>중구</option><option>동구</option><option>세종·충남 포함</option>
+                  </select>
+                </label>
+                <label>희망 월급여(만원) <input name="salary" type="number" min="150" max="800" step="10" value="250" /></label>
+                <label>근무 형태
+                  <select name="workType">
+                    <option>정규직</option><option>계약직</option><option>시간제</option><option>무관</option>
+                  </select>
+                </label>
+              </div>
+              <label>구직 시 가장 고민되는 점 <textarea name="concern" rows="2" placeholder="예: 나이 때문에 서류에서 떨어질까 걱정됨"></textarea></label>
+            </fieldset>
+
+            <div class="form-actions">
+              <button type="reset" class="btn btn-ghost" id="btnReset">초기화</button>
+              <button type="submit" class="btn btn-primary">AI 사전 분석 시작 →</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- 실시간 구조화 미리보기 -->
+      <aside class="preview-col">
+        <div class="panel sticky">
+          <div class="panel-head">
+            <h2>실시간 상담 카드 미리보기</h2>
+            <span class="chip">AI 구조화(Structuring)</span>
+          </div>
+          <div id="livePreview" class="live-preview"></div>
+          <div class="json-box">
+            <div class="json-head">구조화 데이터(JSON) <button class="btn-mini" id="btnCopyJson">복사</button></div>
+            <pre id="jsonPreview"></pre>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- ===== STEP 2 : 분석 중 ===== -->
+    <main class="view is-hidden" id="view-loading">
+      <div class="loading-card">
+        <div class="spinner"></div>
+        <h2>AI가 구직자 정보를 분석하고 있음</h2>
+        <ul class="loading-steps" id="loadingSteps">
+          <li>설문 · 파일 응답 구조화(Structuring)</li>
+          <li>유사 구직자 그룹 탐색(Similarity Search)</li>
+          <li>직업군 선택 빈도 집계</li>
+          <li>SWOT 분석 생성</li>
+          <li>상담 질문 · 액션 플랜 작성</li>
+        </ul>
+      </div>
+    </main>
+
+    <!-- ===== STEP 3 : 리포트 ===== -->
+    <main class="view is-hidden" id="view-report">
+      <div class="report-toolbar">
+        <div>
+          <h2 id="reportTitle">상담 사전 리포트</h2>
+          <p id="reportMeta"></p>
+        </div>
+        <div class="toolbar-actions">
+          <button class="btn btn-ghost" id="btnBack">← 설문 수정</button>
+          <button class="btn btn-ghost" id="btnPrint">인쇄 / PDF</button>
+          <button class="btn btn-primary" id="btnNew">새 상담 등록</button>
+        </div>
+      </div>
+
+      <div class="report-grid">
+        <!-- 좌측: 프로필 -->
+        <section class="panel profile-card" id="profileCard"></section>
+
+        <!-- 중앙: 직업군 + SWOT -->
+        <section class="report-main">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>유사 자격요건 구직자들이 많이 선택한 직업군</h3>
+              <span class="chip" id="peerCount"></span>
+            </div>
+            <div id="jobRank" class="job-rank"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>SWOT 분석</h3><span class="chip">AI 생성</span></div>
+            <div id="swot" class="swot"></div>
+          </div>
+        </section>
+
+        <!-- 우측: 상담 가이드 -->
+        <section class="report-side">
+          <div class="panel">
+            <div class="panel-head"><h3>준비도 점수</h3></div>
+            <div id="readiness" class="readiness"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>상담사 추천 질문</h3></div>
+            <ol id="questions" class="questions"></ol>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>추천 액션 플랜</h3></div>
+            <ul id="actions" class="actions"></ul>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="foot">
+      대전일자리진흥원 업무 자동화 프로토타입 · 분석 결과는 샘플 데이터 기반 시뮬레이션이며 실제 서비스에서는 LLM(Claude API) 분석으로 대체됨
+    </footer>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/analyzer.js"></script>
+  <script src="js/fileImport.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

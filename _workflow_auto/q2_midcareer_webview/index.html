@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1600" />
+  <title>중장년 경력전환 주간 업데이트 | 채용공고·교육 웹 수집</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/weekly.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <a class="brand" href="index.html" title="서비스 처음 화면으로">
+        <span class="brand-badge">Q2</span>
+        <div>
+          <h1>중장년 경력전환 주간 업데이트</h1>
+          <p>수집 대상(JSON) → 웹 검색 수집 → 정제·분류 → 경력전환 연계 브리핑</p>
+        </div>
+      </a>
+      <nav class="stepper">
+        <div class="step is-active" data-step="1"><b>1</b><span>수집 설정</span></div>
+        <div class="step" data-step="2"><b>2</b><span>수집 결과 불러오기</span></div>
+        <div class="step" data-step="3"><b>3</b><span>주간 업데이트</span></div>
+      </nav>
+      <div class="topbar-meta">
+        <a class="back-link" href="../../index.html#qa">← 교육 페이지</a>
+        <span class="chip chip-green">웹 검색 · 매주 자동 수집</span>
+      </div>
+    </header>
+
+    <!-- ===== STEP 1 : 수집 설정 ===== -->
+    <main class="view" id="view-setup">
+      <div class="setup-layout">
+        <section class="panel">
+          <div class="panel-head"><h2>주간 수집 대상 <small>data/sources.json</small></h2><span class="chip" id="srcCount"></span></div>
+          <fieldset>
+            <legend>① 채용공고 수집 대상 <span class="hint">체크한 대상의 결과만 표시</span></legend>
+            <div class="src-grid" id="srcJob"></div>
+          </fieldset>
+          <fieldset>
+            <legend>② 교육 개설 정보 수집 대상</legend>
+            <div class="src-grid" id="srcEdu"></div>
+          </fieldset>
+          <fieldset>
+            <legend>③ 정제 규칙 <span class="hint">sources.json의 region 설정</span></legend>
+            <div class="rule-list" id="ruleList"></div>
+          </fieldset>
+          <div class="btn-row">
+            <button class="btn btn-ghost" id="btnArchive">지난 수집 결과 보기</button>
+            <button class="btn btn-primary" id="btnRun">최신 수집 결과 불러오기 →</button>
+          </div>
+        </section>
+
+        <aside class="side-col">
+          <section class="panel">
+            <div class="panel-head"><h3>데이터 원천</h3></div>
+            <button type="button" class="srv-chip off" id="srcMode">○ 데이터 확인 중…</button>
+            <p class="src-desc">서버 없이 동작함. <b>GitHub Actions</b>가 매주 월 09:00에 sources.json의 대상별 검색어로 웹 검색(네이버 검색 API)을 하고, 대상 사이트·대전권·중장년 조건으로 걸러 데이터 파일로 저장함. 이 화면은 그 파일을 읽어 보여줌.</p>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><h3>자동화 흐름</h3></div>
+            <ol class="flow">
+              <li><b>대상</b><span>sources.json의 기관·검색어 읽기</span></li>
+              <li><b>검색</b><span>GitHub Actions가 매주 대상별 웹 검색</span></li>
+              <li><b>정제</b><span>사이트·지역·제외어 필터, 중복 제거</span></li>
+              <li><b>분류</b><span>직무 7개·교육 4개 자동 태깅, 신규 표시</span></li>
+              <li><b>배포</b><span>구직자 안내문 · 내부 보고 초안</span></li>
+            </ol>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><h3>수집 이력</h3></div>
+            <ul class="history" id="history"></ul>
+          </section>
+        </aside>
+      </div>
+    </main>
+
+    <!-- ===== STEP 2 : 수집 중 ===== -->
+    <main class="view view-loading is-hidden" id="view-loading">
+      <div class="loading-card">
+        <div class="spinner"></div>
+        <h2>최신 웹 수집 결과 불러오는 중</h2>
+        <ul class="loading-steps" id="loadingSteps"></ul>
+        <div class="load-err is-hidden" id="loadErr"></div>
+      </div>
+    </main>
+
+    <!-- ===== STEP 3 : 주간 업데이트 ===== -->
+    <main class="view is-hidden" id="view-result">
+      <div class="week-bar">
+        <div class="seg" id="runSeg"></div>
+        <div class="week-meta" id="runMeta"></div>
+        <button class="btn btn-ghost btn-mini" id="btnSetup">수집 설정</button>
+        <button class="btn btn-ghost btn-mini" id="btnCsv">이번 회차 CSV</button>
+      </div>
+
+      <div class="kpis" id="kpis"></div>
+
+      <div class="dash-row">
+        <section class="panel">
+          <div class="panel-head"><h3>검색 → 정제 결과</h3><small id="funnelNote"></small></div>
+          <div id="funnel" class="funnel"></div>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><h3>회차별 수집 추이</h3><small>채용 · 교육</small></div>
+          <div id="trend" class="trend"></div>
+          <div class="legend"><span><i style="background:var(--primary)"></i>채용</span><span><i style="background:#14b8a6"></i>교육</span></div>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><h3>채용 직무 분포</h3></div>
+          <div id="catDist" class="cat-dist"></div>
+        </section>
+      </div>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div class="seg" id="mainTabs">
+            <button class="is-on" data-tab="job">채용공고</button>
+            <button data-tab="edu">교육 개설</button>
+            <button data-tab="link">경력전환 연계</button>
+            <button data-tab="brief">주간 브리핑</button>
+            <button data-tab="sources">수집 대상 현황</button>
+          </div>
+          <div class="filters" id="filters">
+            <select id="fSource"><option value="">전체 출처</option></select>
+            <label class="check" style="font-size:13px"><input type="checkbox" id="fNew" /> 신규만</label>
+            <input id="fSearch" placeholder="제목·내용 검색" />
+          </div>
+        </div>
+        <div class="cat-chips" id="catChips"></div>
+        <div id="tabBody"></div>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script src="../shared/data-loader.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

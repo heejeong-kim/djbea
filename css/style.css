@@ -482,7 +482,7 @@ ul,ol{margin:0;padding:0;list-style:none}
    (본문은 IBM Plex Sans KR 유지)
    ========================================================= */
 :root{
-  --display:'Pretendard','IBM Plex Sans KR',system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --display:'IBM Plex Sans KR',system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
   --title-ink:#1b1b1f;
   --grad-light:linear-gradient(90deg,#1a4fa3 0%,#1478b4 50%,#14a3a0 100%);   /* 밝은 배경용 */
   --grad-dark:linear-gradient(90deg,#7fb6ff 0%,#5cc8e6 50%,#5fe0c4 100%);    /* 어두운 배경용 */
@@ -1041,3 +1041,252 @@ img.lesson-thumb{animation:kenburns 16s ease-in-out infinite alternate;transform
 
 .class-prep-grid > div{display:flex;flex-direction:column}
 .class-prep-grid > div:not(.class-prep-kit) > .class-prep-links{margin-top:auto;padding-top:16px}
+
+/* period hero */
+.pg-hero{position:relative;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(24px,4vw,56px);align-items:center;padding:clamp(28px,4vw,52px);margin-bottom:24px;border:1px solid #e6e9f0;border-radius:24px;background:radial-gradient(circle at 1px 1px,#d5dbe6 1px,transparent 0) 0 0/22px 22px,linear-gradient(120deg,#f7f9fc 0%,#eef4ff 55%,#e8f7f4 100%)}
+.pgh-main h1{margin:0;font-size:clamp(30px,4vw,52px);font-weight:800;letter-spacing:-.03em;line-height:1.2;color:#111827}
+.pgh-main>p{margin:14px 0 0;font-size:16px;line-height:1.7;color:#5b6475;max-width:34em}
+.pgh-pills{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.pgh-pills a{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border:1px solid #cdd8ee;border-radius:999px;background:#fff;color:#1d4ed8;font-size:15px;font-weight:700;text-decoration:none;transition:border-color .2s,transform .2s}
+.pgh-pills a:hover{border-color:#1f6fe5;transform:translateY(-1px)}
+.pgh-pills a svg{width:14px;height:14px}
+.pgh-pills a.is-current{background:#14224a;border-color:#14224a;color:#fff}
+.pgh-pills em{font-style:normal;font-size:12px;font-weight:800;color:#14224a;background:#5eead4;border-radius:999px;padding:2px 9px}
+.pg-hero .pg-subs{margin-top:16px}
+.pgh-goal{position:relative;padding:26px 28px 14px;border-radius:20px;background:#14224a;color:#fff;box-shadow:0 18px 40px rgba(20,34,74,.22);overflow:hidden}
+.pgh-goal::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,#1f6fe5,#14b8a6)}
+.pgh-goal h2{margin:0 0 6px;font-size:18px;font-weight:800;color:#fff}
+.pgh-goal ol{list-style:none;margin:0;padding:0}
+.pgh-goal li{display:flex;gap:14px;align-items:center;padding:14px 0;border-top:1px solid rgba(255,255,255,.14);font-size:15.5px;line-height:1.5}
+.pgh-goal li:first-child{margin-top:8px}
+.pgh-goal li b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;color:#14224a;background:#5eead4}
+@media (max-width:900px){.pg-hero{grid-template-columns:minmax(0,1fr)}}
+.pg-sticky{min-height:0}
+.ld-range{margin-left:8px;font-size:.6em;font-weight:700;color:var(--blue-600);vertical-align:middle}
+
+/* 출처 박스 — 전 페이지 공통: <div class="src-note"><p>※ 안내</p><p>※ 출처: <a>…</a></p></div> 또는 <p class="src-note">※ 출처: …</p> */
+.src-note{margin:10px 0 0;padding:8px 12px;border:1px solid #dfe3e8;border-radius:8px;background:#f6f7f8;color:var(--ink-500)}
+.src-note,.src-note p{font-size:12.5px !important;line-height:1.6}
+.src-note p{margin:0;color:inherit}
+.src-note p+p{margin-top:4px}
+.src-note a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.src-note a:hover{color:var(--blue-600)}
+
+/* 심화 안내·Q&A 카드 좌우 1열 배치 (열면 해당 카드만 전체 폭) */
+.adv-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch;margin-top:20px}
+.adv-row>.adv-toggle:not([open])>summary{height:100%;box-sizing:border-box}
+.adv-row>.adv-toggle,.adv-row>.adv-toggle.qa-toggle{margin-top:0!important}
+.adv-row>.adv-toggle[open]{grid-column:1/-1}
+.adv-row .adv-card{margin-top:0;grid-template-columns:160px minmax(0,1fr) auto;gap:18px;height:100%}
+.adv-row .adv-card img{width:160px;height:auto!important;aspect-ratio:16/9}
+@media (max-width:1100px){.adv-row{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:860px){.adv-row .adv-card{grid-template-columns:minmax(0,1fr)}.adv-row .adv-card img{width:100%}}
+.pgh-goal li{align-items:flex-start;font-size:15px;line-height:1.6}
+.pgh-goal li b{margin-top:1px}
+
+/* 교안 상단: 타이틀 위 교시 뱃지 */
+.pgh-badge{display:inline-flex;align-items:center;margin-bottom:12px;padding:4px 12px;border-radius:999px;background:linear-gradient(135deg,#1f6fe5,#14b8a6);color:#fff;font-size:13px;font-weight:800;letter-spacing:.02em;line-height:1.4}
+
+/* =========================================================
+   우측 플로팅 독: 목차 · 교시 이동 · TOP
+   ========================================================= */
+.fdock{position:fixed;right:clamp(16px,2.4vw,40px);bottom:clamp(16px,2.4vw,40px);z-index:60;display:flex;flex-direction:column;align-items:center;gap:10px}
+.fdock .to-top{position:static;opacity:1;visibility:visible;transform:none;display:none}
+.fdock .to-top.is-show{display:flex}
+.fdock-btn{width:56px;height:56px;border-radius:50%;border:1px solid #cdd8ee;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#fff;color:#14224a;box-shadow:0 10px 24px rgba(7,26,61,.14);transition:background .2s,color .2s,transform .2s}
+.fdock-btn:hover,.fdock-btn[aria-expanded="true"]{background:#14224a;border-color:#14224a;color:#fff;transform:translateY(-2px)}
+.fdock-btn svg{width:18px;height:18px}
+.fdock-btn span{font-size:12.5px;font-weight:700;line-height:1}
+.fdock-panel{position:absolute;right:calc(100% + 12px);bottom:0;width:min(340px,calc(100vw - 110px));max-height:min(70vh,620px);overflow:auto;padding:14px;border:1px solid #dbe1ea;border-radius:16px;background:#fff;box-shadow:0 18px 40px rgba(7,26,61,.18)}
+.fdock-panel[hidden]{display:none}
+.fdock-h{display:block;margin:2px 4px 10px;font-size:13px;font-weight:800;color:#6b7280}
+.fdock-panel a{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:9px;font-size:14px;color:#374151;text-decoration:none;line-height:1.45}
+.fdock-panel a:hover{background:#eef4ff;color:#1d4ed8}
+.fdock-part{margin-top:6px;font-weight:800;color:#111827!important}
+.fdock-part span{flex:none;font-size:11.5px;font-weight:800;color:#fff;background:linear-gradient(135deg,#1f6fe5,#14b8a6);border-radius:999px;padding:2px 8px}
+.fdock-list{list-style:none;margin:0 0 4px;padding:0 0 0 6px;display:grid;gap:1px}
+.fdock-list li{list-style:none}
+.fdock-list>li>a{font-weight:700}
+.fdock-list>li>a span{flex:none;width:20px;height:20px;border-radius:6px;display:grid;place-items:center;background:#f1f3f6;font-size:12px;font-weight:800;color:#6b7280}
+.fdock-list em{font-style:normal}
+.fdock-list .toc-sub{list-style:none;margin:0;padding:0 0 2px 28px;display:grid;gap:0}
+.fdock-list .toc-sub a{font-size:13.5px;color:#5b6475;padding:5px 8px}
+.fdock-wrap{border-top:1px dashed #dfe3ea;border-radius:0!important;margin-top:8px;padding-top:10px!important}
+.fdock-per{width:220px}
+.fdock-per a{justify-content:space-between;font-weight:700;color:#1d4ed8}
+.fdock-per a.is-current{background:#14224a;color:#fff}
+.fdock-per a em{font-style:normal;font-size:11.5px;font-weight:800;color:#14224a;background:#5eead4;border-radius:999px;padding:1px 8px}
+.fdock-home{margin-top:6px;border-top:1px solid #eef0f3;border-radius:0!important;padding-top:10px!important;color:#5b6475!important;font-weight:600!important}
+@media (max-width:560px){.fdock-btn{width:48px;height:48px}.fdock-btn span{font-size:11.5px}.fdock .to-top{width:48px;height:48px}}
+
+/* 심화 안내 · Q&A 카드: 위아래 1열 2행 */
+.adv-row{grid-template-columns:minmax(0,1fr)!important;gap:12px}
+
+/* 플로팅 독 보정: 아이콘 전용 버튼, 그림자 겹침 제거 */
+.fdock{gap:12px}
+.fdock>.fdock-btn,.fdock>.to-top{position:relative}
+.fdock>.fdock-toc{z-index:3}.fdock>.fdock-per-btn{z-index:2}.fdock>.to-top{z-index:1;box-shadow:0 6px 14px rgba(7,26,61,.22)}
+.fdock-btn{box-shadow:0 4px 12px rgba(7,26,61,.12)}
+.fdock-btn svg{width:22px;height:22px}
+.fdock-btn span{display:none}
+.fdock-per-btn{color:#0f766e;border-color:#bfe7e0}
+.fdock-per-btn:hover,.fdock-per-btn[aria-expanded="true"]{background:#0f766e;border-color:#0f766e;color:#fff}
+
+/* index 심화·Q&A: 펼쳤을 때 카드 머리가 본문 높이로 늘어나지 않게 */
+.adv-row .adv-card,.adv-row>.adv-toggle>summary{height:auto!important}
+.fdock>.to-top{right:auto;bottom:auto;left:auto;top:auto}
+
+/* 플로팅 독: TOP 자리를 처음부터 확보해 목차·교시 버튼이 움직이지 않게 */
+.fdock .to-top{display:flex!important;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .25s,visibility .25s,background .2s}
+.fdock .to-top.is-show{visibility:visible;opacity:1;pointer-events:auto}
+
+/* index: Q&A 아래 링크 배너(패들렛 · 만족도 조사) */
+.link-banners{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:12px}
+.lb-card{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:18px;align-items:center;padding:18px 22px;border:1px solid #cfe0fb;border-radius:18px;background:linear-gradient(90deg,#eef4ff,#f8fbff);color:inherit;text-decoration:none;transition:transform .2s,box-shadow .2s,border-color .2s}
+.lb-card:hover{transform:translateY(-2px);border-color:#1f6fe5;box-shadow:0 12px 26px rgba(31,111,229,.12)}
+.lb-ic{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#1f6fe5,#14b8a6)}
+.lb-ic svg{width:28px;height:28px}
+.lb-body{display:flex;flex-direction:column;gap:4px;min-width:0}
+.lb-badge{align-self:flex-start;font-size:12.5px;font-weight:800;color:#fff;padding:3px 10px;border-radius:999px;background:linear-gradient(135deg,#1f6fe5,#14b8a6)}
+.lb-body b{font-size:18px;font-weight:800;color:#0b2556;line-height:1.4}
+.lb-body small{font-size:14.5px;color:#5b6475;line-height:1.55}
+.lb-cta{display:inline-flex;align-items:center;gap:6px;padding:11px 18px;border-radius:999px;background:#14224a;color:#fff;font-size:15px;font-weight:700;white-space:nowrap}
+.lb-cta svg{width:15px;height:15px}
+.lb-survey{border-color:#fde2c7;background:linear-gradient(90deg,#fff7ed,#fffbf5)}
+.lb-survey:hover{border-color:#f97316;box-shadow:0 12px 26px rgba(249,115,22,.14)}
+.lb-survey .lb-ic,.lb-survey .lb-badge{background:linear-gradient(135deg,#f97316,#e11d48)}
+.lb-survey .lb-body b{color:#9a3412}
+.lb-survey .lb-cta{background:#c2410c}
+@media (max-width:760px){.lb-card{grid-template-columns:48px minmax(0,1fr)}.lb-ic{width:48px;height:48px}.lb-cta{grid-column:1/-1;justify-content:center}}
+
+/* 푸터: 저작권 한 줄, 우측 정렬 */
+.footer-inner.footer-copy{justify-content:flex-end}
+.footer-copy p{margin:0;font-size:13px;letter-spacing:.04em;color:rgba(255,255,255,.62);text-align:right}
+.footer:has(.footer-copy){padding:28px 0}
+
+/* 만족도 조사 배너: QR 자리 + 링크 버튼 */
+.lb-card.lb-survey{grid-template-columns:56px minmax(0,1fr) 112px auto}
+.lb-card.lb-survey:hover{transform:none}
+.lb-qr{width:112px;height:112px;border-radius:14px;border:2px dashed #f5b98a;background:#fff;display:grid;place-items:center;overflow:hidden}
+.lb-qr span{font-size:15px;font-weight:800;letter-spacing:.08em;color:#f5a46a}
+.lb-qr img{width:100%;height:100%;object-fit:contain;display:block}
+.lb-survey a.lb-cta{text-decoration:none}
+.lb-survey a.lb-cta:hover{background:#9a3412}
+@media (max-width:760px){.lb-card.lb-survey{grid-template-columns:48px minmax(0,1fr)}.lb-survey .lb-qr{grid-column:1/-1;justify-self:center}}
+.fdock-setup span{background:linear-gradient(135deg,#0f766e,#14b8a6)!important}
+
+/* 실습 자료 키트 폴더 구조 */
+.class-prep .kit-tree{margin-top:20px;padding:18px 22px;border:1px solid var(--line);border-radius:14px;background:var(--bg-soft);overflow-x:auto}
+.class-prep .kit-tree pre{margin:0;font-family:var(--mono);font-size:14px;line-height:1.95;color:var(--ink-900)}
+.class-prep .kit-tree .kt-name{display:inline-block;min-width:11em;font-weight:600}
+.class-prep .kit-tree .kt-top{font-weight:700;margin-right:10px}
+.class-prep .kit-tree .kt-note{color:var(--ink-500,#6b7280)}
+.class-prep .kit-tree .kt-ai,.class-prep .kit-tree .kt-ai+.kt-note{color:#0b6b5f}
+.class-prep .kit-tree .kt-local,.class-prep .kit-tree .kt-local+.kt-note{color:#b42318}
+.class-prep .kit-tree+.kit-sub{margin-top:24px}
+.class-prep .kit-tree .kt-pre{display:inline-block;white-space:pre;color:var(--ink-400,#9aa3af)}.class-prep .kit-tree .kt-pre.d1{width:2.2em}.class-prep .kit-tree .kt-pre.d2{width:4.4em}
+.pf-head p.pf-note{margin-top:8px!important;font-size:11px!important;line-height:1.6;color:#8b939e!important}
+.lb-card.lb-survey{grid-template-columns:160px minmax(0,1fr) 112px auto}
+.lb-survey .lb-thumb{width:160px;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:12px;display:block}
+@media (max-width:860px){.lb-card.lb-survey{grid-template-columns:minmax(0,1fr)}.lb-survey .lb-thumb{width:100%}.lb-survey .lb-qr{justify-self:center}}
+.lb-card.lb-survey{padding:14px 22px 14px 18px}
+.lesson-acc > .link-banners{margin-top:-2px}
+.cur-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.cur-tags span{display:inline-block;padding:3px 9px;border-radius:999px;background:#eef3fb;color:#3b5b8a;font-size:12.5px;font-weight:600;line-height:1.5}
+.cur-card .cur-cta{background:var(--grad-light)!important;border:0!important;color:#fff!important;gap:6px}
+.cur-card .cur-cta:hover{filter:brightness(1.08);box-shadow:0 8px 18px rgba(20,120,180,.25)}
+.cur-card .cur-cta .cta-ic{width:17px;height:17px;flex:none}
+.lb-survey .lb-badge{font-size:13px!important;padding:4px 11px!important;font-weight:700!important;line-height:21.45px!important}
+/* 수업 들어가기 버튼: 1→4교시로 갈수록 진하게 */
+.cur-cards .cur-card:nth-child(1) .cur-cta{background:linear-gradient(90deg,#4a84d4 0%,#3aa0c8 50%,#3cbcb4 100%)!important}
+.cur-cards .cur-card:nth-child(2) .cur-cta{background:linear-gradient(90deg,#2d68bf 0%,#2189b9 50%,#1fadaa 100%)!important}
+.cur-cards .cur-card:nth-child(3) .cur-cta{background:linear-gradient(90deg,#1a4fa3 0%,#1478b4 50%,#14a3a0 100%)!important}
+.cur-cards .cur-card:nth-child(4) .cur-cta{background:linear-gradient(90deg,#123a7d 0%,#0f5e8e 50%,#0e807e 100%)!important}
+.adv-card .adv-badge,.lb-survey .lb-badge{display:inline-flex!important;justify-content:center;width:85px!important;box-sizing:border-box}
+/* 수업 들어가기 버튼 단계 대비 강화 */
+.cur-cards .cur-card:nth-child(1) .cur-cta{background:linear-gradient(90deg,#5b9cf2 0%,#42b4e3 50%,#3fcabd 100%)!important}
+.cur-cards .cur-card:nth-child(2) .cur-cta{background:linear-gradient(90deg,#2f6fd6 0%,#1e8fc6 50%,#17aaa6 100%)!important}
+.cur-cards .cur-card:nth-child(3) .cur-cta{background:linear-gradient(90deg,#1a4596 0%,#155f97 50%,#11807e 100%)!important}
+.cur-cards .cur-card:nth-child(4) .cur-cta{background:linear-gradient(90deg,#0a1d48 0%,#0b3558 50%,#0a4f52 100%)!important}
+.cur-cards .cur-card:nth-child(1) .cur-cta{text-shadow:0 1px 2px rgba(10,40,90,.25)}
+/* 교육 심화·Q&A·만족도 조사: 뱃지 옆 제목, 다음 줄 안내 */
+.adv-card .adv-body,.lb-survey .lb-body{display:flex!important;flex-wrap:wrap;align-items:center;column-gap:10px;row-gap:6px}
+.adv-card .adv-body>.cur-reqs{margin:0!important;flex:none}
+.adv-card .adv-body>b,.lb-survey .lb-body>b{margin:0!important;flex:1 1 auto;min-width:0}
+.adv-card .adv-body>.adv-desc,.lb-survey .lb-body>small{flex:0 0 100%;margin:0!important}
+.lb-survey .lb-body>.lb-badge{margin:0!important;flex:none}
+.adv-card .adv-body,.lb-survey .lb-body{flex-direction:row!important;justify-content:flex-start!important;align-items:center!important;text-align:left!important}
+.cur-cards .cur-card:nth-child(4) .cur-cta{background:linear-gradient(90deg,#0a1d48 0%,#0d4670 55%,#139c98 100%)!important}
+.lb-survey a.lb-cta{width:48px;height:48px;padding:0!important;border-radius:50%!important;display:grid!important;place-items:center;background:linear-gradient(135deg,#f97316,#e11d48)!important;color:#fff;gap:0}
+.lb-survey a.lb-cta svg{width:20px;height:20px;margin:0}
+.lb-survey a.lb-cta:hover{filter:brightness(1.08)}
+.lb-card.lb-survey{grid-template-columns:160px minmax(0,1fr) 112px 48px}
+@media (max-width:860px){.lb-survey a.lb-cta{justify-self:center}}
+.lb-card.lb-survey{padding-right:24px}
+/* 1~4교시 썸네일 모션: 빛이 사선으로 흐르는 효과 */
+.cur-card .cur-img{position:relative;overflow:hidden}
+.cur-card .cur-img::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(115deg,transparent 0%,transparent 34%,rgba(255,255,255,.18) 42%,rgba(255,255,255,.75) 50%,rgba(255,255,255,.18) 58%,transparent 66%,transparent 100%);
+  background-size:250% 100%;background-repeat:no-repeat;background-position:150% 0;mix-blend-mode:screen;
+  animation:curShine 6s ease-in-out infinite}
+.cur-cards .cur-card:nth-child(2) .cur-img::after{animation-delay:1.5s}
+.cur-cards .cur-card:nth-child(3) .cur-img::after{animation-delay:3s}
+.cur-cards .cur-card:nth-child(4) .cur-img::after{animation-delay:4.5s}
+@keyframes curShine{0%{background-position:150% 0}45%,100%{background-position:-60% 0}}
+.cur-card .cur-img .cur-badge{z-index:2}
+.cur-card:hover .cur-img::after{animation-duration:2.2s}
+@media (prefers-reduced-motion:reduce){.cur-card .cur-img::after{animation:none;opacity:0}}
+
+/* 메인 출석 체크 · 만족도 조사 나란히 2개 */
+.lb-attend{border-color:#cfe0fb!important;background:linear-gradient(90deg,#eef4ff,#f8fbff)!important}
+.lb-attend:hover{border-color:#1f6fe5!important;box-shadow:0 12px 26px rgba(31,111,229,.12)!important}
+.lb-attend .lb-badge{background:linear-gradient(135deg,#1f6fe5,#14b8a6)!important}
+.lb-attend .lb-body b{color:#0b2556!important}
+.lb-attend .lb-qr{border-color:#a9c6f5}
+.lb-attend .lb-qr span{color:#6f9be0}
+.lb-attend a.lb-cta{background:linear-gradient(135deg,#1f6fe5,#14b8a6)!important}
+.lb-thumb-empty{display:grid!important;place-items:center;border:2px dashed #a9c6f5;background:#fff;box-sizing:border-box}
+.lb-thumb-empty span{font-size:13px;font-weight:700;color:#6f9be0}
+@media (min-width:861px){
+.link-banners.lb-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.link-banners.lb-two .lb-card.lb-survey{grid-template-columns:112px minmax(0,1fr) 88px;grid-template-areas:"thumb body qr" "thumb body cta";gap:8px 14px;padding:14px 16px!important;align-items:center}
+.link-banners.lb-two .lb-thumb{grid-area:thumb;width:112px}
+.link-banners.lb-two .lb-body{grid-area:body}
+.link-banners.lb-two .lb-qr{grid-area:qr;width:88px;height:88px}
+.link-banners.lb-two a.lb-cta{grid-area:cta;justify-self:center;width:40px;height:40px}
+.link-banners.lb-two .lb-body b{font-size:16.5px}
+.link-banners.lb-two .lb-body small{font-size:13.5px}
+}
+@media (max-width:860px){
+.link-banners.lb-two{grid-template-columns:minmax(0,1fr)}
+.lb-card.lb-survey{grid-template-columns:minmax(0,1fr) 88px;grid-template-areas:"thumb thumb" "body qr" "body cta";gap:10px 14px;padding:14px 16px!important;align-items:center}
+.lb-card.lb-survey .lb-thumb{grid-area:thumb;width:100%}
+.lb-card.lb-survey .lb-body{grid-area:body}
+.lb-card.lb-survey .lb-qr{grid-area:qr;width:88px;height:88px;justify-self:center}
+.lb-card.lb-survey a.lb-cta{grid-area:cta;justify-self:center;width:40px;height:40px}
+}
+/* 출석 체크 카드: 썸네일과 같은 보라 톤 */
+.lb-attend{border-color:#ddd0fb!important;background:linear-gradient(90deg,#f5f0ff,#fbf9ff)!important}
+.lb-attend:hover{border-color:#7c3aed!important;box-shadow:0 12px 26px rgba(124,58,237,.14)!important}
+.lb-attend .lb-badge,.lb-attend a.lb-cta{background:linear-gradient(135deg,#7c3aed,#a855f7)!important}
+.lb-attend .lb-body b{color:#4c1d95!important}
+.lb-attend .lb-qr{border-color:#c4b0f5}
+.lb-attend .lb-qr span{color:#9b7be6}
+/* 출석·만족도 썸네일: 교육 심화·Q&A와 같은 160px(16:9) */
+@media (min-width:861px){
+.link-banners.lb-two .lb-card.lb-survey{grid-template-columns:160px minmax(0,1fr) 88px}
+.link-banners.lb-two .lb-thumb{width:160px;height:auto;aspect-ratio:16/9;object-fit:cover}
+}
+/* 출석·만족도: QR과 바로가기 버튼 나란히 */
+@media (min-width:861px){
+.link-banners.lb-two .lb-card.lb-survey{grid-template-columns:160px minmax(0,1fr) 88px 40px;grid-template-areas:"thumb body qr cta";gap:14px}
+}
+@media (max-width:860px){
+.lb-card.lb-survey{grid-template-columns:minmax(0,1fr) 88px 40px;grid-template-areas:"thumb thumb thumb" "body qr cta"}
+}
+/* 출석·만족도: 히어로와 강의교안 사이 */
+.link-banners.lb-top{margin:0 0 clamp(28px,3vw,40px)}
+#curriculum{padding-top:clamp(32px,4vw,56px)}
+/* 출석·만족도: [잠깐!] 준비 토글 바로 아래 */
+.link-banners.lb-after-prep{margin:12px 0 0}
+.link-banners.lb-after-prep{margin:12px 0 16px}

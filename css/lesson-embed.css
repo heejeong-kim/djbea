@@ -374,7 +374,7 @@
 .lesson-scope .ba-arrow{align-self:center;font-size:20px;color:var(--ink-500)}
 .lesson-scope .check-points{display:grid;gap:6px;margin-top:6px}
 .lesson-scope .check-points li{position:relative;padding-left:22px;font-size:15px;color:var(--ink-700)}
-.lesson-scope .check-points li::before{content:"?";position:absolute;left:0;top:2px;width:16px;height:16px;border-radius:50%;background:var(--blue-100);color:var(--blue-600);font-size:14px;line-height:16px;text-align:center;font-weight:700}
+.lesson-scope .check-points li::before{content:"";position:absolute;left:0;top:2px;width:16px;height:16px;border-radius:50%;background:var(--blue-100);color:var(--blue-600);font-size:14px;line-height:16px;text-align:center;font-weight:700}
 .lesson-scope .challenge{display:grid;gap:12px;margin-top:16px}
 .lesson-scope .ch{border:1px solid var(--line);border-radius:var(--radius-md);padding:16px;background:#fff;min-width:0}
 .lesson-scope .ch-q{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -1422,3 +1422,355 @@
 /* 1교시 정리: 2열 × 2행 */
 .lesson-scope #l1-wrap > .takeaways{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:560px){.lesson-scope #l1-wrap > .takeaways{grid-template-columns:1fr}}
+
+/* 진행 순서·방식·파일 관리 영역: 실선 테두리와 불필요한 여백 제거 */
+.lesson-scope section.block[id$="-goal"]{border:0 !important;padding:0 !important;background:none;box-shadow:none;margin-top:0}
+.lesson-scope section.block[id$="-goal"] .callout.file-management-guide{margin-top:0}
+
+/* PART(과정) 머리: 대주제(h2)보다 상위로 보이게 — 전 교시 공통 */
+.period-acc .acc-item>summary{background:linear-gradient(90deg,#eef4ff,#f3fbf9);border-left:6px solid #1f6fe5;padding:22px 24px}
+.period-acc .acc-title b{font-size:clamp(26px,2.7vw,38px);font-weight:800;letter-spacing:-.03em;line-height:1.25;background:linear-gradient(90deg,#0b2556,#1f6fe5);-webkit-background-clip:text;background-clip:text;color:transparent}
+.period-acc .acc-head .acc-no{font-size:15px;font-weight:800;padding:6px 14px;color:#fff;background:linear-gradient(135deg,#1f6fe5,#14b8a6)}
+
+/* 블릿 통일: 화살표(→) 대신 동그라미 — 전 교시 공통 */
+.lesson-scope .lvx-result p::before,.lesson-scope .lvx-res::before{content:"";width:6px;height:6px;border-radius:50%;background:#0b8a7c;top:.68em}
+
+/* 카드형 흐름(pf-flow) — 전 교시 공통 */
+.lesson-scope .pf-h{margin:22px 0 10px;font-size:16px;font-weight:800;color:var(--ink-900)}
+.lesson-scope .pf-flow{list-style:none;margin:0;padding:0;display:grid;gap:12px;counter-reset:none}
+.lesson-scope .pf-era{grid-template-columns:repeat(3,minmax(0,1fr))}
+.lesson-scope .pf-steps{grid-template-columns:repeat(5,minmax(0,1fr))}
+.lesson-scope .pf-flow>li{position:relative;display:flex;flex-direction:column;gap:6px;padding:16px;border:1px solid #d6e4fb;border-radius:14px;background:#fff}
+.lesson-scope .pf-flow>li:not(:last-child)::after{content:"";position:absolute;right:-9px;top:50%;width:6px;height:6px;border-radius:50%;background:#1f6fe5;transform:translateY(-50%);box-shadow:0 0 0 3px #fff}
+.lesson-scope .pf-flow b{font-size:16px;font-weight:800;color:var(--ink-900);line-height:1.4}
+.lesson-scope .pf-flow p{margin:0;font-size:14px;line-height:1.6;color:var(--ink-700)}
+.lesson-scope .pf-tag{align-self:flex-start;font-size:12px;font-weight:800;color:#1d4ed8;background:#eef4ff;border-radius:999px;padding:2px 10px}
+/* 시대 카드: 과거(회색) → 현재(가장 진하게) */
+.lesson-scope .pf-era>li:nth-child(1){background:#f6f7f8;border-color:#e3e6ea}
+.lesson-scope .pf-era>li:nth-child(1) b,.lesson-scope .pf-era>li:nth-child(1) p{color:#8a94a3}
+.lesson-scope .pf-era>li:nth-child(1) .pf-tag{color:#6b7280;background:#e9ecef}
+.lesson-scope .pf-era>li:nth-child(2){background:#eef4ff;border-color:#bcd3f7}
+.lesson-scope .pf-era>li:nth-child(2) .pf-tag{color:#fff;background:#5b8def}
+.lesson-scope .pf-era>li:nth-child(3){background:linear-gradient(135deg,#0b2556,#123272);border-color:#0b2556;box-shadow:0 10px 24px rgba(11,37,86,.22)}
+.lesson-scope .pf-era>li:nth-child(3) b{color:#fff}
+.lesson-scope .pf-era>li:nth-child(3) p{color:rgba(255,255,255,.85)}
+.lesson-scope .pf-era>li:nth-child(3) .pf-tag{color:#0b2556;background:#5eead4}
+.lesson-scope .pf-no{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;color:#fff;background:linear-gradient(135deg,#1f6fe5,#14b8a6)}
+.lesson-scope .pf-key{font-size:12px;font-weight:800;color:#0b8a7c}
+.lesson-scope .pf-steps code{margin-top:auto;padding:8px 10px;border-radius:8px;background:#f6f7f8;font-size:12.5px;line-height:1.5;color:var(--ink-900);white-space:normal;word-break:keep-all}
+@media (max-width:1100px){.lesson-scope .pf-steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:860px){.lesson-scope .pf-era,.lesson-scope .pf-steps{grid-template-columns:minmax(0,1fr)}.lesson-scope .pf-flow>li:not(:last-child)::after{right:auto;left:50%;top:auto;bottom:-9px;transform:translateX(-50%)}}
+.lesson-scope .pf-top{display:flex;align-items:center;gap:8px}
+.lesson-scope .pf-top .pf-key{font-size:14px}
+/* 예시 회색 박스: 높이·위치 통일 (최대 2줄 기준, 카드 하단 정렬) */
+.lesson-scope .pf-steps code{display:flex;align-items:center;min-height:calc(2 * 1.5em + 16px);box-sizing:border-box}
+
+/* ===== 강의교안 패턴 v2 (전 교시 공통) ===== */
+/* 1) PART: 토글 없이 항상 펼침 */
+.period-acc .acc-item>summary{cursor:default;pointer-events:none}
+.period-acc .acc-item>summary .acc-ic{display:none!important}
+/* 2) 목차: 본문 옆 칸을 없애고, 아이콘을 TOP 버튼 바로 위에 고정 */
+.lesson-scope .l-layout,.lesson-scope .l-layout.toc-closed{grid-template-columns:minmax(0,1fr)!important}
+.lesson-scope .l-layout>.toc{display:none;position:fixed!important;top:auto!important;left:auto!important;right:clamp(16px,2.4vw,40px);bottom:calc(clamp(16px,2.4vw,40px) + 68px);z-index:59;width:min(340px,calc(100vw - 32px));height:auto!important;margin:0!important}
+.lesson-scope .l-layout>.toc.is-here{display:block}
+.lesson-scope .l-layout>.toc.is-closed{width:56px;pointer-events:none}
+.lesson-scope .l-layout>.toc.is-closed .toc-top{justify-content:center}
+.lesson-scope .l-layout>.toc.is-closed .toc-toggle{width:48px;height:48px;pointer-events:auto}
+.lesson-scope .l-layout>.toc .toc-panel{max-height:min(60vh,520px)}
+/* 3) 대주제(1, 2, 3) 사이는 굵은 구분선, 소주제(x-x) 사이는 가는 구분선 */
+.period-acc .acc-body{background:#fff}
+.period-acc .l-main{gap:0!important}
+.period-acc .l-main>.block:not([id$="-goal"]){background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:clamp(32px,3.4vw,48px) 0!important;margin:0!important}
+.period-acc .l-main>.block+.block:not([id$="-goal"]){border-top:3px solid #2dd4bf!important}
+.period-acc .l-main>.block[id$="-goal"]{padding:clamp(16px,2vw,24px) 0 0!important}
+.period-acc .block .sub+.sub{margin-top:clamp(28px,3vw,40px)!important;padding-top:clamp(28px,3vw,40px)!important;border-top:1px solid #e3e6ea}
+
+/* 실습이 어느 소주제의 실습인지 표시 */
+.lesson-scope .lab-for{display:inline-block;margin-right:8px;padding:2px 9px;border-radius:999px;background:#17191c;color:#fff;font-size:12.5px;font-weight:800;vertical-align:2px}
+.lesson-scope .sub>.lab{margin-top:20px}
+/* 완료 확인: 단계 번호(검은 원 32px)와 같은 세로 줄에 맞춤 — 전 교시 공통 */
+.lesson-scope .lab>p.lesson-completion{position:relative;display:block;margin:4px clamp(18px,2vw,26px) 12px;padding:0 0 0 42px;background:none;border:0;border-radius:0}
+.lesson-scope .lab>p.lesson-completion>.lesson-completion-icon{position:absolute;left:0;top:50%;transform:translateY(-50%);width:32px;height:32px;margin:0;background:#0f9f8a;font-size:15px}
+.lesson-scope .lab>p.lesson-completion>.lesson-completion-icon+span{display:block;padding:12px 14px;border-radius:8px;background:#eaf8f4}
+@media (max-width:560px){.lesson-scope .lab>p.lesson-completion{margin-left:14px;margin-right:14px}}
+.period-acc .l-main>.block[id$="-goal"]+.block{border-top:0!important;padding-top:clamp(16px,2vw,24px)!important}
+
+/* 실습결과물: 체크 아이콘·단계 번호와 같은 세로 줄, 한 줄 정리 — 전 교시 공통 */
+.lesson-scope .lab>.practice-output{align-items:center;gap:10px;padding:14px clamp(18px,2vw,26px) 16px}
+.lesson-scope .po-line{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.lesson-scope .po-line>span{font-weight:700;color:#08796d}
+@media (max-width:560px){.lesson-scope .lab>.practice-output{padding-left:14px;padding-right:14px}}
+/* 실습결과물: 검정 표기 */
+.lesson-scope .lab>.practice-output,.lesson-scope .lab>.practice-output b,.lesson-scope .po-line>span{color:#17191c}
+.lesson-scope .lab>.practice-output .practice-output-icon{background:#17191c}
+/* 블릿 통일: 물음표(?) 블릿 → 동그라미 — 전 교시 공통 */
+.lesson-scope .check-points li::before{content:""!important;width:6px!important;height:6px!important;top:calc(.85em - 3px)!important;left:5px!important;border-radius:50%;background:#0b8a7c!important;font-size:0!important}
+/* 완료 확인: 실습 밖(설정 단계·소주제)에서도 왼쪽 띠 없이, 청록 체크 아이콘으로 통일 */
+.lesson-scope p.lesson-completion{border-left:0!important}
+.lesson-scope .lesson-completion-icon{background:#0f9f8a!important}
+/* 글꼴 통일: 지정 없는 code도 IBM Plex 계열로, 1-3 예시 문장은 본문 글꼴 */
+code{font-family:var(--prompt-mono)}
+.lesson-scope .pf-steps code{font-family:var(--font)}
+.lesson-scope .pf-cap{margin:-4px 0 12px;font-size:14px;line-height:1.6;color:var(--ink-700)}
+/* 요소 카드는 순서가 아니므로 카드 사이 연결점 없음 */
+.lesson-scope .pf-steps>li::after{display:none!important}
+/* 제목 아래 하위 설명: 작은 동그라미 블릿으로 위계 표시 — 전 교시 공통 */
+.lesson-scope .sub-bullets{list-style:none;margin:-2px 0 14px;padding:0 0 0 14px;display:grid;gap:4px}
+.lesson-scope .sub-bullets li{position:relative;padding-left:12px;font-size:14px;line-height:1.6;color:var(--ink-700)}
+.lesson-scope .sub-bullets li::before{content:"";position:absolute;left:0;top:calc(.8em - 2px);width:4px;height:4px;border-radius:50%;background:var(--ink-500)}
+/* 번호(①②③)가 있는 목록은 블릿 없이 번호만 */
+.lesson-scope .check-points.is-numbered li{padding-left:0!important}
+.lesson-scope .check-points.is-numbered li::before{display:none!important}
+/* 동그라미 블릿: 첫 줄 가운데에 정렬, 들여쓰기 통일 */
+.lesson-scope .check-points li{padding-left:16px!important}
+.lesson-scope .check-points li::before{left:0!important;top:9px!important;top:calc(.5lh - 3px)!important}
+.lesson-scope .check-points li::before{font-size:inherit!important;line-height:1!important;top:calc(.8em - 3px)!important}
+/* 소주제 안 작은 제목(mini-title): 첫 요소일 때 위 여백 줄이고, 바로 뒤 박스·목록과 간격 통일 */
+.lesson-scope .sub>h3+.mini-title{margin-top:14px}
+.lesson-scope .mini-title+.trend-box,.lesson-scope .mini-title+.tbl,.lesson-scope .mini-title+.pf-flow,.lesson-scope .mini-title+.sub-bullets{margin-top:10px}
+.lesson-scope .mini-title+.sub-bullets{margin-bottom:12px}
+.lesson-scope .mini-title>small{margin-left:10px}
+/* 채팅 vs 에이전트 비교 카드 */
+.lesson-scope .ag-vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}
+.lesson-scope .ag-card{display:flex;flex-direction:column;gap:6px;padding:16px;border:1px solid #d6e4fb;border-radius:14px;background:#fff}
+.lesson-scope .ag-card b{font-size:16px;font-weight:800;color:var(--ink-900)}
+.lesson-scope .ag-card p{margin:0;font-size:14px;line-height:1.6;color:var(--ink-700)}
+.lesson-scope .ag-card.is-agent{background:linear-gradient(135deg,#0b2556,#123272);border-color:#0b2556}
+.lesson-scope .ag-card.is-agent b{color:#fff}
+.lesson-scope .ag-card.is-agent p{color:rgba(255,255,255,.85)}
+.lesson-scope .ag-card.is-agent .pf-tag{color:#0b2556;background:#5eead4}
+.lesson-scope .ag-vs+.tbl{margin-top:14px}
+.lesson-scope .sub .tbl+.check-points{margin-top:14px}
+@media (max-width:760px){.lesson-scope .ag-vs{grid-template-columns:minmax(0,1fr)}}
+/* 밝은 바탕 프롬프트 박스의 { } 표시가 보이도록 */
+.lesson-scope .prompt-box.is-bad pre mark{background:#fde68a;color:#7c2d12;border-radius:4px;padding:0 4px}
+/* 채팅 카드: 이전 방식처럼 회색 */
+.lesson-scope .ag-card:not(.is-agent){background:#f6f7f8;border-color:#e3e6ea}
+.lesson-scope .ag-card:not(.is-agent) b,.lesson-scope .ag-card:not(.is-agent) p{color:#8a94a3}
+.lesson-scope .ag-card:not(.is-agent) .pf-tag{color:#6b7280;background:#e9ecef}
+/* ③ 에이전트 표: '에이전트 기능' 열 한 줄 */
+@media (min-width:769px){.lesson-scope .ag-vs+.tbl th:nth-child(2),.lesson-scope .ag-vs+.tbl td:nth-child(2){white-space:nowrap}}
+/* ③ 에이전트 표: 할 수 있는 일·안전장치 한 칸 */
+.lesson-scope .ag-tbl .ag-l{display:inline-block;margin-right:8px;padding:1px 8px;border-radius:999px;background:#eef4ff;color:#1d4ed8;font-size:12px;font-weight:800;vertical-align:1px}
+.lesson-scope .ag-tbl td br+.ag-l{margin-top:6px}
+.lesson-scope .ag-tbl td:nth-child(3){line-height:1.9}
+.lesson-scope .pf-flow+.sub-bullets{margin-top:14px}
+/* 비교 카드 삭제 후: 에이전트 표 기준으로 규칙 재지정 */
+@media (min-width:769px){.lesson-scope .ag-tbl th:nth-child(2),.lesson-scope .ag-tbl td:nth-child(2){white-space:nowrap}}
+.lesson-scope .sub-bullets+.ag-tbl{margin-top:12px}
+.lesson-scope .pf-flow+.ag-tbl{margin-top:14px}
+/* 실습 세로 그리드 통일: 단계 번호·체크·결과물 아이콘 열 / 본문 열(번호+46px) */
+.lesson-scope .lab>.baseline-check{margin:4px clamp(18px,2vw,26px) 12px calc(clamp(18px,2vw,26px) + 46px)!important}
+.lesson-scope .lab>p.lesson-completion{padding-left:46px!important}
+.lesson-scope .lab>.practice-output{gap:14px!important}
+@media (max-width:560px){.lesson-scope .lab>.baseline-check{margin-left:60px!important;margin-right:14px!important}}
+.lesson-scope .sub>h3+.sub-bullets{margin-top:6px}
+/* 실습 키트 파일 위치: 본문과 다른 색으로 */
+.lesson-scope b.kit-path{color:#0b7a6e;font-weight:700;background:#e6f6f3;border-radius:6px;padding:1px 6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+/* 소주제 제목 바로 아래 하위 블릿: 본문 목록과 같은 글자 크기, ①·② 글자 시작선에 블릿 정렬 */
+.lesson-scope .sub>h3+.sub-bullets{padding-left:1.25em;font-size:15px}
+.lesson-scope .sub>h3+.sub-bullets li{font-size:15px;line-height:1.65;color:var(--ink-700)}
+/* 3-1 비교표: 일반 채팅(회색) · 프로젝트(파랑) · Work(남색) 열을 색으로 구분 */
+.lesson-scope .cmp3 thead th:nth-child(2){background:#6b7280}
+.lesson-scope .cmp3 thead th:nth-child(3){background:#1f6fe5}
+.lesson-scope .cmp3 thead th:nth-child(4){background:#0b2556}
+.lesson-scope .cmp3 tbody td:nth-child(2){background:#f6f7f8!important;color:#6b7280}
+.lesson-scope .cmp3 tbody td:nth-child(3){background:#eef4ff!important;color:var(--ink-900)}
+.lesson-scope .cmp3 tbody td:nth-child(4){background:#e6eefb!important;color:#0b2556}
+.lesson-scope .cmp3 tbody td:nth-child(4) b{color:#0b2556}
+@media (max-width:768px){
+  .lesson-scope .cmp3 tbody td:nth-child(2)::before{color:#6b7280}
+  .lesson-scope .cmp3 tbody td:nth-child(3)::before{color:#1f6fe5}
+  .lesson-scope .cmp3 tbody td:nth-child(4)::before{color:#0b2556}
+}
+/* 안내 박스: 바탕을 더 밝게 — 전 교시 공통 */
+.lesson-scope .callout-info,.lesson-scope .callout-warn{background:#fbfcfd!important;border-color:#e8ebef!important}
+
+/* 안내 박스(callout-info 기본형): 연한 민트 배경 — 전 교시 공통 */
+.lesson-scope .callout.callout-info:not(.file-management-guide):not(.chat-rule-tip){background:#ecfaf6!important;border-color:#c6ece1!important}
+.lesson-scope [id$="-goal"] .callout.callout-info:not(.file-management-guide):not(.chat-rule-tip){background:transparent!important;border-color:#9aa1aa!important}
+
+/* 실습 폴더 트리: 설명(←) 정렬 */
+.lesson-scope .project-file-tree .ft-name{display:inline-block;min-width:11.5em}
+.lesson-scope .project-file-tree .ft-note{color:var(--ink-500,#6b7280)}
+
+/* 실습 단계 번호(검정 동그라미): 크기 축소 32→28px */
+.lesson-scope .step::before{width:28px;height:28px;font-size:14px;top:1px}
+.lesson-scope .step:not(:last-child)::after{left:13px;top:35px}
+
+/* 실습 영역 단계 목록(setup) 번호: 실습 단계와 같은 28px 검정 동그라미 */
+.lesson-scope .setup > li::before{width:28px;height:28px;border-radius:50%;font-size:14px;top:13px}
+
+/* 참고용 토글(기본 닫힘) — 표·프롬프트를 담는 넓은 본문 */
+.lesson-scope .toggle.tref summary{background:#f6f8fb;color:#3a3f45}
+.lesson-scope .toggle.tref .tg-body{padding:4px 18px 18px}
+.lesson-scope .toggle.tref .tg-body > .tbl:first-child{margin-top:14px}
+
+/* [참고] 소단원 토글 — 제목 자체가 토글, 참고 라벨은 앰버 컬러 */
+.lesson-scope .sub-ref > .toggle.ref-sub{margin-top:0}
+.lesson-scope .toggle.ref-sub > summary{font-size:17px;font-weight:700;color:var(--ink-900);background:#fffaf0}
+.lesson-scope .toggle.ref-sub .ref-tag{flex:none;display:inline-block;margin-right:10px;padding:2px 10px;border-radius:999px;background:#fef3c7;border:1px solid #f5d48a;color:#b45309;font-size:13px;font-weight:700;line-height:1.6}
+.lesson-scope .toggle.ref-sub[open] > summary{border-bottom:1px solid var(--line)}
+.lesson-scope .toggle.ref-sub > summary{justify-content:flex-start;gap:10px}
+.lesson-scope .toggle.ref-sub > summary::after{margin-left:auto}
+.lesson-scope .toggle.ref-sub .ref-tag{margin-right:0}
+
+/* [참고] 토글로 끝나는 단원: 하단 여백 축소 — 공통 */
+.period-acc .l-main>.block:has(> .sub-ref:last-child){padding-bottom:clamp(8px,1vw,16px)!important}
+.lesson-scope .block > .sub-ref:last-child{margin-bottom:0}
+
+/* 표 공통: 핵심 열 강조(hl-c2/3/4) — 남색 머리 + 연한 파랑 칸 */
+.lesson-scope .tbl.hl-c2 thead th:nth-child(2){background:#0b2556}
+.lesson-scope .tbl.hl-c2 tbody td:nth-child(2){background:#e6eefb!important;color:#0b2556}
+@media (max-width:768px){.lesson-scope .tbl.hl-c2 tbody td:nth-child(2)::before{color:#0b2556}}
+.lesson-scope .tbl.hl-c3 thead th:nth-child(3){background:#0b2556}
+.lesson-scope .tbl.hl-c3 tbody td:nth-child(3){background:#e6eefb!important;color:#0b2556}
+@media (max-width:768px){.lesson-scope .tbl.hl-c3 tbody td:nth-child(3)::before{color:#0b2556}}
+.lesson-scope .tbl.hl-c4 thead th:nth-child(4){background:#0b2556}
+.lesson-scope .tbl.hl-c4 tbody td:nth-child(4){background:#e6eefb!important;color:#0b2556}
+@media (max-width:768px){.lesson-scope .tbl.hl-c4 tbody td:nth-child(4)::before{color:#0b2556}}
+.lesson-scope .ag-tbl.hl-c3 .ag-l{background:#fff}
+
+/* 체크리스트 항목 + 상황 예시(한 묶음) */
+.lesson-scope .check label span.ck-ex{display:block;margin-top:10px;padding-top:10px;border-top:1px dashed #d5dae1;font-size:13.5px;line-height:1.65;color:var(--ink-700)}
+.lesson-scope .check label span.ck-ex em{display:inline-block;margin-right:6px;padding:1px 8px;border-radius:999px;background:#fef3c7;color:#b45309;font-style:normal;font-size:12px;font-weight:700;vertical-align:1px}
+.lesson-scope .check label span.ck-ex strong{display:block;margin:4px 0 2px;color:var(--ink-900);font-weight:600}
+.lesson-scope .checklist+.tbl-note{margin-top:8px}
+
+/* 교시 전체 정리: PART 박스와 분리되는 독립 섹션 */
+.lesson-scope.period-wrap{margin-top:clamp(32px,4vw,56px)}
+
+/* 하단 이전·다음 내비게이션: 좌(이전·목록)=중립 회색, 우(다음)=브랜드 그라데이션 */
+nav.pg-nav a.pg-prev{background:#f6f7f8;border-color:#dfe3e8;color:#3a3f45}
+nav.pg-nav a.pg-prev small{color:#6b7280}
+nav.pg-nav a.pg-prev:hover{background:#eef0f2;border-color:#9aa1aa}
+nav.pg-nav a.pg-next{background:linear-gradient(135deg,#1f6fe5,#14b8a6);border-color:transparent;color:#fff;box-shadow:0 8px 18px rgba(31,111,229,.18)}
+nav.pg-nav a.pg-next small{color:rgba(255,255,255,.82)}
+nav.pg-nav a.pg-next:hover{border-color:transparent;filter:brightness(1.05);box-shadow:0 12px 24px rgba(31,111,229,.26)}
+
+/* 요청 방식의 변화 카드: 불릿 문장 색 (p 대신 sub-bullets를 쓰는 카드) */
+.lesson-scope .pf-era>li:nth-child(1) .sub-bullets li{color:#8a94a3}
+.lesson-scope .pf-era>li:nth-child(3) .sub-bullets li{color:rgba(255,255,255,.88)!important}
+.lesson-scope .pf-era>li:nth-child(3) .sub-bullets li::before{background:#5eead4!important}
+.lesson-scope .pf-era>li:nth-child(3) .sub-bullets li::marker{color:#5eead4}
+
+/* 교안 페이지: PART 안 목차는 우측 플로팅 '목차'로 대체 → 숨기고 본문 전체 폭 사용 */
+.period-acc .lesson-scope .toc{display:none!important}
+.period-acc .lesson-scope .l-layout,.period-acc .lesson-scope .l-layout.toc-closed{grid-template-columns:minmax(0,1fr)!important}
+
+/* 에이전트 화면 예시: ChatGPT · Claude · Gemini 3열 */
+.lesson-scope .agent-shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px;align-items:start}
+.lesson-scope .agent-shot{margin:0;min-width:0}
+.lesson-scope .agent-shot img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+.lesson-scope .agent-shot figcaption{margin-top:6px;font-size:13px;line-height:1.55;color:var(--ink-500)}
+.lesson-scope .agent-shot figcaption b{color:var(--ink-900)}
+@media (max-width:860px){.lesson-scope .agent-shots{grid-template-columns:minmax(0,1fr)}}
+/* 에이전트 화면 예시 4개: 2×2 */
+.lesson-scope .agent-shots{grid-template-columns:repeat(2,minmax(0,1fr))}
+.lesson-scope .agent-shot img{aspect-ratio:16/7;object-fit:cover;object-position:center}
+@media (max-width:860px){.lesson-scope .agent-shots{grid-template-columns:minmax(0,1fr)}}
+/* 캡션 줄 맞춤: 이미지 칸 높이 통일(잘림 없이 contain) */
+.lesson-scope .agent-shot img{aspect-ratio:16/7;object-fit:contain;background:#f6f8fb}
+/* 에이전트 화면 예시: 가로 4개 한 줄 */
+.lesson-scope .agent-shots{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.lesson-scope .agent-shot img{aspect-ratio:16/9}
+@media (max-width:1024px){.lesson-scope .agent-shots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.lesson-scope .agent-shots{grid-template-columns:minmax(0,1fr)}}
+
+/* 1교시: PART 밖 독립 섹션 '환경 세팅하기' */
+.lesson-scope .setup-chip{display:inline-block;margin-left:12px;padding:4px 12px;border-radius:999px;background:#e3f5f2;color:#0b6b5f;font-size:13px;font-weight:800;vertical-align:middle;-webkit-text-fill-color:#0b6b5f}
+.lesson-scope.period-setup .setup-block .sub+.sub{margin-top:clamp(28px,3vw,40px);padding-top:clamp(28px,3vw,40px);border-top:1px solid #e3e6ea}
+.lesson-scope.period-setup+.period-wrap{margin-top:clamp(20px,2.4vw,32px)}
+
+/* 실습 kit 폴더 트리: AI 연결 폴더 / 로컬 전용 폴더 구분 */
+.lesson-scope .project-file-tree .ft-name{min-width:15em}
+.lesson-scope .project-file-tree .ft-ai{color:#0b6b5f}
+.lesson-scope .project-file-tree .ft-local{color:#b42318}
+.lesson-scope .project-file-tree .ft-name{min-width:19em}
+.lesson-scope .project-file-tree .ft-note{margin-left:8px}
+
+/* 주의·안내 노티 강조 (callout-alert) */
+.lesson-scope .callout.callout-alert{display:flex;align-items:flex-start;gap:12px;background:#fff4e5!important;border:1px solid #fbd3a5!important;color:#4a2a0a!important;padding:16px 20px}
+.lesson-scope .callout.callout-alert b{color:#b45309!important;font-weight:800}
+.lesson-scope .callout.callout-alert .ca-ic{flex:0 0 22px;width:22px;height:22px;margin-top:1px;border-radius:50%;background:#f97316;color:#fff;font-size:14px;font-weight:900;line-height:22px;text-align:center;font-family:inherit}
+.lesson-scope .project-guide-add-source{overflow:visible}.lesson-scope .project-guide-add-source figcaption{white-space:nowrap;width:max-content;max-width:none}.lesson-scope .project-guide-add-source figcaption b{font-size:inherit}
+@media (max-width:640px){.lesson-scope .project-guide-add-source figcaption{white-space:normal;width:auto}}
+.lesson-scope .callout.callout-alert.part-notice{margin:0 0 clamp(20px,2.4vw,28px)}
+
+/* 무료·유료 프롬프트 좌우 비교 */
+.lesson-scope .prompt-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px;align-items:stretch}
+.lesson-scope .prompt-pair .prompt-box{margin-top:0;display:flex;flex-direction:column}
+.lesson-scope .prompt-pair .prompt-box pre{flex:1;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
+.lesson-scope .prompt-pair .pb-free .pb-title{color:#fdba74}
+.lesson-scope .prompt-pair .pb-paid .pb-title{color:#93c5fd}
+@media (max-width:860px){.lesson-scope .prompt-pair{grid-template-columns:minmax(0,1fr)}}
+.lesson-scope .prompt-pair .pb-head{gap:10px}
+.lesson-scope .prompt-pair .pb-free .pb-head{justify-content:flex-start}
+.lesson-scope .prompt-pair .pb-free .pb-title{flex:none}
+.lesson-scope .prompt-pair .pb-attach{flex:1;min-width:0;font-size:11.5px;font-weight:500;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
+.lesson-scope .prompt-pair .pb-free .copy-btn{margin-left:auto;flex:none}
+.lesson-scope .prompt-pair .pb-head{flex-wrap:nowrap}
+.lesson-scope .prompt-pair .pb-attach{font-size:11px;letter-spacing:-.02em}
+
+/* 완료 확인 옆 AI 결과 예시 툴팁 */
+.lesson-scope .sub:has(> .result-pop){position:relative}
+.lesson-scope .result-tip-btn{display:inline-flex;align-items:center;gap:4px;margin:0 2px 0 8px;padding:2px 9px 2px 7px;border:1px solid #9fd8cc;border-radius:999px;background:#fff;color:#0b6b5f;font:inherit;font-size:12.5px;font-weight:700;line-height:1.6;cursor:pointer;vertical-align:middle}
+.lesson-scope .result-tip-btn svg{width:14px;height:14px}
+.lesson-scope .result-tip-btn:hover,.lesson-scope .result-tip-btn[aria-expanded="true"]{background:#0f9f8a;border-color:#0f9f8a;color:#fff}
+.lesson-scope .result-pop{position:absolute;left:0;right:0;z-index:30;max-height:min(70vh,640px);overflow:auto;background:#fff;border:1px solid #d6dde6;border-radius:14px;box-shadow:0 18px 48px rgba(15,23,42,.18)}
+.lesson-scope .result-pop[hidden]{display:none}
+.lesson-scope .rp-head{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:10px;padding:12px 16px;background:#f6f8fb;border-bottom:1px solid #e3e6ea}
+.lesson-scope .rp-head b{color:#0b6b5f;font-size:14.5px}
+.lesson-scope .rp-head span{color:var(--ink-500,#6b7280);font-size:13.5px}
+.lesson-scope .rp-close{margin-left:auto;width:28px;height:28px;border:0;border-radius:8px;background:transparent;font-size:20px;line-height:1;color:var(--ink-500,#6b7280);cursor:pointer}
+.lesson-scope .rp-close:hover{background:#e8edf3}
+.lesson-scope .rp-body{padding:14px 18px 18px;font-size:14px;line-height:1.7;color:var(--ink-900,#111827)}
+.lesson-scope .rp-body p{margin:0 0 12px}
+.lesson-scope .rp-body .rp-tbl{margin:0 0 16px;font-size:13px}
+.lesson-scope .rp-body h5{margin:4px 0 8px;font-size:14.5px;font-weight:800}
+.lesson-scope .rp-body ul{margin:0 0 12px;padding-left:18px}
+.lesson-scope .rp-body .rp-src{margin:0;color:var(--ink-500,#6b7280);font-size:13px}
+.lesson-scope .prompt-pair .pb-attach{letter-spacing:-.03em}
+.lesson-scope .rp-body .rp-tbl th,.lesson-scope .rp-body .rp-tbl td{padding:10px 12px}
+.lesson-scope .rp-body .rp-tbl :is(th,td):nth-child(1){white-space:nowrap;width:3.2em}
+.lesson-scope .rp-body .rp-tbl :is(th,td):nth-child(2){min-width:8em;word-break:keep-all}
+.lesson-scope .rp-body .rp-tbl :is(th,td):nth-child(4){min-width:7.5em;word-break:keep-all}
+.lesson-scope .lesson-completion b.lc-label{color:#1f6fe5!important;font-weight:800!important;margin-right:2px}
+.lesson-scope .lesson-completion{word-break:keep-all;overflow-wrap:break-word}
+.lesson-scope .result-pop{position:fixed;right:auto;z-index:60}
+.lesson-scope .rp-body .rp-empty{margin:0;padding:18px 0;text-align:center;color:var(--ink-500,#6b7280)}
+.lesson-scope .step-why{margin:10px 0 0;padding:10px 14px;border-radius:8px;background:#eef4ff;color:var(--ink-700,#374151);font-size:14.5px;line-height:1.7;word-break:keep-all}
+.lesson-scope .step-why b{color:#1f6fe5}
+.lesson-scope .rp-body .rp-scroll{overflow-x:auto;margin:0 0 16px}
+.lesson-scope .rp-body .rp-scroll .rp-tbl{margin:0}
+.lesson-scope .rp-body .rp-wide{min-width:1500px}
+.lesson-scope .rp-body .rp-wide :is(th,td){white-space:nowrap;width:auto;min-width:0}
+.lesson-scope .rp-body .rp-wide td.num{text-align:right}
+.lesson-scope .step-why .sw-ic{width:16px;height:16px;margin:-2px 6px 0 0;vertical-align:middle;color:#1f6fe5}
+.lesson-scope .step-why .sw-ic{display:inline-block!important;width:16px!important;height:16px!important;margin:-3px 6px 0 0!important;vertical-align:middle}
+.lesson-scope .rp-body ol{margin:0 0 12px;padding-left:20px}
+.lesson-scope .rp-body .rp-cmp :is(th,td){word-break:keep-all}
+.lesson-scope .rp-body .rp-cmp :is(th,td):nth-child(3),.lesson-scope .rp-body .rp-cmp :is(th,td):nth-child(5){white-space:nowrap;width:5.5em;min-width:0}
+.lesson-scope .rp-body .rp-cmp :is(th,td):nth-child(1){white-space:nowrap;width:auto}
+.lesson-scope .rp-body ul{list-style:disc!important;padding-left:20px!important}.lesson-scope .rp-body ol{list-style:decimal!important;padding-left:22px!important}.lesson-scope .rp-body li{display:list-item!important;margin:2px 0}.lesson-scope .rp-body li::before{content:none!important}
+.lesson-scope .rp-body .rp-judge :is(th,td){word-break:keep-all}
+.lesson-scope .rp-body .rp-judge :is(th,td):nth-child(4),.lesson-scope .rp-body .rp-judge :is(th,td):nth-child(5){white-space:nowrap;width:auto;min-width:0}
+.lesson-scope .rp-body .rp-judge :is(th,td):nth-child(2){min-width:16em}
+.lesson-scope .rp-body .rp-judge :is(th,td):nth-child(6){white-space:nowrap;color:var(--ink-500,#6b7280);font-size:12px}
+.lesson-scope .rp-badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.lesson-scope .rp-badge.rp-ng{background:#fde8e8;color:#b42318}
+.lesson-scope .rp-badge.rp-ok{background:#e3f6f1;color:#0c7c66}
+.lesson-scope .rp-badge.rp-warn{background:#fff4e5;color:#b45309}
+.lesson-scope .rp-body .rp-judge :is(th,td):nth-child(4){min-width:6em!important}
+.lesson-scope .rp-body .rp-judge th:nth-child(6){color:#fff;font-size:inherit}
+.lesson-scope .rp-badge{white-space:nowrap!important;word-break:keep-all}
+.lesson-scope .sub-bullets li>.check-points.cp-nested{margin:6px 0 0;padding:0}
+.lesson-scope .sub-bullets li>.check-points.cp-nested>li{font-size:14px;line-height:1.6}
+.lesson-scope .sub-bullets li>.check-points.cp-nested{margin:8px 0 2px}
+.lesson-scope .sub-bullets li>.check-points.cp-nested>li::before{background:#0b8a7c!important}
+.lesson-scope .sub-bullets li>.check-points.cp-nested>li{font-size:15px;color:var(--ink-700)}
+.lesson-scope .sub > ul.check-points{padding-left:19px!important}
+.lesson-scope .sub > ul.sub-bullets{padding-left:19px!important}
+.lesson-scope .step > ul.sub-bullets.step-bl{margin:4px 0 8px;padding-left:2px!important}
+.lesson-scope .step > ul.sub-bullets.step-bl > li{font-size:14px;color:var(--ink-700)}
+.lesson-scope .sub-bullets li>.check-points.cp-nested>li::before{width:4px!important;height:4px!important;left:2px!important;top:calc(.8em - 2px)!important}
