@@ -129,7 +129,7 @@ const Records = (() => {
     const asArr = (v) => Array.isArray(v) ? v : (v === undefined || v === null || v === "" ? [] : [v]);
 
     document.querySelector(cfg.button || ".topbar-meta")?.insertAdjacentHTML("afterbegin",
-      `<button type="button" class="btn btn-ghost btn-mini rb-btn" data-rb="home">📋 목록<b></b></button>`);
+      `<button type="button" class="btn btn-ghost btn-mini rb-btn" data-rb="home">${cfg.buttonLabel || "📋 목록"}<b></b></button>`);
 
     // 검색(통합) → 필터 → 기간 → 정렬
     const matchQ = (t, r) => { const q = st.q.trim().toLowerCase(); return !q || q.split(/\s+/).every(w => (t.text ? t.text(r) : JSON.stringify(r)).toLowerCase().includes(w)); };

@@ -123,6 +123,21 @@
     mountRecords();
     const first = SeekerStore.all()[0];
     if (first) fill(first, true); else preview();
+    // 첫 화면 = 구인·구직 매칭 보드
+    await Board.mount({
+      jobs: () => state.jobs, meta: () => state.meta, norm, toast, go,
+      analyze: (s, jobId) => { if (!s) return; fill(s, true); state.pendingMsg = jobId || ""; form.requestSubmit(); },
+      edit: (s) => { if (!s) return; fill(s); go(1); },
+      create: () => { form.reset(); clearState(); go(1); toast("새 구직자를 입력하세요"); },
+      history: () => home.show(),
+      collect
+    });
+    $("#btnBoard").addEventListener("click", () => Board.show());
+    Board.show();
+  }
+  function collect() {
+    CollectNow.now({ target: "q1", label: "Q1 채용공고", file: "data/jobs.js", varName: "Q1_JOBS",
+      stamp: d => d.generatedAt, onDone: async () => { await loadJobs(); state.topCache.clear(); Board.refresh(); home.render(); } });
   }
 
   /* ---------- 공고 데이터 ---------- */
@@ -131,7 +146,7 @@
       const d = await JobSource.load();
       state.meta = d; state.jobs = d.jobs;
     } catch (err) { state.meta = null; state.jobs = []; toast(err.message); }
-    chipCtl?.render(); renderDb();
+    chipCtl?.render(); renderDb(); if (window.Board && Board.store) Board.refresh();
   }
   function renderDb() {
     const d = state.meta;
@@ -258,7 +273,8 @@
       "필수조건 점검(자격·학력·교대·통근·나이·제한경쟁)", `6개 요인 적합도 점수 계산(${state.seeker.priority})`, `최소 ${m.min}점 이상 TOP ${m.top} 추천 · 연락 메시지 생성`];
     $("#loadingSteps").innerHTML = steps.map(t => `<li>${esc(t)}</li>`).join("");
     state.results = Matcher.run(state.seeker, pool);
-    $("#hideBlocked").checked = m.exclude; state.msgPosting = ""; state.tab = "sms";
+    $("#hideBlocked").checked = m.exclude;
+    state.msgPosting = state.pendingMsg || ""; state.tab = state.pendingMsg ? "company" : "sms";   // 매칭 보드에서 「연락 메시지」로 온 경우 그 공고 기준
     // 조회 이력 기록(조회·등록 목록 › 매칭 조회 이력)
     const okList = state.results.filter(x => !x.blockers.length);
     Records.log("q1", { dedupeKey: `${saved.id}|${saved.updatedAt}`, seekerId: saved.id, seeker: { ...state.seeker, id: saved.id },
@@ -270,13 +286,19 @@
       setTimeout(() => li.classList.add("is-run"), i * 380);
       setTimeout(() => li.classList.replace("is-run", "is-ok"), i * 380 + 340);
     });
-    setTimeout(() => { renderResult(); go(3); }, items.length * 380 + 300);
+    setTimeout(() => {
+      renderResult(); go(3);
+      if (state.pendingMsg) { state.pendingMsg = ""; setTimeout(() => $("#outTabs").scrollIntoView({ behavior: "smooth", block: "start" }), 120); }
+    }, items.length * 380 + 300);
   }
   function go(step) {
     $("#view-input").classList.toggle("is-hidden", step !== 1);
     $("#view-loading").classList.toggle("is-hidden", step !== 2);
     $("#view-result").classList.toggle("is-hidden", step !== 3);
     $("#view-list").classList.toggle("is-hidden", step !== "list");
+    $("#view-board").classList.toggle("is-hidden", step !== "board");
+    document.body.classList.toggle("is-board", step === "board");
+    if (step !== "board") home?.leave();
     document.querySelectorAll(".step").forEach(el => { const n = Number(el.dataset.step); el.classList.toggle("is-active", n === step); el.classList.toggle("is-done", n < step); });
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -438,6 +460,8 @@
     [...$("#outTabs").children].forEach(b => b.classList.toggle("is-on", b.dataset.tab === state.tab));
     const s = state.seeker; if (!s) return;
     const rec = recList(), top = rec.slice(0, 3), polite = $("#msgTone").value === "polite";
+    // 보드에서 고른 공고가 추천 TOP 밖이면 대상 목록에 덧붙임
+    if (state.msgPosting && !rec.some(x => x.posting.id === state.msgPosting)) { const extra = state.results.find(x => x.posting.id === state.msgPosting); if (extra) rec.push(extra); }
     // 대상 공고(기업 메시지·전화 기준)
     if (!rec.some(x => x.posting.id === state.msgPosting)) state.msgPosting = rec[0]?.posting.id || "";
     $("#msgPosting").innerHTML = rec.map((x, i) => `<option value="${esc(x.posting.id)}" ${x.posting.id === state.msgPosting ? "selected" : ""}>${i + 1}. ${esc(x.posting.company)} · ${esc(x.posting.title.slice(0, 28))} (${x.total}점)</option>`).join("") || `<option>추천 공고 없음</option>`;
@@ -638,12 +662,11 @@ ${polite ? "아울러 채용 시 활용 가능한 고용장려금 등 지원제�
     ];
     const byId = Object.fromEntries(tabs.map(t => [t.id, t]));
     home = R.mount({
-      service: "q1", title: "구인·구직 매칭 목록",
-      desc: `등록 구직자 ${SeekerStore.all().length}명 · 모집 중 공고 ${state.jobs.length}건 · 매칭 조회 이력은 이 브라우저에 저장`,
-      cta: [{ label: "⟳ 지금 수집", stay: true, run: () => CollectNow.now({ target: "q1", label: "Q1 채용공고", file: "data/jobs.js", varName: "Q1_JOBS",
-          stamp: d => d.generatedAt, onDone: async () => { await loadJobs(); state.topCache.clear(); home.render(); } }) },
+      service: "q1", title: "매칭 조회 이력", startHome: false, buttonLabel: "🕘 조회 이력",
+      desc: `AI 매칭(점수 근거·연락 메시지)을 실행할 때마다 이 브라우저에 기록됨 · 구직자·구인 공고·매칭 현황은 「▦ 매칭 보드」에서 관리`,
+      cta: [{ label: "▦ 매칭 보드", run: () => Board.show() },
         { label: "＋ 구직자 등록·매칭", primary: true, run: () => { form.reset(); clearState(); go(1); } }],
-      tabs: [byId.seekers, byId.history, byId.jobs]
+      tabs: [byId.history]
     });
   }
 

@@ -14,7 +14,8 @@ const JsonStore = (() => {
     const readLocal = () => { try { return JSON.parse(localStorage.getItem(o.localKey) || "[]"); } catch { return []; } };
     const writeLocal = (l) => { try { localStorage.setItem(o.localKey, JSON.stringify(l)); return true; } catch { return false; } };
     const clean = (x) => { const { _from, ...rest } = x; return rest; };
-    const newId = () => `${o.idPrefix || "S"}${Date.now().toString(36).toUpperCase()}`;
+    let seq = 0;                                          // 같은 밀리초에 여러 건 저장해도 id가 겹치지 않도록
+    const newId = () => `${o.idPrefix || "S"}${Date.now().toString(36).toUpperCase()}${(seq++ % 1296).toString(36).toUpperCase().padStart(2, "0")}`;
 
     /** 파일 + 브라우저 보관분을 id 기준으로 합침(최근 수정본 우선, 삭제 표시는 숨김) */
     function all() {

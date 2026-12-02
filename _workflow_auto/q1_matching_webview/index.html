@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@300;400;500;600;700&display=swap" />
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/match.css" />
+  <link rel="stylesheet" href="css/board.css" />
   <link rel="stylesheet" href="css/theme.css" /><!-- 디자인 시스템: Grid Console -->
 </head>
 <body>
@@ -29,13 +30,30 @@
         <div class="step" data-step="3"><b>3</b><span>추천 결과</span></div>
       </nav>
       <div class="topbar-meta">
+        <button type="button" class="btn btn-ghost btn-mini" id="btnBoard">▦ 매칭 보드</button>
         <a class="back-link" href="../../index.html#qa">← 교육 페이지</a>
         <span class="chip chip-green">실제 공고 · JSON 연동</span>
       </div>
     </header>
 
+    <!-- ===== 첫 화면 : 구인·구직 매칭 보드 ===== -->
+    <main class="view" id="view-board">
+      <section class="bd-head">
+        <div><h2>구인·구직 매칭 보드</h2><p id="bdMeta"></p></div>
+        <div class="bd-cta">
+          <button type="button" class="btn btn-ghost" data-bd="collect">⟳ 지금 수집</button>
+          <button type="button" class="btn btn-ghost" data-bd="history">🕘 조회 이력</button>
+          <button type="button" class="btn btn-ghost" data-bd="new">＋ 구직자 등록</button>
+          <button type="button" class="btn btn-primary" data-bd="auto">⚡ 자동 매칭</button>
+        </div>
+      </section>
+      <div class="bd-kpis" id="bdKpis"></div>
+      <section class="bd-main" id="bdMain"></section>
+      <p class="note" style="margin-top:16px"><b>담당자 확인 필수</b> · 자동 매칭은 필수조건(자격·학력·교대·통근·나이·제한경쟁)을 충족하고 구직자별 최소 적합도 이상인 공고를 구직자당 TOP N까지 연결함. 실제 연락 전 공고 원문·마감 여부를 확인하고, 매칭 기록은 비식별 정보로만 저장함.</p>
+    </main>
+
     <!-- ===== STEP 1 : 구직자 정보 입력 ===== -->
-    <main class="view" id="view-input">
+    <main class="view is-hidden" id="view-input">
       <div class="input-layout">
         <section class="panel">
           <div class="panel-head">
@@ -263,10 +281,13 @@
   <script src="js/data.js"></script>
   <script src="data/jobs.js"></script>
   <script src="data/seekers.js"></script>
+  <script src="../shared/json-store.js"></script>
+  <script src="data/matches.js"></script>
   <script src="js/store.js"></script>
   <script src="js/matcher.js"></script>
   <script src="../shared/collect-now.js"></script>
   <script src="../shared/records.js"></script>
+  <script src="js/board.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

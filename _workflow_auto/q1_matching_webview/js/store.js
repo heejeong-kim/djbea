@@ -50,7 +50,8 @@ const SeekerStore = (() => {
   async function save(s) {
     const prev = s.id ? all().find(x => x.id === s.id) : null;
     const now = new Date(Math.max(Date.now(), ts(prev?.updatedAt) + 1000)).toISOString();   // 수정본이 항상 최신이 되도록
-    const item = { ...clean(s), id: s.id || `S${Date.now().toString(36).toUpperCase()}`, createdAt: s.createdAt || now, updatedAt: now };
+    // 기존 항목의 다른 값(상태 등)은 유지하고 새 값으로 덮어씀
+    const item = { ...(prev ? clean(prev) : {}), ...clean(s), id: s.id || `S${Date.now().toString(36).toUpperCase()}`, createdAt: s.createdAt || prev?.createdAt || now, updatedAt: now };
     const local = readLocal().filter(x => x.id !== item.id);
     local.push(item);
     const ok = writeLocal(local);

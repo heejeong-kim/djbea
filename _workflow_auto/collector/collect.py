@@ -10,6 +10,7 @@
   Q1 구인·구직 매칭  : 같은 Notion 공고 + q1_matching_webview/data/sources.json 네이버 웹 검색
                        → 공고 정규화(직무·지역·급여·경력·학력·자격·마감) → data/jobs.json + data/jobs.js
                        구직자: data/seekers.json(웹뷰에서 저장·내보낸 파일) → data/seekers.js
+                       매칭: data/matches.json(매칭 보드에서 내보낸 파일) → data/matches.js
 
 필요한 저장소 Secrets: NAVER_CLIENT_ID, NAVER_CLIENT_SECRET (Q1·Q2 웹 검색) / NOTION_TOKEN (Q1·Q3 Notion)
 비밀값이 없는 쪽은 건너뛰고 기존 데이터를 그대로 둠. 로컬 테스트: 같은 폴더 .env 에 같은 이름으로 넣고 python3 collect.py
@@ -309,6 +310,10 @@ if __name__ == "__main__":
     failed = False
     # 웹뷰에서 저장한 JSON → 웹뷰용 JS (키 없이 항상 실행)
     print(f"[Q1] 구직자 {q1_jobs.build_seekers(Q1_DIR, write_js)}명 → seekers.js")
+    if (Q1_DIR / "matches.json").exists():
+        mt = json.loads((Q1_DIR / "matches.json").read_text(encoding="utf-8"))
+        write_js(Q1_DIR / "matches.js", "Q1_MATCHES", mt)
+        print(f"[Q1] 매칭 기록 {len(mt.get('matches', []))}건 → matches.js")
     if (Q4_DIR / "surveys.json").exists():
         sv = json.loads((Q4_DIR / "surveys.json").read_text(encoding="utf-8"))
         write_js(Q4_DIR / "surveys.js", "Q4_SURVEYS", sv)
