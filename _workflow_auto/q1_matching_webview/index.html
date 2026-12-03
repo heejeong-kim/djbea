@@ -30,7 +30,7 @@
         <div class="step" data-step="3"><b>3</b><span>추천 결과</span></div>
       </nav>
       <div class="topbar-meta">
-        <button type="button" class="btn btn-ghost btn-mini" id="btnBoard">← 매칭 보드</button>
+        <button type="button" class="btn btn-ghost btn-mini" id="btnBoard">← 목록</button>
         <span class="chip chip-green">실제 공고 · JSON 연동</span>
       </div>
     </header>
@@ -43,7 +43,6 @@
           <button type="button" class="btn btn-ghost bd-back" data-bd="back">← 목록</button>
           <button type="button" class="btn bd-collect" data-bd="collect" title="고용24·Notion·웹에서 채용공고 데이터를 새로 불러옴"><span class="bd-collect-ic">⟳</span><span>지금 수집<small>공고 데이터 호출</small></span></button>
           <span class="bd-sep" aria-hidden="true"></span>
-          <button type="button" class="btn btn-ghost" data-bd="new">＋ 구직자 등록</button>
           <button type="button" class="btn btn-primary" data-bd="auto" title="현재 공고·구직자 정보로 다시 계산해 신규 추가·점수 갱신·제외까지 반영">⚡ 자동 매칭 · 재매칭</button>
         </div>
       </section>
@@ -57,7 +56,7 @@
       <div class="input-layout">
         <section class="panel">
           <div class="panel-head">
-            <h2>구직자 정보 입력</h2>
+            <h2 id="formTitle">구직자 등록</h2>
             <div class="preset"><span>저장된 구직자</span>
               <select id="seekerSelect" class="seeker-select"></select>
               <button type="button" class="btn btn-ghost btn-mini" id="btnNew">새 구직자</button>
@@ -144,9 +143,9 @@
             </fieldset>
 
             <div class="btn-row">
+              <button type="button" class="btn btn-ghost" id="btnCancel">취소</button>
               <button type="reset" class="btn btn-ghost" id="btnReset">초기화</button>
-              <button type="button" class="btn btn-ghost" id="btnSave">JSON에 저장</button>
-              <button type="submit" class="btn btn-primary">저장 후 AI 매칭 실행 →</button>
+              <button type="submit" class="btn btn-primary">저장</button>
             </div>
           </form>
         </section>

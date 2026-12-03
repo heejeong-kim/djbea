@@ -65,7 +65,7 @@
     form.addEventListener("input", preview);
     form.addEventListener("submit", onSubmit);
     $("#btnReset").addEventListener("click", () => setTimeout(clearState, 0));
-    $("#btnSave").addEventListener("click", () => saveSeeker(true));
+    $("#btnCancel").addEventListener("click", () => Board.show());
     $("#btnExport").addEventListener("click", () => { SeekerStore.exportJson(); toast("seekers.json을 내려받았습니다 — data 폴더의 파일과 교체하세요"); });
     $("#fileImport").addEventListener("change", async e => {
       const f = e.target.files[0]; if (!f) return;
@@ -130,8 +130,8 @@
       jobs: () => state.jobs, meta: () => state.meta, norm, toast, go,
       report: inlineReport, parkReport,
       analyze: (s, jobId, section) => { if (!s) return; fill(s, true); state.pendingMsg = jobId || ""; state.pendingSection = jobId ? "msg" : (section || ""); form.requestSubmit(); },
-      edit: (s) => { if (!s) return; fill(s); go(1); },
-      create: () => { form.reset(); clearState(); go(1); toast("새 구직자를 입력하세요"); },
+      edit: (s) => { if (!s) return; fill(s); $("#formTitle").textContent = "구직자 정보 수정"; go(1); },
+      create: () => { form.reset(); clearState(); $("#formTitle").textContent = "구직자 등록"; go(1); },
       collect
     });
     $("#btnBoard").addEventListener("click", () => Board.show());
@@ -264,12 +264,22 @@
     return state.jobs.filter(j => m.channels.includes(j.channel) &&
       (!j.deadline || j.deadline === "상시" || (Date.parse(j.deadline + "T00:00:00") - today) / 86400000 >= m.days));
   }
-  // 구직자 상세 안에 AI 매칭 리포트를 바로 그림(화면 이동 없음): 결과 화면 레이아웃을 상세 영역으로 옮겨 재사용
-  let reportEl = null;
-  function parkReport() { if (reportEl && reportEl.parentElement !== $("#view-result")) $("#view-result").appendChild(reportEl); }
-  function inlineReport(s0, host, jobId) {
-    if (!s0 || !host) return false;
-    reportEl = reportEl || $("#view-result .result-layout");
+  // 구직자 상세(보드) 안에 가중치·상담 포인트·연락 메시지 패널을 옮겨 그림 — 화면 이동 없음
+  let parts = null;
+  const partSel = { w: "#weightBars", c: "#certOpp", m: "#outTabs" }, hostOf = { w: "#bdWeightHost", c: "#bdCertHost", m: "#bdMsgHost" };
+  function grabParts() {
+    if (parts) return parts;
+    parts = {};
+    for (const k in partSel) { const pnl = $(partSel[k]).closest(".panel"); parts[k] = { el: pnl, home: pnl.parentElement, next: pnl.nextElementSibling }; }
+    return parts;
+  }
+  function parkReport() {
+    if (!parts) return;
+    for (const k in parts) { const p = parts[k]; if (p.el.parentElement !== p.home) p.home.insertBefore(p.el, p.next && p.next.parentElement === p.home ? p.next : null); }
+  }
+  function inlineReport(s0, jobId) {
+    if (!s0) return false;
+    grabParts();
     fill(s0, true);
     if (!state.wish.length || !state.jobs.length) return false;
     state.seeker = readSeeker();
@@ -279,44 +289,16 @@
     state.results = Matcher.run(state.seeker, pool);
     $("#hideBlocked").checked = state.seeker.match.exclude;
     state.msgPosting = jobId || ""; state.tab = jobId ? "company" : "sms";
-    host.appendChild(reportEl);
+    for (const k in parts) { const h = $(hostOf[k]); if (h) { h.innerHTML = ""; h.appendChild(parts[k].el); } }
     renderResult();
     return true;
   }
   async function onSubmit(e) {
     e.preventDefault();
     if (!state.wish.length) return toast("희망 직무를 1개 이상 선택하세요");
-    if (!state.jobs.length) return toast("채용공고 데이터가 없습니다 — 데이터 원천 버튼을 확인하세요");
-    const saved = await saveSeeker(false);
+    const saved = await saveSeeker(true);
     if (!saved) return;
-    state.seeker = readSeeker();
-    const m = state.seeker.match;
-    const pool = poolOf(state.seeker);
-    if (!pool.length) return toast("매칭 설정(출처·마감 여유)에 맞는 공고가 없습니다 — 설정을 완화하세요");
-    state.pool = pool;
-    const steps = [`구직자 '${saved.name}' 정보·매칭 설정 JSON 저장`, `비교 공고 ${pool.length}건 선별(전체 ${state.jobs.length}건 · ${m.channels.join("+")} · 마감 ${m.days ? m.days + "일 이상 남은" : "전"} 공고)`,
-      "필수조건 점검(자격·학력·교대·통근·나이·제한경쟁)", `6개 요인 적합도 점수 계산(${state.seeker.priority})`, `최소 ${m.min}점 이상 TOP ${m.top} 추천 · 연락 메시지 생성`];
-    $("#loadingSteps").innerHTML = steps.map(t => `<li>${esc(t)}</li>`).join("");
-    state.results = Matcher.run(state.seeker, pool);
-    $("#hideBlocked").checked = m.exclude;
-    state.msgPosting = state.pendingMsg || ""; state.tab = state.pendingMsg ? "company" : "sms";   // 매칭 보드에서 「연락 메시지」로 온 경우 그 공고 기준
-    // 조회 이력 기록(조회·등록 목록 › 매칭 조회 이력)
-    const okList = state.results.filter(x => !x.blockers.length);
-    Records.log("q1", { dedupeKey: `${saved.id}|${saved.updatedAt}`, seekerId: saved.id, seeker: { ...state.seeker, id: saved.id },
-      jobs: pool.length, ok: okList.length, sa: okList.filter(x => x.total >= 75).length, dataAt: state.meta?.generatedAt,
-      top: okList.slice(0, 5).map(x => ({ company: x.posting.company, title: x.posting.title, total: x.total, grade: x.grade, url: x.posting.url, deadline: x.posting.deadline })) });
-    go(2);
-    const items = [...document.querySelectorAll("#loadingSteps li")];
-    items.forEach((li, i) => {
-      setTimeout(() => li.classList.add("is-run"), i * 380);
-      setTimeout(() => li.classList.replace("is-run", "is-ok"), i * 380 + 340);
-    });
-    setTimeout(() => {
-      parkReport(); renderResult(); go(3);
-      const sec = state.pendingSection || (state.pendingMsg ? "msg" : ""); state.pendingMsg = ""; state.pendingSection = "";
-      const target = { summary: "#seekerSummary", top: "#topCards", rank: "#rankTable", msg: "#outTabs" }[sec];
-      if (target) setTimeout(() => { const el = $(target).closest(".panel") || $(target); el.scrollIntoView({ behavior: "smooth", block: "start" }); el.classList.add("is-flash"); setTimeout(() => el.classList.remove("is-flash"), 1400); }, 160);
-    }, items.length * 380 + 300);
+    Board.openSeeker(saved.id);
   }
   function go(step) {
     $("#view-input").classList.toggle("is-hidden", step !== 1);

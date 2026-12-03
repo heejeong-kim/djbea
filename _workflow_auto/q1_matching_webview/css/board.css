@@ -164,3 +164,18 @@ body.is-bd-detail .bd-cta > :not(.bd-back) { display: none; }
 /* 구직자 상세 안 AI 매칭 리포트(결과 화면 레이아웃 재사용) */
 #bdReportHost .result-layout { margin: 0; }
 #bdReportHost .panel { box-shadow: none; }
+
+/* ===== 일반 관리 화면(CRUD) 정리 ===== */
+.stepper { visibility: hidden !important; }
+#view-input .preset { display: none; }
+#view-input .side-col .panel:has(#storeStatus), #view-input .side-col .panel:has(#srcMode) { display: none; }
+.bd-sgrid { display: grid; grid-template-columns: 1.3fr 1fr 1fr; border-top: 1px solid var(--line); }
+.bd-sgrid > .bd-card { border-right: 1px solid var(--line); }
+.bd-sgrid > .bd-card:last-child { border-right: 0; }
+/* 옮겨 온 결과 패널은 테두리·여백 없이 카드 안에 녹임 */
+#bdWeightHost .panel, #bdCertHost .panel, #bdMsgHost .panel { border: 0; padding: 0; margin: 0; background: transparent; box-shadow: none; }
+#bdWeightHost .panel-head, #bdCertHost .panel-head { display: none; }
+#bdMsgHost .panel-head h2 { display: none; }
+#bdMsgHost .panel-head { justify-content: flex-start; }
+.bd-danger { color: var(--red) !important; border-color: #ffb3b8 !important; }
+.bd-danger:hover { background: #fff1f1 !important; }
