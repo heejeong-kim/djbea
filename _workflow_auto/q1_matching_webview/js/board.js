@@ -231,7 +231,8 @@ const Board = (() => {
         <input type="search" id="bdQ" placeholder="${{ seekers: "이름·직무·역량·자격 검색", jobs: "기업·공고·직무·지역 검색", matches: "구직자·기업·공고 검색" }[st.tab]}" value="${esc(st.q)}" />
         <select id="bdF2"><option value="">${T.f2.label}</option>${T.f2.opts().map(o => `<option ${o === st.f2 ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>
         <select id="bdSort">${T.sorts.map((s, i) => `<option value="${i}" ${i === st.sort ? "selected" : ""}>${s}</option>`).join("")}</select>
-        ${st.tab === "matches" ? `<button type="button" class="btn btn-ghost" data-bd="export">JSON 내보내기</button>` : ""}
+        ${st.tab === "jobs" ? `<button type="button" class="btn bd-collect" data-bd="collect" title="고용24·Notion·웹에서 채용공고 데이터를 새로 불러옴"><span class="bd-collect-ic">⟳</span><span>지금 수집<small>공고 데이터 호출</small></span></button>` : ""}
+        ${st.tab === "matches" ? `<button type="button" class="btn btn-ghost" data-bd="export">JSON 내보내기</button><button type="button" class="btn btn-primary" data-bd="auto" title="현재 공고·구직자 정보로 다시 계산해 신규·점수 갱신·제외까지 반영">⚡ 자동 매칭</button>` : ""}
         ${st.tab === "seekers" ? `<button type="button" class="btn btn-ghost" data-bd="export-seekers">JSON 내보내기</button><button type="button" class="btn btn-primary" data-bd="new">＋ 구직자 등록</button>` : ""}
       </div>
       <div class="bd-chips"><button type="button" data-st="" class="${!st.status ? "is-on" : ""}">전체 <b>${base.length}</b></button>${T.statuses.map(v => `<button type="button" data-st="${esc(v)}" class="${st.status === v ? "is-on" : ""}">${esc(v)} <b>${count(v)}</b></button>`).join("")}</div>
@@ -455,6 +456,11 @@ const Board = (() => {
 
   async function mount(api) {
     A = api; await Store.load(); bind();
+    document.querySelector(".topbar")?.addEventListener("click", (e) => {    // 헤더의 작은 버튼(어느 화면에서나)
+      const hd = e.target.closest("[data-hd]")?.dataset.hd; if (!hd) return;
+      if (hd === "collect") return A.collect();
+      if (hd === "auto") { if ($("#view-board").classList.contains("is-hidden")) { st.detail = null; A.go("board"); } return autoMatch(); }
+    });
   }
   const refresh = () => { cache.clear(); if (!$("#view-board").classList.contains("is-hidden")) render(); };
   function openSeeker(id) { cache.clear(); st.detail = { type: "s", id }; st.showAll = false; st.pg.rec = 1; show(); window.scrollTo({ top: 0 }); }

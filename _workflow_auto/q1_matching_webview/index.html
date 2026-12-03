@@ -31,6 +31,8 @@
       </nav>
       <div class="topbar-meta">
         <button type="button" class="btn btn-ghost btn-mini" id="btnBoard">← 목록</button>
+        <button type="button" class="btn btn-ghost btn-mini hd-btn" data-hd="collect" title="채용공고 데이터를 새로 불러옴">⟳ 지금 수집</button>
+        <button type="button" class="btn btn-ghost btn-mini hd-btn" data-hd="auto" title="전체 활성 구직자 재매칭">⚡ 자동 매칭</button>
         <span class="chip chip-green">실제 공고 · JSON 연동</span>
       </div>
     </header>
@@ -41,9 +43,6 @@
         <div><h2 id="bdTitle">구인·구직 매칭 보드</h2></div>
         <div class="bd-cta">
           <button type="button" class="btn btn-ghost bd-back" data-bd="back">← 목록</button>
-          <button type="button" class="btn bd-collect" data-bd="collect" title="고용24·Notion·웹에서 채용공고 데이터를 새로 불러옴"><span class="bd-collect-ic">⟳</span><span>지금 수집<small>공고 데이터 호출</small></span></button>
-          <span class="bd-sep" aria-hidden="true"></span>
-          <button type="button" class="btn btn-primary" data-bd="auto" title="현재 공고·구직자 정보로 다시 계산해 신규 추가·점수 갱신·제외까지 반영">⚡ 자동 매칭 · 재매칭</button>
         </div>
       </section>
       <p class="bd-summary" id="bdMeta"></p>

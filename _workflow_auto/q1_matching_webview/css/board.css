@@ -206,3 +206,8 @@ body:not(.is-bd-detail) .bd-head { margin-bottom: 12px; }
 #bdMsgHost .panel > .note { display: none; }   /* 담당자 확인 필수는 화면 하단 한 곳에 통합 */
 .bd-notes ul { margin: 6px 0 0; padding-left: 18px; }
 .bd-notes li { margin: 2px 0; }
+/* 헤더 작은 버튼(지금 수집·자동 매칭) — 목록 화면에서도 보임 */
+body.is-board .topbar .hd-btn { display: inline-flex; }
+.bd-cond .bd-collect { height: 40px; padding: 4px 14px 4px 8px; }
+.bd-cond .bd-collect-ic { width: 24px; height: 24px; }
+body:not(.is-bd-detail) .bd-head { display: none; }   /* 목록 화면: 제목·버튼 줄 없음 */
