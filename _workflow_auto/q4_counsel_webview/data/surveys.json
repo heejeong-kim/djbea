@@ -1,6 +1,6 @@
 {
  "_설명": "Q4 구직자 상담 설문 원본(JSON). 웹뷰에서 저장·내보낸 파일로 교체하면 다음 열 때 불러옴. ※ 공개 저장소이므로 실명·연락처 등 개인정보는 넣지 말고 비식별 정보만 저장",
- "updatedAt": "2026-12-03T11:50:00+09:00",
+ "updatedAt": "2026-12-03T12:10:00+09:00",
  "surveys": [
   {
    "id": "V001",
@@ -99,7 +99,9 @@
     "careerYears": 4,
     "recentJob": "건설·현장직",
     "careerDetail": "아파트 신축 현장 전기 공사 4년",
-    "certs": [],
+    "certs": [
+     "경비지도사"
+    ],
     "digital": "1",
     "wish": [
      "경비·안전관리"
@@ -123,7 +125,38 @@
     }
    ],
    "createdAt": "2026-11-17T15:50:00+09:00",
-   "updatedAt": "2026-12-03T11:00:00+09:00"
+   "updatedAt": "2026-12-03T12:00:00+09:00",
+   "baseline": {
+    "name": "강OO",
+    "ageGroup": "60대 이상",
+    "education": "대졸",
+    "major": "전기공학",
+    "careerYears": 4,
+    "recentJob": "건설·현장직",
+    "careerDetail": "아파트 신축 현장 전기 공사 4년",
+    "certs": [],
+    "digital": "1",
+    "wish": [
+     "경비·안전관리"
+    ],
+    "region": "유성구",
+    "salary": 200,
+    "workType": "정규직",
+    "concern": "근무 시간이 유연한 일을 찾고 싶음"
+   },
+   "revisions": [
+    {
+     "at": "2026-12-03T12:00:00+09:00",
+     "changes": [
+      {
+       "field": "certs",
+       "label": "자격증",
+       "from": "없음",
+       "to": "경비지도사"
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "V005",
@@ -135,8 +168,10 @@
     "careerYears": 16,
     "recentJob": "회계·재무",
     "careerDetail": "제조업 경리 16년, 급여·결산 보조",
-    "certs": [],
-    "digital": "1",
+    "certs": [
+     "컴퓨터활용능력"
+    ],
+    "digital": "2",
     "wish": [
      "사무·행정지원",
      "회계·경리"
@@ -160,7 +195,45 @@
     }
    ],
    "createdAt": "2026-11-14T16:30:00+09:00",
-   "updatedAt": "2026-12-02T10:00:00+09:00"
+   "updatedAt": "2026-12-02T11:00:00+09:00",
+   "baseline": {
+    "name": "고OO",
+    "ageGroup": "60대 이상",
+    "education": "대졸",
+    "major": "경영학",
+    "careerYears": 16,
+    "recentJob": "회계·재무",
+    "careerDetail": "제조업 경리 16년, 급여·결산 보조",
+    "certs": [],
+    "digital": "1",
+    "wish": [
+     "사무·행정지원",
+     "회계·경리"
+    ],
+    "region": "세종·충남 포함",
+    "salary": 320,
+    "workType": "무관",
+    "concern": "근무 시간이 유연한 일을 찾고 싶음"
+   },
+   "revisions": [
+    {
+     "at": "2026-12-02T11:00:00+09:00",
+     "changes": [
+      {
+       "field": "certs",
+       "label": "자격증",
+       "from": "없음",
+       "to": "컴퓨터활용능력"
+      },
+      {
+       "field": "digital",
+       "label": "디지털 활용",
+       "from": "기초",
+       "to": "보통"
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "V006",
@@ -173,9 +246,10 @@
     "recentJob": "제조·생산직",
     "careerDetail": "전자부품 제조 라인 16년, 설비 점검·불량 분석 담당",
     "certs": [
-     "지게차운전기능사"
+     "지게차운전기능사",
+     "물류관리사"
     ],
-    "digital": "2",
+    "digital": "3",
     "wish": [
      "물류·유통관리"
     ],
@@ -206,7 +280,46 @@
     }
    ],
    "createdAt": "2026-11-27T16:30:00+09:00",
-   "updatedAt": "2026-11-30T17:30:00+09:00"
+   "updatedAt": "2026-11-30T17:30:00+09:00",
+   "baseline": {
+    "name": "구OO",
+    "ageGroup": "60대 이상",
+    "education": "대졸",
+    "major": "기계공학",
+    "careerYears": 16,
+    "recentJob": "제조·생산직",
+    "careerDetail": "전자부품 제조 라인 16년, 설비 점검·불량 분석 담당",
+    "certs": [
+     "지게차운전기능사"
+    ],
+    "digital": "2",
+    "wish": [
+     "물류·유통관리"
+    ],
+    "region": "동구",
+    "salary": 280,
+    "workType": "무관",
+    "concern": "경력 공백이 길어 다시 적응할 수 있을지 걱정됨"
+   },
+   "revisions": [
+    {
+     "at": "2026-11-30T13:00:00+09:00",
+     "changes": [
+      {
+       "field": "certs",
+       "label": "자격증",
+       "from": "지게차운전기능사",
+       "to": "지게차운전기능사, 물류관리사"
+      },
+      {
+       "field": "digital",
+       "label": "디지털 활용",
+       "from": "보통",
+       "to": "능숙"
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "V007",
@@ -247,7 +360,9 @@
     "careerYears": 9,
     "recentJob": "경력단절·무경력",
     "careerDetail": "결혼 후 가사 전념 9년, 지역 봉사활동 참여",
-    "certs": [],
+    "certs": [
+     "컴퓨터활용능력"
+    ],
     "digital": "2",
     "wish": [
      "사무·행정지원"
@@ -271,7 +386,38 @@
     }
    ],
    "createdAt": "2026-11-04T09:30:00+09:00",
-   "updatedAt": "2026-12-01T09:00:00+09:00"
+   "updatedAt": "2026-12-01T10:00:00+09:00",
+   "baseline": {
+    "name": "김OO",
+    "ageGroup": "60대 이상",
+    "education": "대학원졸",
+    "major": "경영학",
+    "careerYears": 9,
+    "recentJob": "경력단절·무경력",
+    "careerDetail": "결혼 후 가사 전념 9년, 지역 봉사활동 참여",
+    "certs": [],
+    "digital": "2",
+    "wish": [
+     "사무·행정지원"
+    ],
+    "region": "세종·충남 포함",
+    "salary": 300,
+    "workType": "정규직",
+    "concern": "다른 직무로 전환하고 싶은데 방법을 모르겠음"
+   },
+   "revisions": [
+    {
+     "at": "2026-12-01T10:00:00+09:00",
+     "changes": [
+      {
+       "field": "certs",
+       "label": "자격증",
+       "from": "없음",
+       "to": "컴퓨터활용능력"
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "V009",
@@ -285,9 +431,10 @@
     "careerDetail": "아파트 신축 현장 전기 공사 4년",
     "certs": [
      "전기기능사",
-     "소방안전관리자"
+     "소방안전관리자",
+     "품질경영기사"
     ],
-    "digital": "2",
+    "digital": "3",
     "wish": [
      "생산·품질관리",
      "경비·안전관리"
@@ -315,7 +462,48 @@
     }
    ],
    "createdAt": "2026-11-18T13:10:00+09:00",
-   "updatedAt": "2026-11-24T14:00:00+09:00"
+   "updatedAt": "2026-11-24T14:00:00+09:00",
+   "baseline": {
+    "name": "남OO",
+    "ageGroup": "60대 이상",
+    "education": "전문대졸",
+    "major": "전기공학",
+    "careerYears": 4,
+    "recentJob": "건설·현장직",
+    "careerDetail": "아파트 신축 현장 전기 공사 4년",
+    "certs": [
+     "전기기능사",
+     "소방안전관리자"
+    ],
+    "digital": "2",
+    "wish": [
+     "생산·품질관리",
+     "경비·안전관리"
+    ],
+    "region": "동구",
+    "salary": 320,
+    "workType": "무관",
+    "concern": "컴퓨터·스마트폰 업무가 익숙하지 않음"
+   },
+   "revisions": [
+    {
+     "at": "2026-11-22T11:00:00+09:00",
+     "changes": [
+      {
+       "field": "certs",
+       "label": "자격증",
+       "from": "전기기능사, 소방안전관리자",
+       "to": "전기기능사, 소방안전관리자, 품질경영기사"
+      },
+      {
+       "field": "digital",
+       "label": "디지털 활용",
+       "from": "보통",
+       "to": "능숙"
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "V010",
@@ -387,7 +575,7 @@
      "전산회계",
      "컴퓨터활용능력"
     ],
-    "digital": "1",
+    "digital": "2",
     "wish": [
      "사무·행정지원",
      "회계·경리"
@@ -419,7 +607,42 @@
     }
    ],
    "createdAt": "2026-11-16T16:30:00+09:00",
-   "updatedAt": "2026-11-30T15:30:00+09:00"
+   "updatedAt": "2026-11-30T15:30:00+09:00",
+   "baseline": {
+    "name": "민OO",
+    "ageGroup": "40대",
+    "education": "고졸",
+    "major": "경영학",
+    "careerYears": 25,
+    "recentJob": "회계·재무",
+    "careerDetail": "세무사무소 기장 25년, 부가세·원천세 신고",
+    "certs": [
+     "전산회계",
+     "컴퓨터활용능력"
+    ],
+    "digital": "1",
+    "wish": [
+     "사무·행정지원",
+     "회계·경리"
+    ],
+    "region": "동구",
+    "salary": 250,
+    "workType": "시간제",
+    "concern": "다른 직무로 전환하고 싶은데 방법을 모르겠음"
+   },
+   "revisions": [
+    {
+     "at": "2026-11-28T15:30:00+09:00",
+     "changes": [
+      {
+       "field": "digital",
+       "label": "디지털 활용",
+       "from": "기초",
+       "to": "보통"
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "V013",
@@ -434,7 +657,7 @@
     "certs": [
      "컴퓨터활용능력"
     ],
-    "digital": "1",
+    "digital": "2",
     "wish": [
      "사무·행정지원"
     ],
@@ -457,7 +680,40 @@
     }
    ],
    "createdAt": "2026-11-04T12:00:00+09:00",
-   "updatedAt": "2026-11-12T15:00:00+09:00"
+   "updatedAt": "2026-11-12T16:00:00+09:00",
+   "baseline": {
+    "name": "박OO",
+    "ageGroup": "40대",
+    "education": "전문대졸",
+    "major": "회계학",
+    "careerYears": 21,
+    "recentJob": "회계·재무",
+    "careerDetail": "세무사무소 기장 21년, 부가세·원천세 신고",
+    "certs": [
+     "컴퓨터활용능력"
+    ],
+    "digital": "1",
+    "wish": [
+     "사무·행정지원"
+    ],
+    "region": "대전 전역",
+    "salary": 320,
+    "workType": "무관",
+    "concern": "근무 시간이 유연한 일을 찾고 싶음"
+   },
+   "revisions": [
+    {
+     "at": "2026-11-12T16:00:00+09:00",
+     "changes": [
+      {
+       "field": "digital",
+       "label": "디지털 활용",
+       "from": "기초",
+       "to": "보통"
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "V014",
@@ -473,7 +729,7 @@
      "전산회계",
      "전산세무"
     ],
-    "digital": "3",
+    "digital": "4",
     "wish": [
      "회계·경리"
     ],
@@ -500,7 +756,41 @@
     }
    ],
    "createdAt": "2026-11-24T16:30:00+09:00",
-   "updatedAt": "2026-11-30T11:30:00+09:00"
+   "updatedAt": "2026-11-30T12:00:00+09:00",
+   "baseline": {
+    "name": "배OO",
+    "ageGroup": "30대",
+    "education": "대졸",
+    "major": "경영학",
+    "careerYears": 5,
+    "recentJob": "회계·재무",
+    "careerDetail": "제조업 경리 5년, 급여·결산 보조",
+    "certs": [
+     "전산회계",
+     "전산세무"
+    ],
+    "digital": "3",
+    "wish": [
+     "회계·경리"
+    ],
+    "region": "동구",
+    "salary": 270,
+    "workType": "계약직",
+    "concern": "경력 공백이 길어 다시 적응할 수 있을지 걱정됨"
+   },
+   "revisions": [
+    {
+     "at": "2026-11-30T12:00:00+09:00",
+     "changes": [
+      {
+       "field": "digital",
+       "label": "디지털 활용",
+       "from": "능숙",
+       "to": "전문"
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "V015",
@@ -512,8 +802,10 @@
     "careerYears": 22,
     "recentJob": "IT·개발",
     "careerDetail": "전산실 운영 22년, 서버·네트워크 관리",
-    "certs": [],
-    "digital": "2",
+    "certs": [
+     "SQLD"
+    ],
+    "digital": "3",
     "wish": [
      "IT·데이터 지원",
      "교육·직업상담"
@@ -537,7 +829,45 @@
     }
    ],
    "createdAt": "2026-11-18T14:40:00+09:00",
-   "updatedAt": "2026-11-25T14:00:00+09:00"
+   "updatedAt": "2026-11-25T15:00:00+09:00",
+   "baseline": {
+    "name": "백OO",
+    "ageGroup": "50대",
+    "education": "고졸",
+    "major": "컴퓨터공학",
+    "careerYears": 22,
+    "recentJob": "IT·개발",
+    "careerDetail": "전산실 운영 22년, 서버·네트워크 관리",
+    "certs": [],
+    "digital": "2",
+    "wish": [
+     "IT·데이터 지원",
+     "교육·직업상담"
+    ],
+    "region": "서구",
+    "salary": 270,
+    "workType": "시간제",
+    "concern": "근무 시간이 유연한 일을 찾고 싶음"
+   },
+   "revisions": [
+    {
+     "at": "2026-11-25T15:00:00+09:00",
+     "changes": [
+      {
+       "field": "certs",
+       "label": "자격증",
+       "from": "없음",
+       "to": "SQLD"
+      },
+      {
+       "field": "digital",
+       "label": "디지털 활용",
+       "from": "보통",
+       "to": "능숙"
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "V016",
@@ -549,8 +879,10 @@
     "careerYears": 19,
     "recentJob": "서비스·요식업",
     "careerDetail": "음식점 운영 19년, 직원·재고 관리",
-    "certs": [],
-    "digital": "2",
+    "certs": [
+     "CS리더스관리사"
+    ],
+    "digital": "3",
     "wish": [
      "영업·고객상담"
     ],
@@ -577,7 +909,44 @@
     }
    ],
    "createdAt": "2026-11-20T14:40:00+09:00",
-   "updatedAt": "2026-11-29T16:00:00+09:00"
+   "updatedAt": "2026-11-29T16:00:00+09:00",
+   "baseline": {
+    "name": "서OO",
+    "ageGroup": "30대",
+    "education": "고졸",
+    "major": "무관",
+    "careerYears": 19,
+    "recentJob": "서비스·요식업",
+    "careerDetail": "음식점 운영 19년, 직원·재고 관리",
+    "certs": [],
+    "digital": "2",
+    "wish": [
+     "영업·고객상담"
+    ],
+    "region": "유성구",
+    "salary": 230,
+    "workType": "무관",
+    "concern": "나이 때문에 서류에서 떨어질까 걱정됨"
+   },
+   "revisions": [
+    {
+     "at": "2026-11-27T17:00:00+09:00",
+     "changes": [
+      {
+       "field": "certs",
+       "label": "자격증",
+       "from": "없음",
+       "to": "CS리더스관리사"
+      },
+      {
+       "field": "digital",
+       "label": "디지털 활용",
+       "from": "보통",
+       "to": "능숙"
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "V017",
@@ -590,9 +959,10 @@
     "recentJob": "건설·현장직",
     "careerDetail": "아파트 신축 현장 전기 공사 10년",
     "certs": [
-     "전기기능사"
+     "전기기능사",
+     "품질경영기사"
     ],
-    "digital": "1",
+    "digital": "2",
     "wish": [
      "생산·품질관리",
      "경비·안전관리"
@@ -620,7 +990,47 @@
     }
    ],
    "createdAt": "2026-11-17T15:40:00+09:00",
-   "updatedAt": "2026-12-01T09:00:00+09:00"
+   "updatedAt": "2026-12-01T09:00:00+09:00",
+   "baseline": {
+    "name": "석OO",
+    "ageGroup": "30대",
+    "education": "전문대졸",
+    "major": "건축학",
+    "careerYears": 10,
+    "recentJob": "건설·현장직",
+    "careerDetail": "아파트 신축 현장 전기 공사 10년",
+    "certs": [
+     "전기기능사"
+    ],
+    "digital": "1",
+    "wish": [
+     "생산·품질관리",
+     "경비·안전관리"
+    ],
+    "region": "중구",
+    "salary": 200,
+    "workType": "계약직",
+    "concern": "근무 시간이 유연한 일을 찾고 싶음"
+   },
+   "revisions": [
+    {
+     "at": "2026-11-24T11:30:00+09:00",
+     "changes": [
+      {
+       "field": "certs",
+       "label": "자격증",
+       "from": "전기기능사",
+       "to": "전기기능사, 품질경영기사"
+      },
+      {
+       "field": "digital",
+       "label": "디지털 활용",
+       "from": "기초",
+       "to": "보통"
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "V018",
@@ -664,7 +1074,9 @@
     "careerYears": 2,
     "recentJob": "교육·강의",
     "careerDetail": "학원 강사 2년, 중등 수학 지도",
-    "certs": [],
+    "certs": [
+     "컴퓨터활용능력"
+    ],
     "digital": "2",
     "wish": [
      "사무·행정지원"
@@ -688,7 +1100,38 @@
     }
    ],
    "createdAt": "2026-11-23T16:30:00+09:00",
-   "updatedAt": "2026-11-30T13:00:00+09:00"
+   "updatedAt": "2026-11-30T14:00:00+09:00",
+   "baseline": {
+    "name": "송OO",
+    "ageGroup": "40대",
+    "education": "대졸",
+    "major": "사회복지학",
+    "careerYears": 2,
+    "recentJob": "교육·강의",
+    "careerDetail": "학원 강사 2년, 중등 수학 지도",
+    "certs": [],
+    "digital": "2",
+    "wish": [
+     "사무·행정지원"
+    ],
+    "region": "중구",
+    "salary": 250,
+    "workType": "계약직",
+    "concern": "컴퓨터·스마트폰 업무가 익숙하지 않음"
+   },
+   "revisions": [
+    {
+     "at": "2026-11-30T14:00:00+09:00",
+     "changes": [
+      {
+       "field": "certs",
+       "label": "자격증",
+       "from": "없음",
+       "to": "컴퓨터활용능력"
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "V020",
@@ -736,8 +1179,10 @@
     "careerYears": 11,
     "recentJob": "제조·생산직",
     "careerDetail": "식품 공장 생산직 11년, 위생·품질 검사 및 교대 근무",
-    "certs": [],
-    "digital": "1",
+    "certs": [
+     "품질경영기사"
+    ],
+    "digital": "2",
     "wish": [
      "생산·품질관리"
     ],
@@ -764,7 +1209,44 @@
     }
    ],
    "createdAt": "2026-11-21T09:30:00+09:00",
-   "updatedAt": "2026-12-03T10:00:00+09:00"
+   "updatedAt": "2026-12-03T10:00:00+09:00",
+   "baseline": {
+    "name": "안OO",
+    "ageGroup": "20대",
+    "education": "대학원졸",
+    "major": "기계공학",
+    "careerYears": 11,
+    "recentJob": "제조·생산직",
+    "careerDetail": "식품 공장 생산직 11년, 위생·품질 검사 및 교대 근무",
+    "certs": [],
+    "digital": "1",
+    "wish": [
+     "생산·품질관리"
+    ],
+    "region": "중구",
+    "salary": 220,
+    "workType": "시간제",
+    "concern": "나이 때문에 서류에서 떨어질까 걱정됨"
+   },
+   "revisions": [
+    {
+     "at": "2026-11-30T18:00:00+09:00",
+     "changes": [
+      {
+       "field": "certs",
+       "label": "자격증",
+       "from": "없음",
+       "to": "품질경영기사"
+      },
+      {
+       "field": "digital",
+       "label": "디지털 활용",
+       "from": "기초",
+       "to": "보통"
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "V022",
@@ -813,7 +1295,8 @@
     "careerDetail": "아파트 신축 현장 전기 공사 1년",
     "certs": [
      "소방안전관리자",
-     "산업안전기사"
+     "산업안전기사",
+     "전기기능사"
     ],
     "digital": "2",
     "wish": [
@@ -838,7 +1321,41 @@
     }
    ],
    "createdAt": "2026-11-17T11:50:00+09:00",
-   "updatedAt": "2026-12-01T09:00:00+09:00"
+   "updatedAt": "2026-12-01T10:00:00+09:00",
+   "baseline": {
+    "name": "오OO",
+    "ageGroup": "30대",
+    "education": "전문대졸",
+    "major": "무관",
+    "careerYears": 1,
+    "recentJob": "건설·현장직",
+    "careerDetail": "아파트 신축 현장 전기 공사 1년",
+    "certs": [
+     "소방안전관리자",
+     "산업안전기사"
+    ],
+    "digital": "2",
+    "wish": [
+     "시설·건물관리"
+    ],
+    "region": "대전 전역",
+    "salary": 200,
+    "workType": "계약직",
+    "concern": "이력서와 면접 준비를 어떻게 해야 할지 모르겠음"
+   },
+   "revisions": [
+    {
+     "at": "2026-12-01T10:00:00+09:00",
+     "changes": [
+      {
+       "field": "certs",
+       "label": "자격증",
+       "from": "소방안전관리자, 산업안전기사",
+       "to": "소방안전관리자, 산업안전기사, 전기기능사"
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "V024",
@@ -851,9 +1368,10 @@
     "recentJob": "건설·현장직",
     "careerDetail": "건설 현장 안전관리 보조 3년, 공정 관리",
     "certs": [
-     "소방안전관리자"
+     "소방안전관리자",
+     "품질경영기사"
     ],
-    "digital": "3",
+    "digital": "4",
     "wish": [
      "생산·품질관리"
     ],
@@ -884,7 +1402,46 @@
     }
    ],
    "createdAt": "2026-11-18T12:30:00+09:00",
-   "updatedAt": "2026-12-01T11:00:00+09:00"
+   "updatedAt": "2026-12-01T11:00:00+09:00",
+   "baseline": {
+    "name": "유OO",
+    "ageGroup": "20대",
+    "education": "대학원졸",
+    "major": "건축학",
+    "careerYears": 3,
+    "recentJob": "건설·현장직",
+    "careerDetail": "건설 현장 안전관리 보조 3년, 공정 관리",
+    "certs": [
+     "소방안전관리자"
+    ],
+    "digital": "3",
+    "wish": [
+     "생산·품질관리"
+    ],
+    "region": "중구",
+    "salary": 320,
+    "workType": "시간제",
+    "concern": "경력 공백이 길어 다시 적응할 수 있을지 걱정됨"
+   },
+   "revisions": [
+    {
+     "at": "2026-11-28T14:00:00+09:00",
+     "changes": [
+      {
+       "field": "certs",
+       "label": "자격증",
+       "from": "소방안전관리자",
+       "to": "소방안전관리자, 품질경영기사"
+      },
+      {
+       "field": "digital",
+       "label": "디지털 활용",
+       "from": "능숙",
+       "to": "전문"
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "V025",
@@ -897,7 +1454,8 @@
     "recentJob": "서비스·요식업",
     "careerDetail": "호텔 서비스 22년, 고객 응대 및 예약 관리",
     "certs": [
-     "요양보호사"
+     "요양보호사",
+     "물류관리사"
     ],
     "digital": "1",
     "wish": [
@@ -922,7 +1480,40 @@
     }
    ],
    "createdAt": "2026-11-23T17:50:00+09:00",
-   "updatedAt": "2026-11-30T14:30:00+09:00"
+   "updatedAt": "2026-11-30T15:30:00+09:00",
+   "baseline": {
+    "name": "윤OO",
+    "ageGroup": "50대",
+    "education": "고졸",
+    "major": "무관",
+    "careerYears": 22,
+    "recentJob": "서비스·요식업",
+    "careerDetail": "호텔 서비스 22년, 고객 응대 및 예약 관리",
+    "certs": [
+     "요양보호사"
+    ],
+    "digital": "1",
+    "wish": [
+     "물류·유통관리"
+    ],
+    "region": "서구",
+    "salary": 300,
+    "workType": "정규직",
+    "concern": "경력 공백이 길어 다시 적응할 수 있을지 걱정됨"
+   },
+   "revisions": [
+    {
+     "at": "2026-11-30T15:30:00+09:00",
+     "changes": [
+      {
+       "field": "certs",
+       "label": "자격증",
+       "from": "요양보호사",
+       "to": "요양보호사, 물류관리사"
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "V026",
@@ -1004,9 +1595,10 @@
     "recentJob": "경력단절·무경력",
     "careerDetail": "결혼 후 가사 전념 8년, 지역 봉사활동 참여",
     "certs": [
-     "컴퓨터활용능력"
+     "컴퓨터활용능력",
+     "요양보호사"
     ],
-    "digital": "1",
+    "digital": "2",
     "wish": [
      "사회복지·돌봄",
      "영업·고객상담"
@@ -1030,7 +1622,47 @@
     }
    ],
    "createdAt": "2026-11-05T09:50:00+09:00",
-   "updatedAt": "2026-12-02T11:00:00+09:00"
+   "updatedAt": "2026-12-02T12:00:00+09:00",
+   "baseline": {
+    "name": "장OO",
+    "ageGroup": "60대 이상",
+    "education": "대학원졸",
+    "major": "경영학",
+    "careerYears": 8,
+    "recentJob": "경력단절·무경력",
+    "careerDetail": "결혼 후 가사 전념 8년, 지역 봉사활동 참여",
+    "certs": [
+     "컴퓨터활용능력"
+    ],
+    "digital": "1",
+    "wish": [
+     "사회복지·돌봄",
+     "영업·고객상담"
+    ],
+    "region": "대전 전역",
+    "salary": 230,
+    "workType": "시간제",
+    "concern": "경력 공백이 길어 다시 적응할 수 있을지 걱정됨"
+   },
+   "revisions": [
+    {
+     "at": "2026-12-02T12:00:00+09:00",
+     "changes": [
+      {
+       "field": "certs",
+       "label": "자격증",
+       "from": "컴퓨터활용능력",
+       "to": "컴퓨터활용능력, 요양보호사"
+      },
+      {
+       "field": "digital",
+       "label": "디지털 활용",
+       "from": "기초",
+       "to": "보통"
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "V029",
@@ -1042,7 +1674,9 @@
     "careerYears": 8,
     "recentJob": "건설·현장직",
     "careerDetail": "아파트 신축 현장 전기 공사 8년",
-    "certs": [],
+    "certs": [
+     "품질경영기사"
+    ],
     "digital": "1",
     "wish": [
      "생산·품질관리",
@@ -1071,7 +1705,39 @@
     }
    ],
    "createdAt": "2026-11-06T12:50:00+09:00",
-   "updatedAt": "2026-11-22T09:00:00+09:00"
+   "updatedAt": "2026-11-22T09:00:00+09:00",
+   "baseline": {
+    "name": "전OO",
+    "ageGroup": "40대",
+    "education": "전문대졸",
+    "major": "무관",
+    "careerYears": 8,
+    "recentJob": "건설·현장직",
+    "careerDetail": "아파트 신축 현장 전기 공사 8년",
+    "certs": [],
+    "digital": "1",
+    "wish": [
+     "생산·품질관리",
+     "시설·건물관리"
+    ],
+    "region": "대덕구",
+    "salary": 270,
+    "workType": "시간제",
+    "concern": "자격증을 새로 따야 할지 고민됨"
+   },
+   "revisions": [
+    {
+     "at": "2026-11-17T17:00:00+09:00",
+     "changes": [
+      {
+       "field": "certs",
+       "label": "자격증",
+       "from": "없음",
+       "to": "품질경영기사"
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "V030",
@@ -1085,9 +1751,10 @@
     "careerDetail": "학원 강사 2년, 중등 수학 지도",
     "certs": [
      "평생교육사",
-     "직업상담사"
+     "직업상담사",
+     "컴퓨터활용능력"
     ],
-    "digital": "3",
+    "digital": "4",
     "wish": [
      "사무·행정지원"
     ],
@@ -1110,7 +1777,47 @@
     }
    ],
    "createdAt": "2026-11-19T13:10:00+09:00",
-   "updatedAt": "2026-11-27T17:30:00+09:00"
+   "updatedAt": "2026-11-27T18:30:00+09:00",
+   "baseline": {
+    "name": "정OO",
+    "ageGroup": "50대",
+    "education": "대졸",
+    "major": "수학교육",
+    "careerYears": 2,
+    "recentJob": "교육·강의",
+    "careerDetail": "학원 강사 2년, 중등 수학 지도",
+    "certs": [
+     "평생교육사",
+     "직업상담사"
+    ],
+    "digital": "3",
+    "wish": [
+     "사무·행정지원"
+    ],
+    "region": "서구",
+    "salary": 230,
+    "workType": "계약직",
+    "concern": "나이 때문에 서류에서 떨어질까 걱정됨"
+   },
+   "revisions": [
+    {
+     "at": "2026-11-27T18:30:00+09:00",
+     "changes": [
+      {
+       "field": "certs",
+       "label": "자격증",
+       "from": "평생교육사, 직업상담사",
+       "to": "평생교육사, 직업상담사, 컴퓨터활용능력"
+      },
+      {
+       "field": "digital",
+       "label": "디지털 활용",
+       "from": "능숙",
+       "to": "전문"
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "V031",
@@ -1122,8 +1829,10 @@
     "careerYears": 27,
     "recentJob": "운송·물류",
     "careerDetail": "택배 물류센터 27년, 입출고·재고 관리",
-    "certs": [],
-    "digital": "3",
+    "certs": [
+     "경비지도사"
+    ],
+    "digital": "4",
     "wish": [
      "경비·안전관리"
     ],
@@ -1150,7 +1859,44 @@
     }
    ],
    "createdAt": "2026-11-27T13:20:00+09:00",
-   "updatedAt": "2026-12-03T09:00:00+09:00"
+   "updatedAt": "2026-12-03T09:00:00+09:00",
+   "baseline": {
+    "name": "조OO",
+    "ageGroup": "30대",
+    "education": "대졸",
+    "major": "물류학",
+    "careerYears": 27,
+    "recentJob": "운송·물류",
+    "careerDetail": "택배 물류센터 27년, 입출고·재고 관리",
+    "certs": [],
+    "digital": "3",
+    "wish": [
+     "경비·안전관리"
+    ],
+    "region": "동구",
+    "salary": 200,
+    "workType": "무관",
+    "concern": "예전만큼 급여를 받을 수 있을지 걱정됨"
+   },
+   "revisions": [
+    {
+     "at": "2026-11-30T14:00:00+09:00",
+     "changes": [
+      {
+       "field": "certs",
+       "label": "자격증",
+       "from": "없음",
+       "to": "경비지도사"
+      },
+      {
+       "field": "digital",
+       "label": "디지털 활용",
+       "from": "능숙",
+       "to": "전문"
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "V032",
@@ -1162,8 +1908,10 @@
     "careerYears": 26,
     "recentJob": "IT·개발",
     "careerDetail": "전산실 운영 26년, 서버·네트워크 관리",
-    "certs": [],
-    "digital": "1",
+    "certs": [
+     "정보처리기사"
+    ],
+    "digital": "2",
     "wish": [
      "연구지원·실험보조"
     ],
@@ -1186,7 +1934,44 @@
     }
    ],
    "createdAt": "2026-11-08T11:00:00+09:00",
-   "updatedAt": "2026-12-03T11:00:00+09:00"
+   "updatedAt": "2026-12-03T12:00:00+09:00",
+   "baseline": {
+    "name": "최OO",
+    "ageGroup": "60대 이상",
+    "education": "대학원졸",
+    "major": "컴퓨터공학",
+    "careerYears": 26,
+    "recentJob": "IT·개발",
+    "careerDetail": "전산실 운영 26년, 서버·네트워크 관리",
+    "certs": [],
+    "digital": "1",
+    "wish": [
+     "연구지원·실험보조"
+    ],
+    "region": "동구",
+    "salary": 200,
+    "workType": "무관",
+    "concern": "나이 때문에 서류에서 떨어질까 걱정됨"
+   },
+   "revisions": [
+    {
+     "at": "2026-12-03T12:00:00+09:00",
+     "changes": [
+      {
+       "field": "certs",
+       "label": "자격증",
+       "from": "없음",
+       "to": "정보처리기사"
+      },
+      {
+       "field": "digital",
+       "label": "디지털 활용",
+       "from": "기초",
+       "to": "보통"
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "V033",

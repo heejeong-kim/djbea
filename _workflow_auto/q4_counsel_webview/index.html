@@ -158,6 +158,7 @@
 
             <div class="form-actions">
               <button type="reset" class="btn btn-ghost" id="btnReset">초기화</button>
+              <button type="button" class="btn btn-ghost" id="btnInfoSave" hidden>저장하고 구직자 상세로</button>
               <button type="submit" class="btn btn-primary">사전 분석 시작 →</button>
             </div>
           </form>
@@ -220,6 +221,19 @@
         </div>
       </div>
 
+      <!-- 상담 등록(기존 구직자): AI 사전 리포트를 먼저 보고 이번 상담 내역을 등록 -->
+      <section class="panel consult-panel" id="consultPanel" hidden>
+        <div class="panel-head"><h3 id="cpTitle">이번 상담 내역 등록</h3><span class="chip" id="cpLen">0자</span></div>
+        <div class="cp-grid">
+          <div class="prev-box" id="cpPrev" hidden></div>
+          <div class="cp-main">
+            <div class="memo-fmt" id="cpFmt"></div>
+            <textarea class="memo-box" id="cpMemo" rows="8" placeholder="아래 리포트의 추천 질문을 참고해 상담하면서 바로 기록 · 포맷 버튼으로 항목 틀을 넣을 수 있음"></textarea>
+            <div class="memo-actions"><span class="cp-note">저장하면 상담 이력에 기록되고, 상담 내역(📝)을 반영해 리포트가 다시 만들어짐</span><button type="button" class="btn btn-primary" id="cpSave">상담 저장 · 리포트 갱신</button></div>
+          </div>
+        </div>
+      </section>
+
       <div class="report-grid">
         <!-- 좌측: 프로필 -->
         <section class="panel profile-card" id="profileCard"></section>
@@ -254,6 +268,25 @@
             <ul id="actions" class="actions"></ul>
           </div>
         </section>
+      </div>
+    </main>
+
+    <!-- ===== 구직자 상세: 변화 대시보드 · 상담 이력 · 정보 · 정보 수정 이력 ===== -->
+    <main class="view is-hidden" id="view-seeker">
+      <div class="report-toolbar">
+        <div><h2 id="skTitle">구직자 상세</h2><p id="skMeta"></p></div>
+        <div class="toolbar-actions">
+          <button class="btn btn-ghost" id="skBack">← 목록</button>
+          <button class="btn btn-ghost" id="skEdit">정보 수정</button>
+          <button class="btn btn-primary" id="skConsult">＋ 상담 등록</button>
+          <button class="rb-trash" id="skDel" title="이 구직자 삭제" aria-label="이 구직자 삭제"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></button>
+        </div>
+      </div>
+      <div class="sk-dash" id="skDash"></div>
+      <div class="sk-grid">
+        <section class="panel"><div class="panel-head"><h3>상담 이력</h3><span class="chip" id="skHistN"></span></div><div id="skHist"></div></section>
+        <section class="panel"><div class="panel-head"><h3>구직자 정보</h3><span class="chip">현재</span></div><div id="skInfo"></div>
+          <div class="panel-head sk-sub"><h3>정보 수정 이력</h3></div><div id="skRev"></div></section>
       </div>
     </main>
 

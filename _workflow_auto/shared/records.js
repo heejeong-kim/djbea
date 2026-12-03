@@ -26,6 +26,7 @@ const Records = (() => {
     return item;
   }
   const remove = (svc, id) => save(svc, list(svc).filter(r => r.id !== id));
+  const update = (svc, id, patch) => save(svc, list(svc).map(r => r.id === id ? { ...r, ...patch } : r));
   const clear = (svc) => save(svc, []);
 
   /* ---------- 화면: 서비스 첫 화면 = 목록(홈) ---------- */
@@ -138,6 +139,7 @@ const Records = (() => {
           <div class="rb-cond-row" data-rb="filters"></div>
         </section>
         <div class="rb-tabs"></div>
+        <div class="rb-custom" hidden></div>
         <div class="rb-body"><div class="rb-main">
           <div class="rb-bulk"></div>
           <div class="rb-tablewrap"><table class="rb-table"></table></div></div>
@@ -153,7 +155,7 @@ const Records = (() => {
     }   // 탭 → ※요약 → 검색 조건 순서
     const $h = (q) => home.querySelector(q);
     const tabOf = () => cfg.tabs.find(t => t.id === st.tab);
-    const rowsOf = (t) => (t.history ? [...list(cfg.service), ...(t.extraRows?.() || [])].sort((a, b) => String(b.at).localeCompare(String(a.at))) : (t.rows?.() || []));   // extraRows: 파일 등 다른 곳의 기록
+    const rowsOf = (t) => t.custom ? [] : (t.history ? [...list(cfg.service), ...(t.extraRows?.() || [])].sort((a, b) => String(b.at).localeCompare(String(a.at))) : (t.rows?.() || []));   // extraRows: 파일 등 다른 곳의 기록
     const rid = (t, r, i) => String(r.id ?? r.key ?? `${t.id}-${i}`);
     const dateOf = (t) => t.dateOf || (t.history ? (r => r.at) : null);
     const asArr = (v) => Array.isArray(v) ? v : (v === undefined || v === null || v === "" ? [] : [v]);
@@ -201,8 +203,13 @@ const Records = (() => {
       const t = tabOf(), q = st.q.trim();
       home.querySelector(".rb-tabs").innerHTML = cfg.tabs.map(x => {
         const total = rowsOf(x).length, hit = q ? filtered(x, true).length : total;
+        if (x.custom) return `<button type="button" data-tab="${x.id}" class="${x.id === st.tab ? "is-on" : ""} rb-tab-custom">${esc(x.label)}</button>`;
         return `<button type="button" data-tab="${x.id}" class="${x.id === st.tab ? "is-on" : ""} ${q && !hit ? "dim" : ""}">${esc(x.label)}<em>${q ? `${hit}/${total}` : total}</em></button>`;
       }).join("");
+      // custom 탭(예: 대시보드): 검색 조건·목록 대신 탭이 그린 화면
+      const cu = $h(".rb-custom"), isCu = !!t.custom;
+      cu.hidden = !isCu; [".rb-cond", ".rb-body", ".rb-hero"].forEach(q2 => { const el = $h(q2); if (el) el.style.display = isCu ? "none" : ""; });
+      if (isCu) { cu.innerHTML = t.custom.render(); if (!cu._bound && t.custom.bind) { t.custom.bind(cu, render); cu._bound = true; } return; }
       renderCond(t);
       const rows = filtered(t), total = rowsOf(t).length;
       $h(".rb-count").innerHTML = `조회 결과 <b>${rows.length}</b>건 / 전체 ${total}건`;
@@ -360,5 +367,5 @@ const Records = (() => {
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", topButton); else topButton();
 
-  return { mount, log, list, remove, clear, fmt, esc };
+  return { mount, log, list, remove, update, clear, fmt, esc };
 })();
