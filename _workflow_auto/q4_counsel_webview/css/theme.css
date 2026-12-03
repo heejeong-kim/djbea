@@ -270,3 +270,7 @@ body.no-flow .flow-bar { display: none; }
 /* 정보 수정: 정보 입력 폼만(샘플·저장 바·입력 방식·진행 단계 숨김) */
 #view-survey.is-infoedit .preset, #view-survey.is-infoedit .saved-bar, #view-survey.is-infoedit .input-mode, #view-survey.is-infoedit #fileZone { display: none !important; }
 body.infoedit .flow-bar { display: none; }
+/* 구직자 상세: 좌우 패널 그리드 정렬 */
+.sk-grid { grid-template-columns: 1fr 1fr; align-items: stretch; }
+.sk-grid > .panel { margin: 0; }
+.sk-grid > .panel > .panel-head:first-child { min-height: 40px; align-items: center; }
