@@ -38,7 +38,7 @@
     $("#skDel").addEventListener("click", async () => { const x = seekerOf(currentId); if (!x || !confirm(`'${x.raw.name}' 님 구직자 정보를 삭제할까요?`)) return; await store.remove(x.id); currentId = ""; renderSaved(); toast("삭제했습니다"); home?.show("surveys"); });
     // 지난 상담 요약 항목 → 그 상담(회차 리포트)으로 이동
     document.addEventListener("click", e => { const a = e.target.closest("[data-prev-consult]"); if (!a) return; e.preventDefault(); const id = consult?.id || currentId; if (id) viewConsult(id, a.dataset.prevConsult); });
-    $("#skHist").addEventListener("click", e => { const h = e.target.closest("[data-sk-consult]")?.dataset.skConsult; if (h) { e.preventDefault(); viewConsult(currentId, h); } });
+    $("#skHist").addEventListener("click", e => { const h = (e.target.closest("[data-sk-consult]") || e.target.closest("li")?.querySelector("[data-sk-consult]"))?.dataset.skConsult; if (h) { e.preventDefault(); viewConsult(currentId, h); } });
     // 정보 수정 → 저장하고 상세로
     $("#btnInfoSave").addEventListener("click", async () => { const r = await saveSurvey(readForm(), false); if (r) { toast(r.item.revisions?.[0] && Date.now() - Date.parse(r.item.revisions[0].at) < 5000 ? `정보 수정 ${r.item.revisions[0].changes.length}개 항목 저장` : "저장했습니다(바뀐 항목 없음)"); openSeeker(r.item.id); } });
     // 상담 등록 패널: 포맷 · 저장
@@ -295,11 +295,12 @@
       ${card("디지털 역량", fmtVal("digital", base.digital), fmtVal("digital", x.raw.digital), d(Number(base.digital) || 0, Number(x.raw.digital) || 0), "상담·교육 후 변화")}
       ${card("추천 1순위", esc(rb.ranks[0].name), esc(rc.ranks[0].name), d(rb.ranks[0].score, rc.ranks[0].score), `적합도 ${rb.ranks[0].score} → ${rc.ranks[0].score}`)}
       <div class="sk-card sk-cnt"><span>상담</span><div class="sk-ft"><b>${cs.length}회</b></div><small>${cs[0] ? `최종 ${Records.fmt(cs[0].at)}` : "아직 상담 전"}</small></div>`;
-    { const tr = readyTrend(x);
+    const tr = readyTrend(x), ptOf = (h) => tr.pts.find(p => p.h && p.h.id === h.id);
+    {
       $("#skTrend").innerHTML = `<div class="panel-head"><h3>구직 준비도 점수 변화</h3><span class="chip">${tr.first.total}점 → ${tr.last.total}점 ${tr.dv > 0 ? "▲" : tr.dv < 0 ? "▼" : "−"} ${Math.abs(tr.dv)}</span></div>
         <div class="sum-grid"><div><h4>회차별 준비도 <small>최초 등록 · 상담 시점 정보 기준</small></h4>${tr.svg}</div><div><h4>항목별 변화 <small>최초 → 현재</small></h4>${tr.itemRows}</div></div>`; }
     $("#skHistN").textContent = `${cs.length}회`;
-    $("#skHist").innerHTML = cs.length ? `<ul class="q4-hist">${cs.map((h, i) => `<li><span><b>${cs.length - i}회차</b> ${Records.fmt(h.at)}<em>${catChips2(categoryOf(h.raw))}${h.raw?.memo ? ` 📝 ${esc(String(h.raw.memo).replace(/\n/g, " ").slice(0, 60))}${String(h.raw.memo).length > 60 ? "…" : ""}` : ""}</em></span><a href="#" data-sk-consult="${esc(h.id)}" title="이 회차 리포트">›</a></li>`).join("")}</ul>`
+    $("#skHist").innerHTML = cs.length ? `<ul class="q4-hist">${cs.map((h, i) => `<li><span><b>${cs.length - i}회차</b> ${Records.fmt(h.at)}<em>${catChips2(categoryOf(h.raw))}${h.raw?.memo ? ` 📝 ${esc(String(h.raw.memo).replace(/\n/g, " ").slice(0, 60))}${String(h.raw.memo).length > 60 ? "…" : ""}` : ""}</em></span><a href="#" data-sk-consult="${esc(h.id)}" title="이 회차 상담 보기·수정">›</a>${skPop(h, cs.length - i, ptOf(h))}</li>`).join("")}</ul>`
       : `<p class="empty">아직 상담 기록이 없습니다. 「＋ 상담 등록」으로 1회차 상담을 시작하세요.</p>`;
     const dl = (k, v) => `<div><dt>${k}</dt><dd>${esc(v || "-")}</dd></div>`;
     $("#skInfo").innerHTML = `<dl class="sk-dl">${INFO_FIELDS.map(([k, l]) => dl(l, fmtVal(k, x.raw[k]))).join("")}</dl>`;
@@ -307,6 +308,10 @@
     $("#skRev").innerHTML = revs.length ? `<ul class="sk-rev">${revs.map(v => `<li><span>${Records.fmt(v.at)}</span><div>${v.changes.map(c => `<p><b>${esc(c.label)}</b> ${esc(c.from)} <i>→</i> <strong>${esc(c.to)}</strong></p>`).join("")}</div></li>`).join("")}</ul>`
       : `<p class="empty">등록 이후 정보 수정 이력이 없습니다.</p>`;
   }
+  // 상담 이력 마우스 오버: 그 회차 상담 내역 전체 + 그 시점 준비도·추천 1순위
+  const skPop = (h, n, pt) => `<div class="sk-pop" role="tooltip"><div class="sk-pop-h"><b>${n}회차 상담</b><span>${Records.fmt(h.at)}</span></div>
+    ${pt ? `<div class="sk-pop-k"><span>그 시점 준비도 <b>${pt.total}점</b></span><span>추천 1순위 <b>${esc(pt.top.name)}</b></span></div>` : ""}
+    <div class="sk-pop-c">${catChips2(categoryOf(h.raw))}</div><p>${esc(String(h.raw?.memo || "상담 메모 없음"))}</p><small>클릭하면 이 상담을 보고 바로 수정</small></div>`;
   const catChips2 = (cats) => cats.map(c => `<span class="q4-cat">${esc(c)}</span>`).join(" ");
 
   /* ---------- 상담 등록(기존 구직자): 바로 AI 사전 분석 리포트 → 이번 상담 내역 등록 ---------- */
@@ -546,7 +551,7 @@
     const sign = (v) => `<em class="${v > 0 ? "up" : v < 0 ? "down" : ""}">${v > 0 ? "▲" : v < 0 ? "▼" : "−"} ${Math.abs(v)}</em>`;
     const changesBetween = (a, b) => (x.revisions || []).filter(v => v.at > a && v.at <= b).flatMap(v => v.changes);
     // 준비도 꺾은선(SVG)
-    const W = 760, H = 190, L = 40, R = 24, T = 26, B = 34, n = pts.length;
+    const W = 760, H = 190, L = 66, R = 30, T = 26, B = 34, n = pts.length;
     const xs = (i) => n === 1 ? (L + W - R) / 2 : L + (W - L - R) * i / (n - 1);
     const lo = Math.max(0, Math.min(...pts.map(p => p.total)) - 10), hi = Math.min(100, Math.max(...pts.map(p => p.total)) + 10);
     const ys = (v) => T + (H - T - B) * (1 - (v - lo) / Math.max(1, hi - lo));
@@ -582,7 +587,7 @@
     out.push(tr.dv ? `<b>준비도 변화</b> ${tr.first.total}점 → ${tr.last.total}점(${tr.dv > 0 ? "+" : ""}${tr.dv}) · 가장 크게 바뀐 항목은 <strong>${esc(big.l)}</strong>(${big.d > 0 ? "+" : ""}${big.d})${revs.length ? ` · 상담 중 ${esc(revs.map(c => `${c.label} ${c.to}`).slice(0, 2).join(", "))} 반영` : ""}`
       : `<b>준비도 변화 없음</b> 상담 ${memos.length}회 동안 구직자 정보(자격·역량·조건)에 변화가 기록되지 않음 → 상담이 실행(교육·자격·지원)으로 이어지는지 점검 필요`);
     if (rep.length) out.push(`<b>반복 요청</b> “${esc(rep[0][0].slice(0, 40))}” 내용이 ${rep[0][1]}회 반복됨 → 지난 회차 약속(연계·안내)이 실행됐는지 먼저 확인`);
-    if (prog.length) out.push(`<b>진전 신호</b> ${prog.slice(-2).map(y => `${esc(y.t.slice(0, 40))}<small>(${Records.fmt(y.at).split(" ").slice(0, 3).join(" ")})</small>`).join(" · ")}`);
+    if (prog.length) out.push(`<b>진전 신호</b> ${prog.slice(-2).map(y => `${esc(y.t.slice(0, 70))}<small>(${Records.fmt(y.at).split(" ").slice(0, 3).join(" ")})</small>`).join(" · ")}`);
     if (need.length) out.push(`<b>남은 과제</b> 최근 상담 기준 ${need.slice(0, 2).map(t => esc(t.slice(0, 40))).join(" · ")}`);
     const top = tr.last.top, wish = x.raw.wish || [];
     if (wish.length && !wish.includes(top.name)) out.push(`<b>목표 정합성</b> 희망 직무(${esc(wish.join(", "))})와 추천 1순위(${esc(top.name)})가 다름 → 두 직업군의 조건·필요 자격 차이를 상담에서 비교`);
@@ -637,24 +642,27 @@
       const mon = new Date(now); mon.setDate(now.getDate() - ((now.getDay() + 6) % 7));
       for (let i = n - 1; i >= 0; i--) { const a = new Date(mon); a.setDate(mon.getDate() - i * 7); const b = new Date(a); b.setDate(a.getDate() + 7);
         out.push({ from: a, to: b, label: `${a.getMonth() + 1}.${a.getDate()}~` }); }
-    } else {
-      for (let i = n - 1; i >= 0; i--) { const a = new Date(now.getFullYear(), now.getMonth() - i, 1), b = new Date(now.getFullYear(), now.getMonth() - i + 1, 1);
-        out.push({ from: a, to: b, label: `${String(a.getFullYear()).slice(2)}.${a.getMonth() + 1}월` }); }
+    } else if (period === "day") {                              // 월간 추이: 최근 n일 일자별
+      for (let i = n - 1; i >= 0; i--) { const a = new Date(now); a.setDate(now.getDate() - i); const b = new Date(a); b.setDate(a.getDate() + 1);
+        out.push({ from: a, to: b, label: `${a.getMonth() + 1}.${a.getDate()}`, dow: a.getDay() }); }
+    } else {                                                    // 최근 1개월 / 그 이전 1개월(롤링 30일)
+      for (let i = n - 1; i >= 0; i--) { const b = new Date(now); b.setDate(now.getDate() + 1 - i * 30); const a = new Date(b); a.setDate(b.getDate() - 30);
+        out.push({ from: a, to: b, label: `${a.getMonth() + 1}.${a.getDate()}~${b.getMonth() + 1}.${b.getDate() - 1 || ""}` }); }
     }
     return out;
   }
   function dashHtml() {
-    const P = dashState.period, B = bucketsOf(P, P === "week" ? 8 : 6);
+    const P = dashState.period, B = bucketsOf(P, P === "week" ? 5 : 2), T = P === "week" ? B : bucketsOf("day", 30);   // 운영 1개월: 주간 5주 · 월간 최근 30일
     const S = store.all(), C = allConsults(), cur = B[B.length - 1], prv = B[B.length - 2];
     const inB = (iso, b) => { const t = Date.parse(iso); return t >= b.from && t < b.to; };
     const cnt = (list, f) => { const o = {}; list.forEach(x => [].concat(f(x)).forEach(k => { if (k) o[k] = (o[k] || 0) + 1; })); return Object.entries(o).sort((a, b) => b[1] - a[1]); };
     const rows = S.map(rowOf), ready = rows.map(r => r.readiness), avgReady = ready.length ? Math.round(ready.reduce((a, b) => a + b, 0) / ready.length) : 0;
     const perSeeker = rows.map(r => consultsOf(r).length), repeat = perSeeker.filter(n => n >= 2).length, none = perSeeker.filter(n => !n).length;
     const newS = (b) => S.filter(x => inB(x.createdAt, b)).length, newC = (b) => C.filter(h => inB(h.at, b)).length;
-    const delta = (a, b) => { const v = a - b; return `<em class="${v > 0 ? "up" : v < 0 ? "down" : ""}">${v > 0 ? "▲" : v < 0 ? "▼" : "−"} ${Math.abs(v)}</em>`; };
-    const unit = P === "week" ? "이번 주" : "이번 달", punit = P === "week" ? "지난주" : "지난달";
+    const delta = (a, b) => { if (P !== "week") return ""; const v = a - b; return `<em class="${v > 0 ? "up" : v < 0 ? "down" : ""}">${v > 0 ? "▲" : v < 0 ? "▼" : "−"} ${Math.abs(v)}</em>`; };
+    const unit = P === "week" ? "이번 주" : "최근 30일", punit = P === "week" ? "지난주" : "이전 30일";
     const kpi = (l, v, sub) => `<div class="dq-kpi"><span>${l}</span><b>${v}</b><small>${sub}</small></div>`;
-    const series = B.map(b => ({ label: b.label, s: newS(b), c: newC(b) })), mx = Math.max(1, ...series.flatMap(x => [x.s, x.c]));
+    const series = T.map(b => ({ label: b.label, dow: b.dow, s: newS(b), c: newC(b) })), mx = Math.max(1, ...series.flatMap(x => [x.s, x.c]));
     const bars = (list, n = 7, cls = "") => { const m = Math.max(1, ...list.map(x => x[1])); return list.slice(0, n).map(([k, v]) => `<div class="dq-bar"><span>${esc(k)}</span><i><s class="${cls}" style="width:${v / m * 100}%"></s></i><em>${v}</em></div>`).join("") || `<p class="empty">데이터 없음</p>`; };
     const readyBand = [["80점 이상", 80, 101], ["70~79점", 70, 80], ["60~69점", 60, 70], ["50~59점", 50, 60], ["50점 미만", 0, 50]].map(([l, a, b]) => [l, ready.filter(v => v >= a && v < b).length]);
     const recent = [...C].sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 6);
@@ -662,16 +670,16 @@
       <div class="dq-head"><div><h3>맞춤 상담 현황</h3><p>${unit} 기준 · 구직자 ${S.length}명 · 상담 ${C.length}건 (파일 이력 + 이 브라우저 기록)</p></div>
         <div class="dq-seg">${[["week", "주간"], ["month", "월간"]].map(([k, l]) => `<button type="button" data-dp="${k}" class="${P === k ? "is-on" : ""}">${l}</button>`).join("")}</div></div>
       <div class="dq-kpis">
-        ${kpi("전체 구직자", `${S.length}명`, `${unit} 신규 ${newS(cur)}명 ${delta(newS(cur), newS(prv))}`)}
-        ${kpi(`${unit} 상담`, `${newC(cur)}건`, `${punit} ${newC(prv)}건 ${delta(newC(cur), newC(prv))}`)}
+        ${kpi("전체 구직자", `${S.length}명`, P === "week" ? `${unit} 신규 ${newS(cur)}명 ${delta(newS(cur), newS(prv))}` : `${unit} 신규 등록 ${newS(cur)}명`)}
+        ${kpi(`${unit} 상담`, `${newC(cur)}건`, P === "week" || newC(prv) ? `${punit} ${newC(prv)}건 ${delta(newC(cur), newC(prv))}` : `운영 시작 이후 · 하루 평균 ${(newC(cur) / 30).toFixed(1)}건`)}
         ${kpi("누적 상담", `${C.length}건`, `구직자 1인당 평균 ${S.length ? (C.length / S.length).toFixed(1) : 0}회`)}
         ${kpi("재상담 구직자", `${repeat}명`, `2회 이상 상담 · ${S.length ? Math.round(repeat / S.length * 100) : 0}%`)}
         ${kpi("상담 전 구직자", `${none}명`, "등록 후 아직 상담 없음")}
         ${kpi("평균 구직 준비도", `${avgReady}점`, "현재 정보 기준")}
       </div>
       <div class="dq-grid">
-        <section class="dq-card dq-wide"><h4>${P === "week" ? "주간" : "월간"} 추이 <small>신규 구직자 · 상담 건수</small></h4>
-          <div class="dq-trend">${series.map(x => `<div class="dq-tw" title="${x.label} 신규 ${x.s}명 · 상담 ${x.c}건"><div class="dq-tw-bars"><s class="s" style="height:${x.s / mx * 150}px"></s><s class="c" style="height:${x.c / mx * 150}px"></s></div><em>${x.s}/${x.c}</em><span>${x.label}</span></div>`).join("")}</div>
+        <section class="dq-card dq-wide"><h4>${P === "week" ? "주간 추이 <small>최근 5주 · 신규 구직자 · 상담 건수</small>" : "월간 추이 <small>최근 30일 일자별 · 신규 구직자 · 상담 건수</small>"}</h4>
+          <div class="dq-trend${P === "week" ? "" : " is-day"}">${series.map(x => `<div class="dq-tw${x.dow === 0 || x.dow === 6 ? " is-wk" : ""}" title="${x.label} 신규 ${x.s}명 · 상담 ${x.c}건"><div class="dq-tw-bars"><s class="s" style="height:${x.s / mx * 150}px"></s><s class="c" style="height:${x.c / mx * 150}px"></s></div>${P === "week" ? `<em>신규 ${x.s} · 상담 ${x.c}</em>` : ""}<span>${x.label}</span></div>`).join("")}</div>
           <div class="dq-legend"><span><i class="s"></i>신규 구직자</span><span><i class="c"></i>상담 건수</span></div></section>
         <section class="dq-card"><h4>상담 카테고리 <small>구직자 기준</small></h4>${bars(cnt(S, x => categoryOf(x.raw)))}</section>
         <section class="dq-card"><h4>구직 준비도 분포</h4>${bars(readyBand, 5, "g")}</section>

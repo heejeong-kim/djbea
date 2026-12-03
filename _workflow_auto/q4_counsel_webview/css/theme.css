@@ -327,3 +327,31 @@ body.is-summary .flow-bar, body.is-summary #btnBack { display: none !important; 
 .ins-next { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); font-size: 13px; color: var(--sub); }
 .ins-next b { color: var(--text); }
 .ins-next ol { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 3px; }
+/* 구직자 상세 · 상담 이력 마우스 오버 */
+#skHist .q4-hist li { position: relative; cursor: pointer; }
+#skHist .q4-hist li:hover { border-color: #b9a8ff; background: #faf8ff; }
+.sk-pop { display: none; position: absolute; z-index: 30; right: 0; left: 0; top: calc(100% + 6px); background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; box-shadow: 0 16px 40px rgba(60, 40, 140, .16); font-size: 13px; color: var(--sub); }
+#skHist .q4-hist li:hover .sk-pop { display: block; }
+.sk-pop-h { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+.sk-pop-h b { color: var(--text); font-size: 14px; }
+.sk-pop-h span { color: var(--muted); font-size: 12px; }
+.sk-pop-k { display: flex; gap: 14px; flex-wrap: wrap; background: #f6f4ff; border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; font-size: 12px; }
+.sk-pop-k b { color: #6d4aff; margin-left: 4px; }
+.sk-pop-c { margin-bottom: 6px; }
+.sk-pop p { margin: 0 0 8px; white-space: pre-wrap; line-height: 1.6; color: var(--text); }
+.sk-pop small { color: var(--muted); font-size: 11px; }
+/* 월간(일자별) 추이 */
+.dq-trend.is-day { gap: 3px; }
+.dq-trend.is-day .dq-tw-bars { gap: 1px; }
+.dq-trend.is-day .dq-tw-bars s { width: 6px; }
+.dq-trend.is-day .dq-tw em { font-size: 9.5px; }
+.dq-trend.is-day .dq-tw span { font-size: 9.5px; writing-mode: vertical-rl; transform: rotate(180deg); }
+.dq-trend.is-day .dq-tw.is-wk span { color: #d6d0ef; }
+/* 헤더: 바디와 구분되는 진한 색 */
+.topbar { background: linear-gradient(120deg, #241b4b 0%, #3a2a8c 60%, #4b35c4 100%); border-radius: 20px; padding: 14px 22px !important; box-shadow: 0 10px 30px rgba(36, 27, 75, .18); margin-bottom: 8px; }
+.topbar .brand h1 { color: #fff; }
+.topbar .brand p { color: rgba(255, 255, 255, .72); }
+.topbar .brand-badge { box-shadow: 0 0 0 2px rgba(255, 255, 255, .25); }
+.topbar .btn-ghost { background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .25); color: #fff; }
+.topbar .btn-ghost:hover { background: rgba(255, 255, 255, .22); }
+.topbar .chip-mode { background: rgba(255, 213, 128, .18); color: #ffd98a; border-color: transparent; }
