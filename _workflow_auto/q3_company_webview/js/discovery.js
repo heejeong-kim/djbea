@@ -13,7 +13,7 @@ const Discovery = (() => {
   const LS = "q3.discovery.v1", ME = "q3.manager";
   const SIZE = 30;
   const TABS = [["all", "전체"], ["done", "발굴완료"], ["wait", "대기중"], ["new", "신규"]];   // 전체 = 발굴완료 + 대기중 · 신규는 수집 기준 별도 보기
-  const st = { tab: "all", q: "", region: "", field: "", type: "", src: "", sort: "new", page: 1, sel: null };
+  const st = { picked: new Set(), tab: "all", q: "", region: "", field: "", type: "", src: "", sort: "new", page: 1, sel: null };
   let opts = {};
 
   /* ---------- 저장소 ---------- */
@@ -71,11 +71,12 @@ const Discovery = (() => {
     const off = (st.page - 1) * SIZE, view = list.slice(off, off + SIZE);
     st.view = view.map(keyOf);
     $("#dvCount").textContent = `조회 ${list.length}개사`;
-    const allDone = view.length > 0 && view.every(r => groupOf(r) === "done");
-    $("#dvTable").innerHTML = `<thead><tr><th class="dv-ck"><label title="이 페이지 기업 전체를 발굴완료로 체크(해제하면 모두 대기중)"><input type="checkbox" data-dv-all ${allDone ? "checked" : ""} /><span>전체</span></label></th><th class="no">번호</th><th>기업명</th><th>지역 · 소재지</th><th>채용분야</th><th class="num">진행 공고</th><th>가장 빠른 마감</th><th>수집처</th><th>첫 발굴일</th><th>발굴 현황</th><th>메모</th></tr></thead><tbody>${view.map((r, i) => {
+    const allPicked = view.length > 0 && view.every(r => st.picked.has(keyOf(r))), noAll = st.tab === "all";
+    renderBulk();
+    $("#dvTable").innerHTML = `<thead><tr><th class="dv-ck"><label title="${noAll ? "전체 탭에서는 전체 선택을 쓸 수 없음 — 발굴완료·대기중·신규 탭에서 사용" : "이 페이지 기업 모두 선택"}"><input type="checkbox" data-dv-all ${allPicked && !noAll ? "checked" : ""} ${noAll ? "disabled" : ""} /><span>전체</span></label></th><th class="no">번호</th><th>기업명</th><th>지역 · 소재지</th><th>채용분야</th><th class="num">진행 공고</th><th>가장 빠른 마감</th><th>수집처</th><th>첫 발굴일</th><th>발굴 현황</th><th>메모</th></tr></thead><tbody>${view.map((r, i) => {
       const k = keyOf(r), m = mgOf(k), g = groupOf(r);
-      return `<tr data-dv-key="${esc(k)}" class="${g === "done" ? "is-done" : ""}">
-        <td class="dv-ck"><input type="checkbox" data-dv-check="${esc(k)}" ${m.done ? "checked" : ""} title="${m.done ? "해제하면 대기중으로 변경" : "체크하면 바로 발굴완료로 변경"}" /></td>
+      return `<tr data-dv-key="${esc(k)}" class="${g === "done" ? "is-done" : ""} ${st.picked.has(k) ? "is-picked" : ""}">
+        <td class="dv-ck"><input type="checkbox" data-dv-pick="${esc(k)}" ${st.picked.has(k) ? "checked" : ""} title="선택 후 위 버튼으로 발굴완료·대기중 처리" /></td>
         <td class="no">${off + i + 1}</td>
         <td><b>${esc(r["기업명"])}</b>${r["신규"] ? ' <span class="chip chip-red dv-new">NEW</span>' : ""}<div class="dv-sub">${esc(r["기업유형"] || "")}${r["공고상태"] && r["공고상태"] !== "진행" ? ` · ${esc(r["공고상태"])}` : ""}</div></td>
         <td>${esc(r["지역"] || "")}<div class="dv-sub">${esc(r["소재지"] || "")}</div></td>
@@ -89,6 +90,15 @@ const Discovery = (() => {
     }).join("") || `<tr><td colspan="11" class="empty">조건에 맞는 기업이 없습니다.</td></tr>`}</tbody>`;
     $("#dvPager").innerHTML = pages > 1 ? [["‹", st.page - 1, st.page === 1], ...Array.from({ length: pages }, (_, i) => [i + 1, i + 1, false]), ["›", st.page + 1, st.page === pages]]
       .map(([l, p, dis]) => `<button type="button" data-dv-pg="${p}" class="${p === st.page && typeof l === "number" ? "is-on" : ""}" ${dis ? "disabled" : ""}>${l}</button>`).join("") : "";
+  }
+
+  // 선택 처리 막대: 탭에 맞는 처리 버튼(발굴완료 탭 → 대기중으로 / 대기중 탭 → 발굴완료로 / 전체·신규 → 둘 다)
+  function renderBulk() {
+    const n = st.picked.size, el = $("#dvBulk");
+    const btn = (act, label, primary) => `<button type="button" class="btn ${primary ? "btn-primary" : "btn-ghost"} btn-mini" data-dv="${act}" ${n ? "" : "disabled"}>${label}</button>`;
+    const acts = st.tab === "done" ? [["to-wait", "대기중으로 변경", true]] : st.tab === "wait" ? [["to-done", "발굴완료로 변경", true]] : [["to-done", "발굴완료로 변경", true], ["to-wait", "대기중으로 변경", false]];
+    el.innerHTML = `<span class="dv-bulk-n">${n ? `<b>${n}</b>개 선택` : "체크박스로 기업을 선택한 뒤 처리하세요"}</span>${acts.map(a => btn(...a)).join("")}${n ? `<button type="button" class="btn btn-ghost btn-mini" data-dv="unpick">선택 해제</button>` : ""}`;
+    el.classList.toggle("is-on", n > 0);
   }
 
   /* ---------- 상세 · 발굴 관리 ---------- */
@@ -179,11 +189,21 @@ const Discovery = (() => {
     const host = $("#view-companies");
     host.addEventListener("click", e => {
       const tab = e.target.closest("[data-dv-tab]")?.dataset.dvTab;
-      if (tab) { st.tab = tab; st.page = 1; return render(); }
+      if (tab) { st.tab = tab; st.page = 1; st.picked.clear(); return render(); }
       const pg = e.target.closest("[data-dv-pg]")?.dataset.dvPg;
       if (pg) { st.page = Number(pg); render(); return $("#dvTabs").scrollIntoView({ block: "start" }); }
       const act = e.target.closest("[data-dv]")?.dataset.dv;
       if (act === "back") { st.sel = null; return show(); }
+      if (act === "unpick") { st.picked.clear(); return render(); }
+      if (act === "to-done" || act === "to-wait") {
+        const on = act === "to-done", keys = [...st.picked].filter(x => !!mgOf(x).done !== on);
+        if (!st.picked.size) return opts.toast?.("먼저 기업을 선택하세요");
+        if (!keys.length) { st.picked.clear(); render(); return opts.toast?.(`선택한 기업이 이미 ${on ? "발굴완료" : "대기중"}입니다`); }
+        if (!confirm(`선택한 ${keys.length}개 기업을 ${on ? "발굴완료" : "대기중"}으로 변경할까요?`)) return;
+        keys.forEach(x => toggleDone(x, on));
+        st.picked.clear(); render();
+        return opts.toast?.(`${keys.length}개 기업을 ${on ? "발굴완료" : "대기중"}으로 변경했습니다`);
+      }
       if (act === "export") return exportJson();
       if (act === "csv") return exportCsv();
       if (act === "reset") { Object.assign(st, { q: "", region: "", field: "", type: "", src: "", page: 1 }); ["#dvQ", "#dvRegion", "#dvField", "#dvType", "#dvSrc"].forEach(s => { $(s).value = ""; }); return render(); }
@@ -203,14 +223,11 @@ const Discovery = (() => {
       if (k) open(k);
     });
     host.addEventListener("change", e => {
-      const k = e.target.dataset.dvCheck;
-      if (k) { toggleDone(k, e.target.checked); render(); opts.toast?.(e.target.checked ? "발굴완료로 변경했습니다" : "대기중으로 변경했습니다"); return; }
+      const k = e.target.dataset.dvPick;
+      if (k) { e.target.checked ? st.picked.add(k) : st.picked.delete(k); e.target.closest("tr")?.classList.toggle("is-picked", e.target.checked); return renderBulk(); }
       if (e.target.matches("[data-dv-all]")) {
-        const keys = st.view || [], on = e.target.checked;
-        if (!keys.length) return;
-        if (!confirm(on ? `이 페이지의 ${keys.length}개 기업을 모두 발굴완료로 체크할까요?` : `이 페이지의 ${keys.length}개 기업 발굴완료를 해제해 대기중으로 바꿀까요?`)) { e.target.checked = !on; return; }
-        keys.forEach(x => { if (!!mgOf(x).done !== on) toggleDone(x, on); });
-        render(); return opts.toast?.(on ? `${keys.length}개 기업을 발굴완료로 변경했습니다` : `${keys.length}개 기업을 대기중으로 변경했습니다`);
+        (st.view || []).forEach(x => e.target.checked ? st.picked.add(x) : st.picked.delete(x));
+        return render();
       }
       if (e.target.id === "dvDone") { $(".dv-donewho").textContent = e.target.checked ? "저장하면 발굴완료로 기록됨" : "저장하면 대기중으로 변경됨"; return; }
       const map = { dvRegion: "region", dvField: "field", dvType: "type", dvSrc: "src", dvSort: "sort" };

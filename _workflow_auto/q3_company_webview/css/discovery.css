@@ -64,3 +64,12 @@ body:not(.is-dv) #view-companies { display: none !important; }
 .dv-tabs .dv-tab-new { margin-left: 18px; position: relative; }
 .dv-tabs .dv-tab-new::before { content: ""; position: absolute; left: -11px; top: 16px; bottom: 14px; width: 1px; background: var(--line); }
 .dv-kpi-new { border-style: dashed; }
+.dv-listbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0 8px; }
+.dv-listbar .list-count { margin: 0; }
+.dv-bulk { display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 14px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.dv-bulk.is-on { border-color: var(--primary); background: rgba(47, 91, 234, .04); }
+.dv-bulk-n { font-size: 13px; color: var(--sub); margin-right: 4px; }
+.dv-bulk-n b { color: var(--primary); }
+.dv-bulk .btn:disabled { opacity: .45; cursor: default; }
+.dv-tbl tr.is-picked > td { background: rgba(47, 91, 234, .06); }
+.dv-tbl .dv-ck input:disabled { cursor: not-allowed; opacity: .35; }
