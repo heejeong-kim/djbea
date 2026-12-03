@@ -265,3 +265,8 @@ body.no-flow .flow-bar { display: none; }
 .cpi-chips span { font-size: 12px; font-weight: 600; color: var(--sub); margin-right: 4px; min-width: 70px; }
 .cpi-chips button { border: 1px solid var(--line); background: #fff; border-radius: 99px; padding: 4px 10px; font: inherit; font-size: 12px; cursor: pointer; color: var(--sub); }
 .cpi-chips button.is-on { background: var(--primary); border-color: var(--primary); color: #fff; }
+/* 구직자 상세: 왼쪽 구직자 정보 · 오른쪽 상담 이력 */
+.sk-grid { grid-template-columns: 1fr 1.1fr; }
+/* 정보 수정: 정보 입력 폼만(샘플·저장 바·입력 방식·진행 단계 숨김) */
+#view-survey.is-infoedit .preset, #view-survey.is-infoedit .saved-bar, #view-survey.is-infoedit .input-mode, #view-survey.is-infoedit #fileZone { display: none !important; }
+body.infoedit .flow-bar { display: none; }

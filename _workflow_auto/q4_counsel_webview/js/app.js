@@ -199,6 +199,7 @@
     const infoEdit = / 정보 수정$/.test(t) && !/상담 정보 수정/.test(t);
     $("#btnInfoSave").hidden = !infoEdit;
     $("#view-survey").classList.toggle("is-infoedit", infoEdit);
+    document.body.classList.toggle("infoedit", infoEdit);
   }
   function go(step) {
     if (step === 1) setTimeout(() => { const m = $("#memoBox"); $("#memoLen").textContent = `${m.value.length}자`; }, 0);
