@@ -144,7 +144,7 @@ const Discovery = (() => {
       </div>
       <section class="panel dv-out"><div class="panel-head"><h3>③ 발송 자료 <small>발굴 관리 · 기업 연락용</small></h3>
           <div class="dv-out-tools"><div class="dv-seg">${[["sms", "문자"], ["mail", "이메일"], ["prompt", "AI 작성 프롬프트"]].map(([k, l]) => `<button type="button" data-dv-msg="${k}" class="${st.msg === k ? "is-on" : ""}">${l}</button>`).join("")}</div>
-          <button type="button" class="btn btn-ghost btn-mini" data-dv="copy-msg">복사</button></div></div>
+          <button type="button" class="dv-copy" data-dv="copy-msg" title="복사" aria-label="복사"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="1.5"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg></button></div></div>
         <pre class="dv-msgbox" id="dvMsg">${esc(outText(st.msg, r, m, posts))}</pre>
         <p class="dv-sub">${st.msg === "prompt" ? "ChatGPT·Claude에 붙여 넣으면 이 기업 맞춤 문자·이메일·통화 스크립트를 만들어 줌" : "발송 전 확인: 공고 원문(마감·조건), 연락처는 기업 대표번호·담당 부서만 사용, 발송 후 위 메모에 기록"} · ${(st.msg === "sms" ? outText("sms", r, m, posts).length + "자" : "")}</p>
       </section>
@@ -313,7 +313,7 @@ ${posts.slice(0, 8).map(p => `  - ${p["공고명"]} | ${p["고용형태"] || "�
         <section class="dv-card"><h4>기업유형 · 담당자별 발굴완료</h4>${bars(R.byType, 4)}<div class="dv-hr"></div>${bars(R.byOwner, 5)}</section>
       </div>
       <section class="dv-card dv-rp-out"><div class="dv-rp-outhead"><div class="dv-seg">${[["text", "보고 문구"], ["prompt", "보고서 작성 프롬프트"]].map(([kk, l]) => `<button type="button" data-dv-rpout="${kk}" class="${(st.rpOut || "text") === kk ? "is-on" : ""}">${l}</button>`).join("")}</div>
-        <button type="button" class="btn btn-ghost btn-mini" data-dv="copy-rp">복사</button></div>
+        <button type="button" class="dv-copy" data-dv="copy-rp" title="복사" aria-label="복사"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="1.5"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg></button></div>
         <pre class="dv-msgbox" id="dvRpText">${esc(text)}</pre>
         <p class="dv-sub">${st.rpOut === "prompt" ? "ChatGPT·Claude에 붙여 넣으면 결재용 주간보고서 초안이 만들어짐" : "개조식 보고 문구 · 한글·메일에 바로 붙여 넣기"} · 발굴 체크는 이 브라우저 기록 기준</p></section>`;
   }
