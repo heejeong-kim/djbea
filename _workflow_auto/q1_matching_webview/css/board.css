@@ -189,3 +189,7 @@ body.is-bd-detail .bd-cta > :not(.bd-back) { display: none; }
 body:not(.is-bd-detail) .bd-head { align-items: center; }
 body:not(.is-bd-detail) .bd-head p { margin: 0; font-size: 14px; color: var(--sub); }
 .bd-tabs button { font-size: 17px; }
+/* 수집 요약(※)은 대시보드 바로 위에 붙임 */
+.bd-summary { margin: 0 0 -16px; font-size: 13.5px; color: var(--sub); }   /* 부모 gap(24px) 상쇄 → 대시보드와 8px 간격 */
+body.is-bd-detail .bd-summary { margin: -12px 0 20px; }
+body:not(.is-bd-detail) .bd-head { margin-bottom: 12px; }
