@@ -220,6 +220,75 @@ const Board = (() => {
     a.download = `match-history-${new Date().toISOString().slice(0, 10)}.json`; a.click(); URL.revokeObjectURL(a.href);
   }
 
+  /* --- 주간보고 프롬프트: 이번 주 매칭 데이터를 요약해 내부 주간보고서 작성 프롬프트로 만듦 --- */
+  function weekRange(off) {                         // off 0 = 이번 주, -1 = 지난주 (월~일)
+    const d = new Date(); d.setHours(0, 0, 0, 0); const dow = (d.getDay() + 6) % 7;
+    const mon = new Date(d); mon.setDate(d.getDate() - dow + off * 7); const sun = new Date(mon); sun.setDate(mon.getDate() + 6);
+    const f = (x) => `${x.getFullYear()}.${String(x.getMonth() + 1).padStart(2, "0")}.${String(x.getDate()).padStart(2, "0")}`;
+    return { from: mon.getTime(), to: sun.getTime() + 86400000, label: `${f(mon)}(월) ~ ${f(sun)}(일)` };
+  }
+  function weeklyPrompt() {
+    const w = weekRange(st.rw || 0), inW = (t) => { const v = Date.parse(t); return v >= w.from && v < w.to; };
+    const S = seekers(), J = jobs().filter(openJob), M = matches(), ev = events().filter(e => inW(e.at));
+    const cnt = (list, f) => list.reduce((o, x) => { const k = f(x); o[k] = (o[k] || 0) + 1; return o; }, {});
+    const line = (o) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(", ") || "없음";
+    const kinds = cnt(ev, e => e.kind), newM = ev.filter(e => e.kind === "신규");
+    const hires = ev.filter(e => e.kind === "상태 변경" && /채용 확정/.test(e.change));
+    const noMatch = S.filter(s => ACTIVE_SEEKER.includes(seekerState(s)) && !mOfSeeker(s.id).some(live));
+    const byJob = cnt(newM, e => jobBy(e.m.jobKey)?.jobType || e.m.job?.jobType || "직무 미상");
+    const soon = J.filter(j => jobState(j).label === "마감 임박");
+    const meta = A.meta();
+    const evLines = ev.slice(0, 40).map(e => `- ${fmtD(e.at)} | ${e.kind} | ${seekerBy(e.m.seekerId)?.name || e.m.seeker?.name} × ${e.m.job?.company} | ${e.change} | ${e.who}`).join("\n") || "- (해당 기간 매칭 기록 없음)";
+    return `# 역할
+너는 대전일자리경제진흥원 취업지원팀의 내부 주간보고서 작성을 돕는 담당자다.
+
+# 작업
+아래 [데이터]만 근거로 「구인·구직 매칭 주간보고서」를 작성해. 결재용 내부 보고 문서 형식으로, 개조식(~함, ~임)으로 쓴다.
+
+# 보고서 구성
+1. 보고 개요: 보고 기간, 작성 기준(데이터 기준 시각), 한 줄 요약
+2. 주요 실적 표: 진행 중 구인 공고 · 등록 구직자 · 이번 주 신규 매칭 · 진행(연락·지원·면접) · 채용 확정 · 재매칭 제외 — 숫자는 [데이터] 그대로
+3. 매칭 진행 현황: 직무별 신규 매칭 분포, 상태 변화(추천→연락→지원→면접→채용 확정) 흐름 설명
+4. 이슈 및 조치 필요 사항: 매칭 없는 활성 구직자, 마감 임박 공고, 재매칭으로 제외된 매칭의 사유
+5. 다음 주 계획: 위 이슈에 대한 후속 조치 3가지 이내(담당자가 확정할 항목은 [확인 필요]로 표시)
+6. 붙임: 이번 주 매칭 이력 요약표(일시·구분·구직자·기업·변경 내용)
+
+# 작성 규칙
+- [데이터]에 없는 숫자·사실·기업 정보는 만들지 않는다. 비어 있으면 "해당 없음" 또는 [확인 필요]로 쓴다.
+- 구직자는 비식별 표기(김OO)만 쓰고, 연락처·주민번호 등 개인정보는 넣지 않는다.
+- 비율은 직접 계산하되 계산식을 괄호로 함께 적는다.
+- 마지막에 '검증 체크리스트'(숫자 원본 대조, 마감 여부 확인, 개인정보 포함 여부) 3줄을 붙인다.
+- 결과는 한글(HWPX)·워드에 붙여 넣기 쉬운 표·문단으로 출력한다.
+
+# 데이터 (Q1 매칭 보드 · ${new Date().toLocaleString("ko-KR")} 기준)
+- 보고 기간: ${w.label}
+- 공고 데이터: ${meta?.generatedAt ? new Date(meta.generatedAt).toLocaleString("ko-KR") : "-"} 수집 · ${meta?.method || "-"}
+- 진행 중 구인 공고: ${J.length}건 (마감 임박 3일 이내 ${soon.length}건: ${soon.slice(0, 8).map(j => `${j.company}(${jobState(j).d})`).join(", ") || "없음"})
+- 등록 구직자: ${S.length}명 (상태: ${line(cnt(S, seekerState))})
+- 누적 매칭: ${M.length}건 (현재 상태: ${line(cnt(M, m => m.status))})
+- 이번 주 매칭 이력: ${ev.length}건 (구분: ${line(kinds)})
+- 이번 주 신규 매칭: ${newM.length}건 (자동 ${newM.filter(e => e.who === "자동").length} · 담당자 직접 ${newM.filter(e => e.who === "담당자").length}) / 직무별: ${line(byJob)}
+- 이번 주 채용 확정: ${hires.length}건${hires.length ? ` (${hires.map(e => `${seekerBy(e.m.seekerId)?.name || e.m.seeker?.name}×${e.m.job?.company}`).join(", ")})` : ""}
+- 매칭 없는 활성 구직자: ${noMatch.length}명${noMatch.length ? ` (${noMatch.map(s => `${s.name}·희망 ${(s.wish || []).join("/") || "미입력"}`).join(", ")})` : ""}
+
+## 이번 주 매칭 이력(최근 40건)
+${evLines}`;
+  }
+  function reportView() {
+    const text = weeklyPrompt();
+    return `<div class="bd-report-p">
+      <div class="bd-rp-head">
+        <div><b>내부 주간보고서 작성 프롬프트</b><span>이번 주 매칭 데이터를 자동으로 요약해 넣음 · ChatGPT·Claude에 붙여 넣으면 주간보고서 초안이 만들어짐</span></div>
+        <div class="bd-rp-tools">
+          <select id="bdRW"><option value="0" ${!st.rw ? "selected" : ""}>이번 주</option><option value="-1" ${st.rw === -1 ? "selected" : ""}>지난주</option></select>
+          <button type="button" class="out-copy" data-bd="copy-report"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="1"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg>복사</button>
+        </div>
+      </div>
+      <pre class="bd-rp-box" id="bdReportText">${esc(text)}</pre>
+      <p class="bd-foot">${text.length.toLocaleString()}자 · 데이터는 이 브라우저의 매칭 기록 기준 · 보고서 숫자는 대시보드·매칭 이력과 다시 대조하세요</p>
+    </div>`;
+  }
+
   /* --- 목록 --- */
   const TAB = {
     jobs: { no: 1, label: "구인 공고", statuses: JOB_ST, f2: { label: "직무 전체", opts: () => [...new Set(jobs().map(j => j.jobType || "직무 미상"))] },
@@ -258,7 +327,8 @@ const Board = (() => {
     const stOf = { seekers: seekerState, jobs: (j) => jobState(j).label, matches: (m) => m.status }[st.tab];
     const count = (v) => v === "매칭 없음" ? base.filter(s => ACTIVE_SEEKER.includes(seekerState(s)) && !mOfSeeker(s.id).some(live)).length : base.filter(x => stOf(x) === v).length;
     const tabs = `<div class="bd-tabs">${Object.entries(TAB).map(([k, t]) => `<button type="button" data-tab="${k}" class="${st.tab === k ? "is-on" : ""}">${t.label}(${{ seekers: seekers().length, jobs: jobs().filter(openJob).length, matches: matches().filter(live).length }[k]})</button>`).join("")}</div>`;
-    const views = st.tab === "matches" ? `<div class="bd-views"><button type="button" data-mview="current" class="${st.mview === "current" ? "is-on" : ""}">현재 매칭</button><button type="button" data-mview="history" class="${st.mview === "history" ? "is-on" : ""}">매칭 이력 <b>${events().length}</b></button></div>` : "";
+    const views = st.tab === "matches" ? `<div class="bd-views"><button type="button" data-mview="current" class="${st.mview === "current" ? "is-on" : ""}">현재 매칭</button><button type="button" data-mview="history" class="${st.mview === "history" ? "is-on" : ""}">매칭 이력 <b>${events().length}</b></button><button type="button" data-mview="report" class="${st.mview === "report" ? "is-on" : ""}">📝 주간보고 프롬프트</button></div>` : "";
+    if (st.tab === "matches" && st.mview === "report") return `${tabs}${views}${reportView()}`;
     if (st.tab === "matches" && st.mview === "history") return `${tabs}${views}
       <div class="bd-cond">
         <input type="search" id="bdQ" placeholder="구직자·기업·공고·변경 내용 검색" value="${esc(st.q)}" />
@@ -489,6 +559,7 @@ const Board = (() => {
           if (!confirm(`'${s.name}' 구직자 정보를 삭제할까요? 매칭 기록은 이력으로 남습니다.`)) return;
           await SeekerStore.remove(s.id); cache.clear(); st.detail = null; st.tab = "seekers"; A.toast("구직자를 삭제했습니다"); return render();
         }
+        if (bd === "copy-report") { navigator.clipboard.writeText($("#bdReportText").textContent).then(() => A.toast("주간보고 프롬프트를 복사했습니다")); return; }
         if (bd === "export-history") { exportEvents(); return A.toast("매칭 이력 JSON을 내려받았습니다"); }
         if (bd === "export-seekers") { SeekerStore.exportJson(); return A.toast("seekers.json을 내려받았습니다 — data 폴더의 파일과 교체하세요"); }
         if (bd === "edit") return A.edit(seekerBy(t.closest("[data-id]").dataset.id));
@@ -505,6 +576,7 @@ const Board = (() => {
       if (t.dataset.mst) { const m = matches().find(x => x.id === t.dataset.mst); if (m) { await setMatchStatus(m, t.value); A.toast(`매칭 상태: ${t.value}`); render(); } return; }
       if (t.dataset.sst) { const s = seekerBy(t.dataset.sst); if (s) { await setSeekerStatus(s, t.value); A.toast(`'${s.name}' 상태: ${t.value}`); render(); } return; }
       if (t.dataset.bd === "showAll") { st.showAll = t.checked; st.pg.rec = 1; return render(); }
+      if (t.id === "bdRW") { st.rw = Number(t.value); return render(); }
       if (t.id === "bdHK") { st.hk = t.value; st.pg.list = 1; return renderTable(); }
       if (t.id === "bdHP") { st.hp = t.value; st.pg.list = 1; return renderTable(); }
       if (t.id === "bdF2") { st.f2 = t.value; st.pg.list = 1; return renderTable(); }
