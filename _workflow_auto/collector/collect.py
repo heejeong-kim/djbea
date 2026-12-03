@@ -5,8 +5,8 @@
 
   Q2 중장년 경력전환 : q2_midcareer_webview/data/sources.json 대상 → 네이버 검색 API 웹 검색
                        → data/collected/YYYY-MM-DD.json(회차 보관) + data/q2-data.js(웹뷰용)
-  Q3 기업 발굴       : q3_company_webview/data/sources.json 크롤링 대상(대전일자리정보망) + Notion '기업 DB'·'일자별 채용정보'
-                       → 기업명 기준 합치기 → data/companies.json + data/companies.js(웹뷰용)
+  Q3 기업 발굴       : q3_company_webview/data/sources.json 크롤링 대상(대전일자리정보망)만 수집(Notion 제외)
+                       → 회사명 기준 기업 목록 · 신규·첫 발굴일 → data/companies.json + data/companies.js(웹뷰용)
   Q4 구직자 상담    : data/surveys.json(웹뷰에서 저장·내보낸 설문) → data/surveys.js
   Q1 구인·구직 매칭  : 같은 Notion 공고 + q1_matching_webview/data/sources.json 네이버 웹 검색
                        → 공고 정규화(직무·지역·급여·경력·학력·자격·마감) → data/jobs.json + data/jobs.js
@@ -349,17 +349,12 @@ def notion_q3():
 
 
 def collect_q3():
-    """Q3 기업 DB = 크롤링 수집 대상(sources.json crawl) + Notion 기업 DB(토큰 있을 때, 없으면 지난 Notion 원본 유지)"""
+    """Q3 기업 DB = sources.json의 실제 크롤링 대상만(Notion 제외) · 지난 수집 목록과 비교해 신규·첫 발굴일 표시"""
     prev = {}
     if (Q3_DIR / "companies.json").exists():
         prev = json.loads((Q3_DIR / "companies.json").read_text(encoding="utf-8"))
-    nd = prev.get("notion") if "notion" in prev else {k: prev.get(k) for k in ("source", "databaseId", "postingSource", "postingDatabaseId", "fetchedAt", "rows", "postings")} if prev.get("rows") else {}
-    if os.environ.get("NOTION_TOKEN"):
-        try:
-            nd = notion_q3()
-        except Exception as e:
-            print(f"[Q3] Notion 조회 실패(지난 Notion 데이터 유지): {e}")
-    data = q3_crawl.collect(Q3_DIR, nd, KST, prev.get("rows"))
+    prev_rows = [r for r in prev.get("rows", []) if not r.get("url")]      # 예전 Notion 행(url 있음)은 비교 대상에서 제외
+    data = q3_crawl.collect(Q3_DIR, None, KST, prev_rows)
     (Q3_DIR / "companies.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")   # 원본 JSON
     write_js(Q3_DIR / "companies.js", "Q3_DATA", data)                                                         # 웹뷰용
     print(f"[Q3] 기업 {data['count']}개사(신규 {data['newCount']}) · 공고 {data['postingCount']}건 · " + " · ".join(f"{k} {v}" for k, v in data["sourceCounts"].items()))

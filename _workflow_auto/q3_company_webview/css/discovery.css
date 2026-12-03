@@ -58,3 +58,9 @@ body:not(.is-dv) #view-companies { display: none !important; }
 .dv-cond select { width: auto !important; flex: 0 0 auto; min-width: 120px; }
 .dv-cond input[type=search] { width: auto !important; }
 .dv-cond .btn { flex: 0 0 auto; width: auto; }
+.dv-tbl th.dv-ck, .dv-tbl td.dv-ck { width: 56px; text-align: center; padding-left: 8px; padding-right: 0; }
+.dv-tbl .dv-ck input { width: 17px; height: 17px; accent-color: var(--green); cursor: pointer; vertical-align: middle; }
+.dv-tbl th.dv-ck label { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; cursor: pointer; }
+.dv-tabs .dv-tab-new { margin-left: 18px; position: relative; }
+.dv-tabs .dv-tab-new::before { content: ""; position: absolute; left: -11px; top: 16px; bottom: 14px; width: 1px; background: var(--line); }
+.dv-kpi-new { border-style: dashed; }

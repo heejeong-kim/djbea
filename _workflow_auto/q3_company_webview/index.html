@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=1600" />
-  <title>AI 구인기업 발굴 | Notion 기업 DB·채용정보 분석</title>
+  <title>AI 구인기업 발굴 | 대전일자리정보망 크롤링 기업·채용정보 분석</title>
   <!-- 서체: IBM Plex (Sans KR · Mono) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -20,7 +20,7 @@
         <span class="brand-badge">Q3</span>
         <div>
           <h1>AI 신규 구인기업 발굴</h1>
-          <p>대전일자리정보망 크롤링 · Notion 기업 DB → 발굴 기업 목록 → 우선 접촉 지수 → 접촉 제안</p>
+          <p>대전일자리정보망 웹 크롤링 → 발굴 기업 목록 → 우선 접촉 지수 → 접촉 제안</p>
         </div>
       </a>
       <nav class="stepper">
@@ -29,8 +29,8 @@
         <div class="step" data-step="3"><b>3</b><span>발굴 결과</span></div>
       </nav>
       <div class="topbar-meta">
-        <button type="button" class="btn btn-ghost btn-mini" id="btnCollect" title="대전일자리정보망 크롤링 + Notion 기업 DB를 GitHub Actions로 바로 다시 가져옴">⟳ 지금 기업 수집</button>
-        <span class="chip chip-green">웹 크롤링 · Notion 연동</span>
+        <button type="button" class="btn btn-ghost btn-mini" id="btnCollect" title="대전일자리정보망 구인정보를 GitHub Actions로 바로 다시 가져옴">⟳ 지금 기업 수집</button>
+        <span class="chip chip-green">웹 크롤링 수집</span>
       </div>
     </header>
 
@@ -87,14 +87,13 @@
           <section class="panel">
             <div class="panel-head"><h3>데이터 원천</h3></div>
             <button type="button" class="srv-chip off" id="srcMode">○ 데이터 확인 중…</button>
-            <p class="src-desc">서버 없이 동작함. <b>GitHub Actions</b>가 매주 월 09:00(또는 헤더 「⟳ 지금 기업 수집」)에 <b>data/sources.json</b>의 크롤링 대상과 Notion <b>기업 DB</b>·<b>일자별 채용정보</b>를 가져와 기업명 기준으로 합쳐 저장하고, 실행하면 그 데이터를 분석함.</p>
+            <p class="src-desc">서버 없이 동작함. <b>GitHub Actions</b>가 매주 월 09:00(또는 헤더 「⟳ 지금 기업 수집」)에 <b>data/sources.json</b>의 크롤링 대상(대전일자리정보망 구인정보)을 수집해 회사명 기준 기업 목록으로 저장하고, 실행하면 그 데이터를 분석함.</p>
             <ul class="src-status" id="srcStatus"></ul>
-            <a class="btn btn-ghost" id="srcLink" target="_blank" rel="noopener" style="width:100%">20261204 구인정보 파싱 열기 ↗</a>
           </section>
           <section class="panel">
             <div class="panel-head"><h3>우선 접촉 지수 산식</h3><span class="chip">100점</span></div>
             <div id="formula" class="formula"></div>
-            <p class="note" style="margin-top:14px"><b>산정 기준</b> · Notion DB에 실제로 있는 값(마감일·모집인원·고용형태·채용분야·비고)만 사용하고, 없는 값은 추정하지 않습니다.</p>
+            <p class="note" style="margin-top:14px"><b>산정 기준</b> · 수집한 공고에 실제로 있는 값(마감일·모집인원·고용형태·채용분야·비고)만 사용하고, 없는 값은 추정하지 않습니다.</p>
           </section>
         </aside>
       </div>
@@ -104,7 +103,7 @@
     <main class="view view-loading is-hidden" id="view-loading">
       <div class="loading-card">
         <div class="spinner"></div>
-        <h2>Notion 기업·공고 데이터 분석 중</h2>
+        <h2>크롤링 기업·공고 데이터 분석 중</h2>
         <ul class="loading-steps" id="loadingSteps"></ul>
         <div class="load-err is-hidden" id="loadErr"></div>
       </div>
@@ -151,7 +150,7 @@
       </div>
 
       <section class="panel">
-        <div class="panel-head"><h2>ChatGPT로 재현하기 · Notion 데이터 분석 프롬프트</h2><button class="btn btn-primary btn-mini" id="btnCopyPrompt">복사하기</button></div>
+        <div class="panel-head"><h2>ChatGPT로 재현하기 · 수집 데이터 분석 프롬프트</h2><button class="btn btn-primary btn-mini" id="btnCopyPrompt">복사하기</button></div>
         <div class="prompt-box" id="promptBox"></div>
         <p class="note" style="margin-top:12px"><b>운영 유의</b> · 공개된 기업정보·공고만 활용하고, 사이트 이용약관과 크롤링 허용 범위를 확인합니다. AI 점수는 우선 접촉 순서를 정하는 참고자료이며, 실제 채용 계획은 담당자가 전화·방문으로 확인합니다.</p>
       </section>
