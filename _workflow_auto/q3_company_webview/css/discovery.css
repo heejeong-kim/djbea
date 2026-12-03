@@ -1,0 +1,60 @@
+/* discovery.css - Q3 첫 화면(발굴 기업 목록 · 발굴 관리) */
+body.is-dv main.view:not(#view-companies) { display: none !important; }
+body:not(.is-dv) #view-companies { display: none !important; }
+.topbar .stepper { visibility: hidden; }
+
+.dv-list { display: grid; gap: 16px; }
+.dv-meta { margin: 0 0 -4px 2px; font-size: 13.5px; color: var(--sub); font-weight: 500; }
+.dv-kpi { text-align: left; cursor: pointer; font: inherit; color: inherit; display: grid; gap: 6px; transition: border-color .15s, box-shadow .15s; }
+.dv-kpi b { font-size: 34px; line-height: 1.1; }
+.dv-kpi b small { font-size: 15px; margin-left: 3px; color: var(--muted); font-weight: 500; }
+.dv-kpi > small { font-size: 12.5px; color: var(--muted); }
+.dv-kpi:hover, .dv-kpi.is-on { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(47, 91, 234, .12); }
+
+.dv-panel { padding-top: 8px; }
+.dv-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: 0 -24px 16px; padding: 0 24px; }
+.dv-tabs button { border: 0; background: none; font: inherit; font-size: 17px; font-weight: 600; color: var(--muted); padding: 14px 18px 12px; border-bottom: 3px solid transparent; cursor: pointer; }
+.dv-tabs button.is-on { color: var(--text); border-bottom-color: var(--primary); }
+.dv-cond { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.dv-cond input[type=search] { flex: 1 1 280px; min-width: 240px; }
+.dv-cond input, .dv-cond select { height: 36px; border: 1px solid var(--line); border-radius: 8px; padding: 0 10px; font: inherit; font-size: 13.5px; background: #fff; color: var(--text); }
+.dv-sp { flex: 1; }
+.list-count { margin: 4px 0 8px; font-size: 13px; color: var(--sub); }
+
+.dv-tbl th, .dv-tbl td { vertical-align: middle; }
+.dv-tbl th.no, .dv-tbl td.no { width: 52px; text-align: center; color: var(--muted); }
+.dv-tbl td.num, .dv-tbl th.num { text-align: right; }
+.dv-tbl tbody tr { cursor: pointer; }
+.dv-tbl tbody tr:hover > td { background: rgba(47, 91, 234, .04); }
+.dv-tbl tr.is-done > td { background: rgba(18, 164, 107, .05); }
+.dv-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.dv-new { font-size: 10.5px; padding: 1px 6px; vertical-align: 2px; }
+.dv-fields, .dv-src { font-size: 13px; max-width: 200px; }
+.dv-check label { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.dv-check input, .dv-done input { width: 16px; height: 16px; accent-color: var(--green); cursor: pointer; }
+.dv-memo { font-size: 12.5px; color: var(--sub); max-width: 180px; }
+.dv-pager { display: flex; gap: 4px; justify-content: center; margin-top: 16px; flex-wrap: wrap; }
+.dv-pager button { min-width: 34px; height: 34px; border: 1px solid var(--line); background: #fff; border-radius: 8px; font: inherit; font-size: 13px; cursor: pointer; color: var(--sub); }
+.dv-pager button.is-on { background: var(--primary); border-color: var(--primary); color: #fff; }
+.dv-pager button:disabled { opacity: .4; cursor: default; }
+
+.dv-detail { display: grid; gap: 20px; }
+.dv-detail .panel + .panel { margin-top: 0; }
+.dv-dhead { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.dv-dhead h2 { font-size: 24px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+.dv-dhead p { color: var(--sub); font-size: 14px; margin-top: 4px; }
+.dv-dtools { display: flex; gap: 8px; }
+.dv-grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: 20px; }
+.dv-dl { display: grid; grid-template-columns: 120px 1fr; gap: 10px 14px; font-size: 14px; margin: 0; }
+.dv-dl dt { color: var(--muted); font-weight: 600; }
+.dv-dl dd { margin: 0; }
+.dv-done { display: flex; gap: 8px; align-items: center; font-size: 15px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
+.dv-donewho { margin: 6px 0 14px 2px; }
+.dv-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.dv-form label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: var(--sub); }
+.dv-form .dv-full { grid-column: 1 / -1; }
+.dv-form input, .dv-form select, .dv-form textarea { border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; font: inherit; font-size: 14px; color: var(--text); background: #fff; }
+.dv-form textarea { resize: vertical; }
+.dv-cond select { width: auto !important; flex: 0 0 auto; min-width: 120px; }
+.dv-cond input[type=search] { width: auto !important; }
+.dv-cond .btn { flex: 0 0 auto; width: auto; }

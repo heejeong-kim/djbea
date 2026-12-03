@@ -57,7 +57,7 @@
     if (state.running) return;
     state.running = true;
     state.mapArea = ""; state.sel = null; state.noLog = !!opts.noLog;
-    const steps = ["Notion 「기업 DB」 불러오기", "Notion 「일자별 채용정보」 공고 연결", "수집처·지역·분야 필터 적용", "우선 접촉 지수 계산", "접촉 방안·제안 메일 생성"];
+    const steps = ["기업 DB 불러오기(Notion · 대전일자리정보망 크롤링)", "일자별 채용정보 공고 연결", "수집처·지역·분야 필터 적용", "우선 접촉 지수 계산", "접촉 방안·제안 메일 생성"];
     $("#loadingSteps").innerHTML = steps.map(s => `<li>${s}</li>`).join("");
     $("#loadErr").classList.add("is-hidden");
     go(2);
@@ -78,7 +78,7 @@
     }
     state.source = loaded;
     items[0].classList.replace("is-run", "is-ok");
-    items[0].textContent = `Notion 「기업 DB」 · ${loaded.companies.length}개사`;
+    items[0].textContent = `기업 DB(Notion · 크롤링) · ${loaded.companies.length}개사`;
     items[1].textContent = `Notion 「일자별 채용정보」 · 공고 ${loaded.postingCount}건 연결`;
     chipCtl?.render();
 
@@ -105,6 +105,7 @@
     setTimeout(() => { state.running = false; renderResult(); go(3); }, (items.length - 1) * 300 + 400);
   }
   function go(step) {
+    Discovery.leave();
     $("#view-setup").classList.toggle("is-hidden", step !== 1);
     $("#view-loading").classList.toggle("is-hidden", step !== 2);
     $("#view-result").classList.toggle("is-hidden", step !== 3);
@@ -154,7 +155,8 @@
     $("#srcBar").innerHTML = `<span class="chip chip-green">● Notion 동기화</span>
       <span>데이터 원천: <b>20261204 구인정보 파싱 › ${esc(src.source.replace("Notion · ", ""))}</b> + <b>${esc(src.postingSource.replace("Notion · ", ""))}</b> · ${src.companies.length}개사 중 조건 해당 ${state.results.length}개사 · Notion 수집 ${t}</span>
       <a class="btn btn-ghost btn-mini" href="${Q3_CONFIG.NOTION_PAGE_URL}" target="_blank" rel="noopener">Notion에서 열기 ↗</a>
-      <button class="btn btn-ghost btn-mini" id="btnReload">다시 불러오기</button>`;
+      <button class="btn btn-ghost btn-mini" id="btnReload">다시 불러오기</button>
+      <button class="btn btn-ghost btn-mini" data-go-list>← 기업 목록</button>`;
     $("#promptBox").textContent = promptText();
     renderList();
     // 조회 이력 기록(조회·등록 목록 › 분석 이력)
@@ -188,7 +190,7 @@
             ["상위 5개사", r.top.map((t, i) => `${i + 1}. <a href="#" data-act="0" data-arg="${e(t.name)}">${e(t.name)}</a> · ${t.total}점 ${t.grade}`).join("<br>") + `<span class="rb-sub">기업명을 누르면 분석 결과에서 그 기업 상세가 열림</span>`]],
           actions: [{ label: "분석 결과 상세 보기", primary: true, run: (r, name) => { applySettings(r.settings); run({ quick: true, noLog: true, selectName: name || r.top[0]?.name }); } },
             { label: "같은 조건으로 다시 분석", run: r => { applySettings(r.settings); run(); } }, { label: "조건만 불러와 수정", run: r => { applySettings(r.settings); go(1); } }] },
-        { id: "corps", label: "Notion 기업 DB", rows: () => D().rows, note: "Notion 「기업 DB」에 등록된 기업(data/companies.js)",
+        { id: "corps", label: "기업 DB", rows: () => D().rows, note: "Notion 「기업 DB」 + 크롤링 수집 기업(대전일자리정보망) · 같은 기업명은 한 기업으로 합침(data/companies.js)",
           filters: [{ label: "지역", get: r => r["지역"] }, { label: "기업유형", get: r => r["기업유형"] }, { label: "채용분야", get: r => r["채용분야"] }, { label: "고용형태", get: r => r["고용형태"] },
             { label: "수집처", get: r => r["수집처"] }, { label: "마감", get: r => { const d = (Date.parse(r["가장 빠른 마감일"]) - Date.now()) / 86400000; return isNaN(d) ? "미기재" : d < 0 ? "마감" : d <= 7 ? "7일 이내" : "7일 이후"; }, options: ["7일 이내", "7일 이후", "마감", "미기재"] }],
           sorts: [{ label: "마감 임박순", fn: (a, b) => String(a["가장 빠른 마감일"] || "9").localeCompare(String(b["가장 빠른 마감일"] || "9")) }, { label: "모집인원 많은순", fn: (a, b) => (b["모집인원"] || 0) - (a["모집인원"] || 0) },
@@ -212,16 +214,25 @@
     const byId = Object.fromEntries(tabs.map(t => [t.id, t]));
     home = R.mount({
       service: "q3", title: "",
-      desc: () => `Notion 기업 DB ${D().rows.length}개사 · 채용공고 ${(D().postings || []).length}건 · 최근 수집 ${R.fmt(D().fetchedAt)}`,
-      cta: [{ label: "＋ 새 분석 등록", primary: true, run: () => go(1) }],
+      desc: () => { const sc = D().sourceCounts; return `기업 DB ${D().rows.length}개사${sc ? ` (${Object.entries(sc).map(([k, v]) => `${k.replace(/ 구인정보$/, "")} ${v}`).join(" · ")})` : ""} · 채용공고 ${(D().postings || []).length}건 · 최근 수집 ${R.fmt(D().fetchedAt)}`; },
+      cta: [],
       tabs: [byId.history, byId.corps, byId.posts]
     });
   }
 
-  // 헤더 「⟳ 지금 수집」: GitHub Actions(대상 q3)로 Notion 기업 DB·채용정보를 바로 다시 가져옴
+  // 데이터 원천: sources.json 수집 대상별 상태(크롤링 수집 · API 예정)
+  function renderSrcStatus() {
+    const st = (window.Q3_DATA || {}).collectStatus || [];
+    const label = { ok: ["수집", "chip-green"], error: ["오류", "chip-red"], disabled: ["수집 안 함", "chip-gray"], planned: ["API 예정", "chip-gray"], todo: ["연결 예정", "chip-gray"] };
+    const el = document.getElementById("srcStatus"); if (!el) return;
+    el.innerHTML = st.map(x => `<li><span>${x.kind === "api" ? "API" : "크롤링"} · ${x.name}</span><em class="chip ${label[x.state]?.[1] || ""}" title="${(x.note || "").replace(/"/g, "&quot;")}">${label[x.state]?.[0] || x.state}${x.state === "ok" ? ` ${x.count}개사` : ""}</em></li>`).join("")
+      || `<li><span>다음 수집부터 대상별 상태가 표시됨</span></li>`;
+  }
+
+  // 헤더 「⟳ 지금 기업 수집」: GitHub Actions(대상 q3)로 크롤링 대상 + Notion 기업 DB를 바로 다시 가져옴
   function collectNow() {
-    CollectNow.now({ target: "q3", label: "Q3 Notion 기업 DB", file: "data/companies.js", varName: "Q3_DATA",
-      stamp: d => d.fetchedAt, onDone: async () => { chipCtl?.render(); home?.render(); } });
+    CollectNow.now({ target: "q3", label: "Q3 기업 수집(대전일자리정보망·Notion)", file: "data/companies.js", varName: "Q3_DATA",
+      stamp: d => d.fetchedAt, onDone: async () => { await DataLoader.load("data/discovery.js", "Q3_DISCOVERY").catch(() => null); chipCtl?.render(); renderSrcStatus(); Discovery.refresh(); } });
   }
 
   function renderList() {
@@ -348,5 +359,12 @@ ${r.actions.map(x => ` · ${x.t}: ${x.d}`).join("\n")}
   }
   function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("is-on"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("is-on"), 1800); }
 
-  initSetup(); initResult(); mountRecords();
+  // 첫 화면 = 발굴 기업 목록(Discovery). 기업 상세의 「우선 접촉 지수 보기」 → 분석 결과에서 그 기업 선택
+  function showList() { Discovery.show(); window.scrollTo({ top: 0 }); }
+  initSetup(); initResult(); renderSrcStatus();
+  Discovery.mount({
+    toast,
+    onAnalyze: (name) => { applySettings({ sources: SOURCES.map(x => x.id), regions: [...REGIONS], fields: [...FIELDS], type: "all" }); run({ quick: true, noLog: true, selectName: name }); }
+  });
+  document.addEventListener("click", e => { if (e.target.closest("[data-go-list]")) { e.preventDefault(); showList(); } });
 })();

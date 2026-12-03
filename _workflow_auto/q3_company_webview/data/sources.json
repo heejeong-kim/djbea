@@ -1,0 +1,226 @@
+{
+  "version": "2026-12-03",
+  "description": "Q3 신규 구인기업 발굴 수집 대상 — crawl(웹 크롤링)은 enabled=true만 수집, api는 목록만 등록(키 발급 후 enabled=true로 전환 예정)",
+  "crawl": [
+    {
+      "id": "jobdaejeon",
+      "name": "대전일자리정보망 구인정보",
+      "sourceLabel": "대전일자리정보망",
+      "region": "대전",
+      "homepage": "https://www.jobdaejeon.or.kr/public/html/Business.do?pg=%2Fgabin%2FbusiGuide%2Fworknet.jsp&search=Y&id=0",
+      "enabled": true,
+      "pages": 30,
+      "fields": "회사명 · 채용공고 · 지원자격 · 근무지 · 급여 · 등록일 · 마감일",
+      "note": "공공기관 공개 목록 · robots.txt 없음 · 로그인 불필요 · 동시 3건·0.3초 간격 · 목록만 사용(상세 페이지 미접속)"
+    },
+    {
+      "id": "chungnam-worknet",
+      "name": "충남일자리종합센터 채용정보",
+      "sourceLabel": "충남일자리종합센터",
+      "region": "충남",
+      "homepage": "https://chungnam.work.go.kr/",
+      "enabled": false,
+      "note": "수집 불가 — robots.txt가 전체 경로 수집을 금지함(Disallow: /). 링크 안내용으로만 등록"
+    },
+    {
+      "id": "saramin-daejeon",
+      "name": "사람인 대전기업 온라인 채용관",
+      "sourceLabel": "사람인",
+      "region": "대전",
+      "homepage": "https://www.saramin.co.kr/zf_user/jobs/theme/daejeon",
+      "enabled": false,
+      "note": "보류 — robots.txt상 해당 경로는 허용이지만 민간 포털 이용약관의 자동 수집 제한 확인 필요. 공식 API(oapi.saramin.co.kr)는 승인제"
+    }
+  ],
+  "api": [
+    {
+      "id": "nps-workplace",
+      "name": "국민연금공단 가입 사업장 내역",
+      "provider": "공공데이터포털(국민연금공단)",
+      "homepage": "https://www.data.go.kr/",
+      "secret": "NPS_API_KEY",
+      "enabled": false,
+      "signal": "사업장별 가입자 수 · 신규취득자 수 · 상실자 수(매월) → 최근 인원을 늘린 기업",
+      "note": "개인 키 발급 가능 · 3인 이상 법인/10인 이상 개인사업장 · 약 1.5개월 신고 시차"
+    },
+    {
+      "id": "fsc-corp",
+      "name": "금융위원회 기업기본정보",
+      "provider": "공공데이터포털(금융위원회)",
+      "homepage": "https://www.data.go.kr/",
+      "secret": "FSC_API_KEY",
+      "enabled": false,
+      "signal": "법인 설립일 · 업종 · 기업 규모 보강",
+      "note": "개인 키 발급 가능"
+    },
+    {
+      "id": "dart",
+      "name": "DART 전자공시 Open API",
+      "provider": "금융감독원",
+      "homepage": "https://opendart.fss.or.kr/",
+      "secret": "DART_API_KEY",
+      "enabled": false,
+      "signal": "기업개황 · 재무(매출·종업원 수) 보강",
+      "note": "개인 키 발급 가능 · 공시 대상 기업 위주"
+    },
+    {
+      "id": "work24-job",
+      "name": "고용24 채용정보 Open API",
+      "provider": "고용노동부(한국고용정보원)",
+      "homepage": "https://www.work24.go.kr/",
+      "secret": "WORK24_JOB_KEY",
+      "enabled": false,
+      "signal": "대전·충남 지역 코드별 채용공고",
+      "note": "기업·기관 회원 키 필요(개인회원 사용 불가)"
+    },
+    {
+      "id": "work24-kangso",
+      "name": "고용24 강소기업 · 청년친화강소기업 정보",
+      "provider": "고용노동부(한국고용정보원)",
+      "homepage": "https://www.work24.go.kr/",
+      "secret": "WORK24_KANGSO_KEY",
+      "enabled": false,
+      "signal": "근로여건 우수 기업 우대 태그",
+      "note": "기업·기관 회원 키 필요 · 선정 명단 파일로 대체 가능"
+    }
+  ],
+  "fieldRules": {
+    "생산·품질": [
+      "생산",
+      "제조",
+      "품질",
+      "조립",
+      "가공",
+      "포장",
+      "검사",
+      "용접",
+      "사출",
+      "도장",
+      "공장"
+    ],
+    "설비·안전": [
+      "설비",
+      "정비",
+      "전기",
+      "기계",
+      "안전",
+      "보전",
+      "기사",
+      "보일러",
+      "냉동",
+      "공조"
+    ],
+    "사무·회계": [
+      "사무",
+      "회계",
+      "경리",
+      "총무",
+      "인사",
+      "행정",
+      "재무",
+      "세무",
+      "비서",
+      "경영지원"
+    ],
+    "영업·CS": [
+      "영업",
+      "판매",
+      "상담",
+      "고객",
+      "매장",
+      "마케팅",
+      "콜센터",
+      "CS",
+      "서비스직",
+      "캐셔"
+    ],
+    "연구·개발": [
+      "연구",
+      "R&D",
+      "개발자",
+      "설계",
+      "분석",
+      "실험",
+      "석사",
+      "박사"
+    ],
+    "IT·데이터": [
+      "IT",
+      "소프트웨어",
+      "프로그래",
+      "웹",
+      "앱",
+      "데이터",
+      "서버",
+      "네트워크",
+      "전산",
+      "AI"
+    ],
+    "돌봄": [
+      "요양",
+      "돌봄",
+      "간병",
+      "보육",
+      "사회복지",
+      "활동지원",
+      "간호",
+      "어린이집",
+      "복지사"
+    ],
+    "시설·환경": [
+      "경비",
+      "미화",
+      "청소",
+      "시설",
+      "관리원",
+      "환경",
+      "조경",
+      "주차",
+      "보안"
+    ],
+    "공공·행정": [
+      "공무",
+      "기간제",
+      "공단",
+      "공사",
+      "행정보조",
+      "행정지원"
+    ],
+    "디자인": [
+      "디자인",
+      "디자이너",
+      "그래픽",
+      "편집"
+    ]
+  },
+  "typeRules": {
+    "공공기관": [
+      "공단",
+      "공사",
+      "진흥원",
+      "연구원",
+      "재단",
+      "구청",
+      "시청",
+      "주민센터",
+      "교육청",
+      "국립",
+      "대학교",
+      "기술원",
+      "과학기술원",
+      "병원"
+    ],
+    "사회복지시설": [
+      "요양",
+      "복지관",
+      "복지센터",
+      "어린이집",
+      "주간보호",
+      "재가",
+      "사회복지",
+      "아동센터",
+      "장애인",
+      "자립생활"
+    ]
+  }
+}

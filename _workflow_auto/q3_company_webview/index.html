@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/radar.css" />
   <link rel="stylesheet" href="css/theme.css" /><!-- 디자인 시스템: Night Radar -->
+  <link rel="stylesheet" href="css/discovery.css" />
 </head>
 <body>
   <div class="app">
@@ -19,7 +20,7 @@
         <span class="brand-badge">Q3</span>
         <div>
           <h1>AI 신규 구인기업 발굴</h1>
-          <p>Notion 기업 DB · 대전·충남 일자별 채용정보 → 우선 접촉 지수 → 접촉 제안</p>
+          <p>대전일자리정보망 크롤링 · Notion 기업 DB → 발굴 기업 목록 → 우선 접촉 지수 → 접촉 제안</p>
         </div>
       </a>
       <nav class="stepper">
@@ -28,13 +29,37 @@
         <div class="step" data-step="3"><b>3</b><span>발굴 결과</span></div>
       </nav>
       <div class="topbar-meta">
-        <button type="button" class="btn btn-ghost btn-mini" id="btnCollect" title="Notion 기업 DB·일자별 채용정보를 GitHub Actions로 바로 다시 가져옴">⟳ 지금 수집</button>
-        <span class="chip chip-green">Notion 기업 DB 연동</span>
+        <button type="button" class="btn btn-ghost btn-mini" id="btnCollect" title="대전일자리정보망 크롤링 + Notion 기업 DB를 GitHub Actions로 바로 다시 가져옴">⟳ 지금 기업 수집</button>
+        <span class="chip chip-green">웹 크롤링 · Notion 연동</span>
       </div>
     </header>
 
+    <!-- ===== 첫 화면 : 발굴 기업 목록 ===== -->
+    <main class="view" id="view-companies">
+      <div id="dvListWrap" class="dv-list">
+        <p class="dv-meta" id="dvMeta"></p>
+        <div class="kpis dv-kpis" id="dvKpis"></div>
+        <section class="panel dv-panel">
+          <div class="dv-tabs" id="dvTabs"></div>
+          <div class="dv-cond">
+            <input type="search" id="dvQ" placeholder="기업명·소재지·분야·담당자·메모 검색" />
+            <select id="dvRegion"></select><select id="dvField"></select><select id="dvType"></select><select id="dvSrc"></select>
+            <select id="dvSort"><option value="new">신규·최근 발굴순</option><option value="first">첫 발굴일순</option><option value="deadline">마감 임박순</option><option value="posts">진행 공고 많은순</option><option value="name">기업명순</option></select>
+            <button type="button" class="btn btn-ghost btn-mini" data-dv="reset">초기화</button>
+            <span class="dv-sp"></span>
+            <button type="button" class="btn btn-ghost btn-mini" data-dv="csv">CSV</button>
+            <button type="button" class="btn btn-ghost btn-mini" data-dv="export" title="담당자 체크·메모를 discovery.json으로 내려받기">JSON 내보내기</button>
+          </div>
+          <p class="list-count" id="dvCount"></p>
+          <div class="tbl-wrap"><table class="tbl dv-tbl" id="dvTable"></table></div>
+          <div class="dv-pager" id="dvPager"></div>
+        </section>
+      </div>
+      <div id="dvDetail" class="dv-detail is-hidden"></div>
+    </main>
+
     <!-- ===== STEP 1 : 수집 설정 ===== -->
-    <main class="view" id="view-setup">
+    <main class="view is-hidden" id="view-setup">
       <div class="setup-layout">
         <section class="panel">
           <div class="panel-head"><h2>발굴 대상 · 수집 소스 설정</h2></div>
@@ -55,14 +80,15 @@
             <div class="seg" id="sizeSeg">
             </div>
           </fieldset>
-          <div class="btn-row"><button class="btn btn-primary" id="btnRun">AI 수집·분석 실행 →</button></div>
+          <div class="btn-row"><button class="btn btn-ghost" data-go-list>← 기업 목록</button><button class="btn btn-primary" id="btnRun">AI 수집·분석 실행 →</button></div>
         </section>
 
         <aside class="side-col">
           <section class="panel">
             <div class="panel-head"><h3>데이터 원천</h3></div>
             <button type="button" class="srv-chip off" id="srcMode">○ 데이터 확인 중…</button>
-            <p class="src-desc">서버 없이 동작함. <b>GitHub Actions</b>가 아래 Notion 페이지의 <b>기업 DB</b>와 <b>일자별 채용정보</b>를 매주 월 09:00에 가져와 저장하고, 실행하면 그 데이터를 분석함. Notion 수정 후 바로 반영하려면 Actions에서 수동 실행.</p>
+            <p class="src-desc">서버 없이 동작함. <b>GitHub Actions</b>가 매주 월 09:00(또는 헤더 「⟳ 지금 기업 수집」)에 <b>data/sources.json</b>의 크롤링 대상과 Notion <b>기업 DB</b>·<b>일자별 채용정보</b>를 가져와 기업명 기준으로 합쳐 저장하고, 실행하면 그 데이터를 분석함.</p>
+            <ul class="src-status" id="srcStatus"></ul>
             <a class="btn btn-ghost" id="srcLink" target="_blank" rel="noopener" style="width:100%">20261204 구인정보 파싱 열기 ↗</a>
           </section>
           <section class="panel">
@@ -109,6 +135,7 @@
           <section class="panel">
             <div class="panel-head"><h3>설정 다시 하기</h3></div>
             <button class="btn btn-ghost" id="btnSetup" style="width:100%">수집 설정으로</button>
+            <button class="btn btn-ghost" data-go-list style="width:100%;margin-top:8px">← 기업 목록</button>
           </section>
         </aside>
 
@@ -137,9 +164,11 @@
   <script src="js/notion-source.js"></script>
   <script src="../shared/data-loader.js"></script>
   <script src="data/companies.js"></script>
+  <script src="data/discovery.js"></script>
   <script src="js/scorer.js"></script>
   <script src="../shared/collect-now.js"></script>
   <script src="../shared/records.js"></script>
+  <script src="js/discovery.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

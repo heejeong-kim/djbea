@@ -111,8 +111,20 @@ def _page(n):
     return n, parse(_fetch(n))
 
 
+_CACHE = {}
+
+
 def crawl(max_pages=MAX_PAGES):
-    """목록 페이지를 3개씩 동시에 받아 속도를 높임(사이트 부담을 줄이려 동시 요청은 3개로 제한)"""
+    """목록 페이지를 3개씩 동시에 받아 속도를 높임(사이트 부담을 줄이려 동시 요청은 3개로 제한)
+    같은 실행 안에서 Q1·Q2·Q3가 다시 부르면 이미 받은 결과를 재사용(사이트에 중복 요청하지 않음)"""
+    for n, rows in _CACHE.items():
+        if n >= max_pages:
+            return rows
+    _CACHE[max_pages] = _crawl(max_pages)
+    return _CACHE[max_pages]
+
+
+def _crawl(max_pages):
     from concurrent.futures import ThreadPoolExecutor
     with ThreadPoolExecutor(max_workers=WORKERS) as pool:
         pages = dict(pool.map(_page, range(1, max_pages + 1)))

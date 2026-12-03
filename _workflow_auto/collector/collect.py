@@ -5,7 +5,8 @@
 
   Q2 중장년 경력전환 : q2_midcareer_webview/data/sources.json 대상 → 네이버 검색 API 웹 검색
                        → data/collected/YYYY-MM-DD.json(회차 보관) + data/q2-data.js(웹뷰용)
-  Q3 기업 발굴       : Notion 페이지(20261204 구인정보 파싱)의 '기업 DB'+'일자별 채용정보' 조회 → data/companies.js(웹뷰용)
+  Q3 기업 발굴       : q3_company_webview/data/sources.json 크롤링 대상(대전일자리정보망) + Notion '기업 DB'·'일자별 채용정보'
+                       → 기업명 기준 합치기 → data/companies.json + data/companies.js(웹뷰용)
   Q4 구직자 상담    : data/surveys.json(웹뷰에서 저장·내보낸 설문) → data/surveys.js
   Q1 구인·구직 매칭  : 같은 Notion 공고 + q1_matching_webview/data/sources.json 네이버 웹 검색
                        → 공고 정규화(직무·지역·급여·경력·학력·자격·마감) → data/jobs.json + data/jobs.js
@@ -36,6 +37,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import q1_jobs  # noqa: E402  Q1 공고 정규화·구직자 JSON
 import work24   # noqa: E402  고용24 Open API
 import jobdaejeon  # noqa: E402  대전일자리정보망 웹 크롤링
+import q3_crawl   # noqa: E402  Q3 크롤링 수집 대상 → 기업 DB
 
 HERE = Path(__file__).resolve().parent              # …/_workflow_auto/collector
 AUTO = HERE.parent                                   # …/_workflow_auto
@@ -338,15 +340,34 @@ def notion_pair():
     return _NOTION_CACHE["v"]
 
 
-def collect_q3():
+def notion_q3():
+    """Notion 「기업 DB」+「일자별 채용정보」 원본(합치기 전)"""
     corp, post, rows, postings = notion_pair()
-    data = {"source": f"Notion · {corp[1]}", "databaseId": corp[0].replace("-", ""),
+    return {"source": f"Notion · {corp[1]}", "databaseId": corp[0].replace("-", ""),
             "postingSource": f"Notion · {post[1]}" if post else "", "postingDatabaseId": post[0].replace("-", "") if post else "",
-            "method": "Notion API 조회(GitHub Actions)", "fetchedAt": datetime.now(KST).isoformat(),
-            "count": len(rows), "postingCount": len(postings), "rows": rows, "postings": postings}
+            "fetchedAt": datetime.now(KST).isoformat(), "rows": rows, "postings": postings}
+
+
+def collect_q3():
+    """Q3 기업 DB = 크롤링 수집 대상(sources.json crawl) + Notion 기업 DB(토큰 있을 때, 없으면 지난 Notion 원본 유지)"""
+    prev = {}
+    if (Q3_DIR / "companies.json").exists():
+        prev = json.loads((Q3_DIR / "companies.json").read_text(encoding="utf-8"))
+    nd = prev.get("notion") if "notion" in prev else {k: prev.get(k) for k in ("source", "databaseId", "postingSource", "postingDatabaseId", "fetchedAt", "rows", "postings")} if prev.get("rows") else {}
+    if os.environ.get("NOTION_TOKEN"):
+        try:
+            nd = notion_q3()
+        except Exception as e:
+            print(f"[Q3] Notion 조회 실패(지난 Notion 데이터 유지): {e}")
+    data = q3_crawl.collect(Q3_DIR, nd, KST, prev.get("rows"))
     (Q3_DIR / "companies.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")   # 원본 JSON
     write_js(Q3_DIR / "companies.js", "Q3_DATA", data)                                                         # 웹뷰용
-    print(f"[Q3] Notion '{corp[1]}' {len(rows)}개사 · '{post[1] if post else '-'}' 공고 {len(postings)}건")
+    print(f"[Q3] 기업 {data['count']}개사(신규 {data['newCount']}) · 공고 {data['postingCount']}건 · " + " · ".join(f"{k} {v}" for k, v in data["sourceCounts"].items()))
+    for s in data["collectStatus"]:
+        if s["state"] in ("error", "disabled"):
+            print(f"[Q3]   {s['name']}: {s['state']} — {s.get('note', '')}")
+    if not any(s["state"] == "ok" for s in data["collectStatus"] if s["kind"] == "crawl"):
+        raise RuntimeError("크롤링 수집 대상이 모두 실패함")
 
 
 # ───────────────────────── Q1 : 구인·구직 매칭 공고 ─────────────────────────
@@ -437,6 +458,10 @@ if __name__ == "__main__":
         mt = json.loads((Q1_DIR / "matches.json").read_text(encoding="utf-8"))
         write_js(Q1_DIR / "matches.js", "Q1_MATCHES", mt)
         print(f"[Q1] 매칭 기록 {len(mt.get('matches', []))}건 → matches.js")
+    if (Q3_DIR / "discovery.json").exists():
+        dv = json.loads((Q3_DIR / "discovery.json").read_text(encoding="utf-8"))
+        write_js(Q3_DIR / "discovery.js", "Q3_DISCOVERY", dv)
+        print(f"[Q3] 발굴 관리 기록 {len(dv.get('items', {}))}건 → discovery.js")
     if (Q4_DIR / "surveys.json").exists():
         sv = json.loads((Q4_DIR / "surveys.json").read_text(encoding="utf-8"))
         write_js(Q4_DIR / "surveys.js", "Q4_SURVEYS", sv)
@@ -458,13 +483,10 @@ if __name__ == "__main__":
         else:
             print("[Q2] 건너뜀 — 고용24 키·NAVER 키 없음")
             build_q2_bundle()
-    if only in ("all", "q3"):
-        if os.environ.get("NOTION_TOKEN"):
-            try:
-                collect_q3()
-            except Exception as e:
-                failed = True
-                print(f"[Q3] 실패: {e}")
-        else:
-            print("[Q3] 건너뜀 — NOTION_TOKEN 없음")
+    if only in ("all", "q3"):                         # 크롤링은 키 없이 항상 실행 · Notion은 토큰 있을 때만 갱신
+        try:
+            collect_q3()
+        except Exception as e:
+            failed = True
+            print(f"[Q3] 실패: {e}")
     sys.exit(1 if failed else 0)
