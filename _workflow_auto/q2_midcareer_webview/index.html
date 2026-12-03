@@ -22,13 +22,8 @@
           <p>수집 대상(JSON) → 웹 검색 수집 → 정제·분류 → 경력전환 연계 브리핑</p>
         </div>
       </a>
-      <nav class="stepper">
-        <div class="step is-active" data-step="1"><b>1</b><span>수집 설정</span></div>
-        <div class="step" data-step="2"><b>2</b><span>수집 결과 불러오기</span></div>
-        <div class="step" data-step="3"><b>3</b><span>주간 업데이트</span></div>
-      </nav>
       <div class="topbar-meta">
-        <a class="back-link" href="../../index.html#qa">← 교육 페이지</a>
+        <button type="button" class="btn btn-ghost btn-mini" id="btnSetup">⚙ 수집 설정</button>
         <span class="chip chip-green">웹 검색 · 매주 자동 수집</span>
       </div>
     </header>
@@ -92,14 +87,11 @@
 
     <!-- ===== STEP 3 : 주간 업데이트 ===== -->
     <main class="view is-hidden" id="view-result">
-      <div class="week-bar">
-        <div class="seg" id="runSeg"></div>
-        <div class="week-meta" id="runMeta"></div>
-        <button class="btn btn-ghost btn-mini" id="btnSetup">수집 설정</button>
-        <button class="btn btn-ghost btn-mini" id="btnCsv">이번 회차 CSV</button>
+      <div class="week-head">
+        <div class="week-title" id="weekTitle"></div>
+        <div class="week-tools"><div class="seg" id="runSeg" title="수집 회차"></div><button class="btn btn-ghost btn-mini" id="btnCsv">이번 회차 CSV</button></div>
       </div>
-
-      <div class="week-title" id="weekTitle"></div>
+      <p class="week-meta" id="runMeta"></p>
       <div class="kpis" id="kpis"></div>
 
       <div class="dash-row">

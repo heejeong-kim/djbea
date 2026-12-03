@@ -105,3 +105,13 @@
 .load-err { margin-top: 16px; padding: 14px 16px; border-radius: 10px; background: var(--red-soft); color: #9f1d2e; font-size: 13.5px; line-height: 1.6; text-align: left; }
 .load-err .btn-row { margin-top: 12px; }
 .note code { background: rgba(0,0,0,.06); padding: 1px 6px; border-radius: 5px; font-size: 12.5px; }
+
+/* 2026-12-03 정리: 헤더 단순화 · 회차 요약(※)은 제목 아래 */
+.topbar .rb-btn { display: none !important; }          /* 공용 '목록' 버튼 숨김 */
+.topbar .stepper { display: none; }
+.week-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.week-head .week-title { margin: 6px 0 4px; }
+.week-tools { display: flex; align-items: center; gap: 10px; }
+.week-meta { margin: 0 0 18px !important; font-size: 13.5px; color: var(--sub); font-weight: 500; }
+.topbar { display: flex !important; justify-content: space-between; align-items: center; }
+.topbar .topbar-meta { margin-left: auto; }
