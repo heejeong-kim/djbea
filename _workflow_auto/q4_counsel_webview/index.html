@@ -43,10 +43,12 @@
         <div class="panel">
           <div class="panel-head">
             <h2 id="surveyTitle">구직자 등록</h2>
+            <button type="button" class="btn-line info-toggle" id="btnInfoToggle" hidden>구직자 정보 펼치기 ▾</button>
             <div class="preset">
               <span>샘플 구직자 불러오기</span>
               <div id="presetButtons" class="preset-buttons"></div>
             </div>
+          <div class="info-summary" id="infoSummary"></div>
           </div>
 
           <!-- 저장된 구직자(JSON) -->
@@ -169,10 +171,18 @@
             <h2>실시간 상담 내역 메모</h2>
             <span class="chip" id="memoLen">0자</span>
           </div>
+<div class="memo-grid">
+          <div class="memo-side">
           <div class="prev-box" id="prevBox" hidden></div>
+          <div class="ai-q" id="aiQ" hidden></div>
+          </div>
+          <div class="memo-main">
           <div class="memo-fmt" id="memoFmt" title="상담 내역 포맷 — 누르면 항목 틀이 들어감"></div>
           <textarea name="memo" form="surveyForm" class="memo-box" id="memoBox" rows="18" placeholder="상담하면서 바로 기록&#10;예)&#10;- 희망 근무: 주 5일, 집에서 30분 이내&#10;- 지게차 실무 경험 3년, 자격증 갱신 필요&#10;- 다음 상담: 12/10 이력서 첨삭"></textarea>
           <p class="memo-note">포맷을 골라 항목을 채우면 AI 리포트의 질문·액션 플랜·SWOT에 반영됨(📝) · 개인 연락처·주민번호 등은 적지 않음</p>
+          <div class="memo-actions"><button type="submit" form="surveyForm" class="btn btn-primary">사전 분석 시작 →</button></div>
+          </div>
+          </div>
           <div id="livePreview" class="live-preview" hidden></div>
         </div>
       </aside>

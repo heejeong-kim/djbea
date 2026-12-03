@@ -47,6 +47,9 @@ const Records = (() => {
       .rb-trash{width:34px;height:34px;display:inline-grid;place-items:center;border:1px solid rgba(214,69,90,.35);background:#fdeef0;color:#d6455a;border-radius:8px;cursor:pointer}
       .rb-trash:hover{background:#d6455a;color:#fff}
       .rb-table thead th{background:#f1f3f7;color:var(--sub)}
+      .rb-nodetail .rb-body{grid-template-columns:minmax(0,1fr)}
+      .rb-nodetail .rb-detail{display:none}
+      .rb-nodetail .rb-table tbody tr.is-sel td{background:transparent}
       .rb-sheetmode .rb-body{grid-template-columns:minmax(0,1fr)}
       .rb-sheetmode .rb-detail{position:fixed;left:50%;top:auto;bottom:0;width:min(880px,calc(100vw - 32px));max-height:72vh;transform:translate(-50%,105%);transition:transform .28s ease;z-index:90;border-radius:20px 20px 0 0;box-shadow:0 -12px 40px rgba(20,20,60,.22);padding:26px 28px 24px}
       .rb-sheetmode.sheet-open .rb-detail{transform:translate(-50%,0)}
@@ -142,6 +145,7 @@ const Records = (() => {
       </main>`);
     const home = document.getElementById("view-home");
     if (cfg.tabsFirst) home.querySelector(".rb-hero").before(home.querySelector(".rb-tabs"));
+    if (cfg.noDetail) home.classList.add("rb-nodetail");         // 상세 패널 없이 목록만(행 안 버튼으로 동작)
     if (cfg.sheet) {                                               // 목록은 전체 폭, 상세는 행을 고르면 아래에서 올라오는 바텀시트
       home.classList.add("rb-sheetmode");
       home.insertAdjacentHTML("beforeend", `<div class="rb-sheet-dim" data-rb="sheet-close"></div>`);
@@ -205,7 +209,7 @@ const Records = (() => {
       // 선택(체크) 정리: 현재 조회 결과에 없는 항목은 해제
       const keys = new Set(rows.map(x => rid(t, x.r, x.i)));
       [...st.checked].forEach(k => { if (!keys.has(k)) st.checked.delete(k); });
-      if (!rows.some(x => rid(t, x.r, x.i) === st.sel)) st.sel = cfg.sheet ? null : (rows.length ? rid(t, rows[0].r, rows[0].i) : null);   // sheet: 선택할 때만 바텀시트
+      if (!rows.some(x => rid(t, x.r, x.i) === st.sel)) st.sel = (cfg.sheet || cfg.noDetail) ? null : (rows.length ? rid(t, rows[0].r, rows[0].i) : null);   // sheet: 선택할 때만 바텀시트
       const allOn = rows.length && rows.every(x => st.checked.has(rid(t, x.r, x.i)));
       home.querySelector(".rb-table").innerHTML = rows.length
         ? `<thead><tr><th class="rb-ck"><input type="checkbox" data-ck="all" ${allOn ? "checked" : ""} title="전체 선택" /></th>${cfg.numbered ? '<th class="rb-no">번호</th>' : ""}${t.columns.map(c => `<th>${esc(c[0])}</th>`).join("")}</tr></thead><tbody>${rows.map((x, n) => {
@@ -228,7 +232,7 @@ const Records = (() => {
            ${canDel ? `<button type="button" class="btn btn-ghost btn-mini" data-bulk="delete">선택 삭제</button>` : ""}
            <button type="button" class="btn btn-ghost btn-mini" data-bulk="clear">선택 해제</button>
            <span style="margin-left:auto"></span>${tabCtaHtml()}`
-        : `<span>☑ 체크박스로 여러 건을 골라 한꺼번에 내보내기${canDel ? "·삭제" : ""} · ${cfg.sheet ? "행을 누르면 <b>상세가 아래에서 열림</b>" : "행을 <b>두 번 누르면</b> 상세 화면으로 이동"}</span>
+        : `<span>☑ 체크박스로 여러 건을 골라 한꺼번에 내보내기${canDel ? "·삭제" : ""} · ${cfg.noDetail ? "이름을 누르면 <b>정보 수정</b> · 상담 횟수에 마우스를 올리면 <b>상담 이력</b>" : cfg.sheet ? "행을 누르면 <b>상세가 아래에서 열림</b>" : "행을 <b>두 번 누르면</b> 상세 화면으로 이동"}</span>
            <button type="button" class="btn btn-ghost btn-mini" data-bulk="exportAll" style="margin-left:auto" title="조회 결과 ${rows.length}건을 JSON 파일로 저장">JSON 저장</button>${tabCtaHtml()}`;
     }
     function closeSheet() { st.sel = null; home.classList.remove("sheet-open"); home.querySelectorAll(".rb-table tbody tr.is-sel").forEach(x => x.classList.remove("is-sel")); }
@@ -298,7 +302,7 @@ const Records = (() => {
       // 표 안 링크: data-rb-rowact="액션순번" → 그 행에 액션 실행(예: 이름 → 정보 수정)
       const ra = e.target.closest("[data-rb-rowact]");
       if (ra) { e.preventDefault(); const t = tabOf(), k = ra.closest("tr[data-k]")?.dataset.k, x = filtered(t).find(y => rid(t, y.r, y.i) === k), act = x && t.actions[Number(ra.dataset.rbRowact)];
-        if (act) { if (!act.stay) leave(); act.run(x.r); } return; }
+        if (act) { if (!act.stay) leave(); act.run(x.r, ra.dataset.arg); } return; }
       // 표 안 링크: data-rb-goto="탭id|필터순번|값" → 그 탭으로 이동하며 필터 적용(예: 상담 횟수 → 상담 목록)
       const go = e.target.closest("[data-rb-goto]")?.dataset.rbGoto;
       if (go) { const [tid, fi, v] = go.split("|"); st.tab = tid; st.sel = null; st.checked.clear(); condOf(tabOf()).f[fi] = v; render(); home.querySelector(".rb-tabs").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
@@ -315,7 +319,7 @@ const Records = (() => {
       }
     });
     home.addEventListener("dblclick", e => {
-      if (cfg.sheet) return;                                     // 바텀시트 모드: 한 번 클릭으로 상세
+      if (cfg.sheet || cfg.noDetail) return;                     // 바텀시트·상세 없음 모드: 더블클릭 이동 안 함
       const tr = e.target.closest("tbody tr[data-k]"); if (!tr || e.target.closest("input,a,button")) return;
       const t = tabOf(), x = filtered(t).find(y => rid(t, y.r, y.i) === tr.dataset.k); if (!x) return;
       const act = (t.actions || []).find(a => !a.stay) || (t.actions || [])[0]; if (!act) return;

@@ -41,6 +41,11 @@
       const k = e.target.closest("[data-fmt]")?.dataset.fmt; if (!k) return;
       const m = $("#memoBox"); m.value = (m.value.trim() ? m.value.trimEnd() + "\n\n" : "") + FORMATS[k]; m.focus(); m.dispatchEvent(new Event("input"));
     });
+    $("#btnInfoToggle").addEventListener("click", () => { const v = $("#view-survey").classList.toggle("info-open"); $("#btnInfoToggle").textContent = v ? "구직자 정보 접기 ▴" : "구직자 정보 펼치기 ▾"; });
+    $("#aiQ").addEventListener("click", e => {
+      const q = e.target.closest("[data-q]")?.dataset.q; if (!q) return;
+      const m = $("#memoBox"); m.value = (m.value.trim() ? m.value.trimEnd() + "\n" : "") + `- 질문: ${q}\n  → 답변: `; m.focus(); m.dispatchEvent(new Event("input"));
+    });
     $("#btnPrompt").addEventListener("click", () => navigator.clipboard.writeText(lastPrompt).then(() => toast("Claude 상세 리포트 프롬프트를 복사했습니다")).catch(() => toast("브라우저가 복사를 막았습니다 — 주소창 왼쪽 권한에서 클립보드를 허용하세요")));
     const memo = $("#memoBox"), ml = () => { $("#memoLen").textContent = `${memo.value.length}자`; };
     memo.addEventListener("input", ml); form.addEventListener("reset", () => setTimeout(ml, 0));
@@ -142,7 +147,14 @@
 
   /* ---------- 단계 전환 ---------- */
   // 1단계 화면 제목: 구직자 등록 / 상담 등록 / 상담 정보 수정
-  function setTitle(t) { $("#surveyTitle").textContent = t; }
+  function setTitle(t) {
+    $("#surveyTitle").textContent = t;
+    // 상담 등록·수정(기존 구직자): 구직자 정보는 높이를 줄여 접고, 실시간 상담 내역 메모를 아래에 크게
+    const consult = /상담 등록|상담 정보 수정/.test(t);
+    $("#view-survey").classList.toggle("is-consult", consult);
+    $("#view-survey").classList.remove("info-open");
+    $("#btnInfoToggle").hidden = !consult; $("#btnInfoToggle").textContent = "구직자 정보 펼치기 ▾";
+  }
   function go(step) {
     if (step === 1) setTimeout(() => { const m = $("#memoBox"); $("#memoLen").textContent = `${m.value.length}자`; }, 0);
     $("#view-survey").classList.toggle("is-hidden", step !== 1);
@@ -229,8 +241,25 @@
     box.innerHTML = prev.length ? `<b>지난 상담 요약</b>${prev.map(h => { const next = (h.memo.match(/다음 (?:조치|상담)\s*[:：]\s*([^\n]+)/) || [])[1];
       return `<div><span>${Records.fmt(h.at)}</span>${esc(h.memo.replace(/\n/g, " ").slice(0, 70))}${h.memo.length > 70 ? "…" : ""}${next ? `<em>다음 조치: ${esc(next)}</em>` : ""}</div>`; }).join("")}` : "";
   }
+  // 기존 구직자 상담: 구직자 정보 + 지난 상담 내역으로 AI 추천 질문(누르면 메모에 질문 틀 추가)
+  // 상담 모드: 구직자 정보는 요약으로만 보여 줌(펼치면 전체 입력 폼)
+  function renderInfoSummary() {
+    const el = $("#infoSummary"); if (!el) return;
+    const raw = readForm(), dl = (k, v) => `<div><dt>${k}</dt><dd>${esc(v || "-")}</dd></div>`;
+    el.innerHTML = `<dl>${dl("구직자", `${raw.name || "-"} · ${raw.ageGroup || ""} · ${raw.education || ""}${raw.major ? ` (${raw.major})` : ""}`)}${dl("최근 직무 · 경력", `${raw.recentJob || "-"} · ${raw.careerYears || 0}년`)}${dl("자격증", (raw.certs || []).join(", "))}${dl("희망 직무", (raw.wish || []).join(", "))}${dl("희망 조건", `${raw.region || "-"} · ${raw.salary || "-"}만원 · ${raw.workType || "-"}`)}${dl("구직 고민", raw.concern)}</dl>`;
+  }
+  function renderAiQ() {
+    const box = $("#aiQ"); if (!box) return;
+    const x = currentId && store.all().find(y => y.id === currentId);
+    const prev = prevConsults();
+    if (!x || !$("#view-survey").classList.contains("is-consult")) { box.hidden = true; return; }
+    const r = Analyzer.run({ ...x.raw, memo: prev[0]?.memo || "" }, { prev });
+    box.hidden = false;
+    box.innerHTML = `<b>🤖 AI 추천 질문 <small>${prev.length ? `지난 ${prev.length}회 상담 반영` : "구직자 정보 기반"} · 누르면 메모에 추가</small></b>
+      <ol>${r.questions.map(q => `<li><button type="button" data-q="${esc(q.replace(/^📝\s*/, ""))}">${esc(q.replace(/^📝\s*/, ""))}</button></li>`).join("")}</ol>`;
+  }
   function renderSaved() {
-    setTimeout(renderPrev, 0);
+    setTimeout(renderPrev, 0); setTimeout(renderAiQ, 0); setTimeout(renderInfoSummary, 0);
     const list = store.all(), st = store.status();
     $("#surveySelect").innerHTML = `<option value="">— 선택 (${list.length}명) —</option>` + list.map(x =>
       `<option value="${x.id}" ${x.id === currentId ? "selected" : ""}>${esc(x.raw?.name || "이름 없음")} · ${esc(x.raw?.ageGroup || "")} · ${esc(x.raw?.recentJob || "")}${x._from === "local" ? " (브라우저)" : ""}</option>`).join("");
@@ -309,7 +338,8 @@
           extraRows: () => store.all().flatMap(x => (x.history || []).map((h, i) => { const raw = { ...x.raw, memo: h.memo || "" }; return { id: `F-${x.id}-${i}`, at: h.at, raw, ...summaryOf(x.raw), fromFile: true }; })),
           filters: [{ label: "구직자", get: r => r.name }, { label: "연령대", get: r => r.ageGroup }, { label: "상담 카테고리", get: r => categoryOf(r.raw) }, { label: "추천 1순위", get: r => r.top[0]?.name }],
           sorts: [{ label: "준비도 높은순", fn: (a, b) => b.readiness - a.readiness }, { label: "적합도 높은순", fn: (a, b) => (b.top[0]?.score || 0) - (a.top[0]?.score || 0) }],
-          columns: [["상담 일시", r => R.fmt(r.at)], ...base, ["상담 카테고리", r => catChips(categoryOf(r.raw))], ["상담 메모", r => r.raw?.memo ? `<span class="rb-sub">${e(String(r.raw.memo).slice(0, 30))}${String(r.raw.memo).length > 30 ? "…" : ""}</span>` : "-"]], text: r => `${r.name} ${r.recentJob} ${(r.wishes || []).join(" ")} ${categoryOf(r.raw).join(" ")}`,
+          columns: [["상담 일시", r => R.fmt(r.at)], ...base, ["상담 카테고리", r => catChips(categoryOf(r.raw))], ["상담 메모", r => r.raw?.memo ? `<span class="rb-sub">${e(String(r.raw.memo).slice(0, 30))}${String(r.raw.memo).length > 30 ? "…" : ""}</span>` : "-"],
+            ["상세", r => `<div class="q4-cntcell"><button type="button" class="q4-add" data-rb-rowact="0">리포트 ›</button><button type="button" class="q4-cnt" data-rb-rowact="1">수정</button></div>`]], text: r => `${r.name} ${r.recentJob} ${(r.wishes || []).join(" ")} ${categoryOf(r.raw).join(" ")}`,
           title: r => `${e(r.name)} 님 상담 사전 리포트`, fields,
           actions: [{ label: "상담 상세(리포트)", primary: true, run: r => { fill(r.raw); const x = store.all().find(y => y.raw?.name === r.name); currentId = x?.id || ""; renderSaved(); viewCtx = { prev: prevConsults().filter(h => h.at < r.at), label: R.fmt(r.at) }; viewOnly = true; setTimeout(() => form.requestSubmit(), 50); } },
             { label: "상담 수정", run: r => { edit(r); setTitle(`${r.name} 님 상담 정보 수정`); } }] },
@@ -322,7 +352,10 @@
             { label: "경력 많은순", fn: (a, b) => b.years - a.years }, { label: "이름순", fn: (a, b) => String(a.name).localeCompare(String(b.name), "ko") }],
           bulkDelete: async rows => { for (const r of rows) await store.remove(r.surveyId); if (rows.some(r => r.surveyId === currentId)) currentId = ""; renderSaved(); },
           columns: [["구직자", r => `<a href="#" class="q4-name" data-rb-rowact="4" title="구직자 정보 수정">${e(r.name)}</a><span class="rb-sub">${e(r.ageGroup)} · ${e(r.education)}</span>`], ...base.slice(1), ["상담 카테고리", r => catChips(r.cats)], ["최종 상담일", r => r.lastAt ? R.fmt(r.lastAt) : `<span class="rb-sub">${r.consults ? "기록 없음" : "상담 전"}</span>`],
-            ["상담 횟수", r => `<button type="button" class="q4-cnt" data-rb-goto="history|0|${e(r.name)}" title="이 구직자의 상담 목록 보기">${r.consults}회 ›</button>`]],
+            ["상담 횟수", r => { const cs = consultsOf(r);
+              return `<div class="q4-cntcell"><span class="q4-cntwrap"><button type="button" class="q4-cnt" data-rb-goto="history|0|${e(r.name)}">${r.consults}회 ›</button>
+                <span class="q4-pop"><b>${e(r.name)} 님 상담 이력</b>${cs.length ? cs.slice(0, 8).map((h, i) => `<a href="#" data-rb-rowact="1" data-arg="${e(h.id)}"><em>${cs.length - i}회차</em>${R.fmt(h.at)}<span>${e(String(h.raw?.memo || "메모 없음").replace(/\n/g, " ").slice(0, 40))}</span><i>›</i></a>`).join("") + (cs.length > 8 ? `<small>외 ${cs.length - 8}건 — 횟수를 누르면 전체 보기</small>` : "") : `<small>아직 상담 기록이 없음</small>`}</span></span>
+                <button type="button" class="q4-add" data-rb-rowact="0">＋ 상담 등록</button></div>`; }]],
           text: r => `${r.name} ${r.recentJob} ${(r.certs || []).join(" ")} ${(r.wishes || []).join(" ")}`, title: r => `${e(r.name)} 님 상담`,
           titleTools: () => `<button type="button" class="rb-trash" data-act="2" title="이 구직자 삭제" aria-label="이 구직자 삭제">${trashIco}</button>`,
           fields: r => [["상담 이력", consultsOf(r).length ? `<ul class="q4-hist">${consultsOf(r).map((h, i) => `<li><span><b>${consultsOf(r).length - i}회차</b> ${R.fmt(h.at)}<em>${catChips(categoryOf(h.raw))}${h.raw?.memo ? ` 📝 ${e(String(h.raw.memo).replace(/\n/g, " ").slice(0, 34))}${String(h.raw.memo).length > 34 ? "…" : ""}` : ""}</em></span><a href="#" data-act="1" data-arg="${e(h.id)}" title="이 회차 상담 상세(리포트)">›</a></li>`).join("")}</ul>` : `<span class="rb-sub">아직 상담 기록이 없음 — 아래 「＋ 상담 등록」으로 1회차 상담을 기록</span>`],
@@ -333,7 +366,7 @@
       ]
     const byId = Object.fromEntries(tabs.map(t => [t.id, t]));
     home = R.mount({
-      service: "q4", title: "", tabsFirst: true, numbered: true, sheet: true,
+      service: "q4", title: "", tabsFirst: true, numbered: true, noDetail: true,
       desc: () => `등록 구직자(설문) ${store.all().length}명 · 상담 리포트 이력은 이 브라우저에 저장 · 설문은 data/surveys.json`,
       cta: [],
       // 탭별 등록 버튼(목록 상단 우측): 구직자 목록 → 구직자 등록(새 설문) / 상담 목록 → 상담 등록(구직자 불러와 AI 분석 → 상담 1건 기록)

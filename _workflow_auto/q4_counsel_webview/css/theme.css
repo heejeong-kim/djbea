@@ -140,3 +140,44 @@ body.is-home .flow-bar { display: none; }
 .q4-hist li a:hover { background: var(--primary); color: #fff; text-decoration: none; }
 .q4-name { font-weight: 700; color: var(--text); text-decoration: none; border-bottom: 1px dashed var(--primary); }
 .q4-name:hover { color: var(--primary); }
+
+/* 상담 등록 화면: 좌우 배치 대신 위(구직자 정보) · 아래(실시간 상담 내역 메모) */
+#view-survey { grid-template-columns: minmax(0, 1fr) !important; }
+#view-survey .preview-col .sticky { position: static; }
+#view-survey:not(.is-consult) .info-summary, #view-survey.info-open .info-summary { display: none; }
+#view-survey.is-consult:not(.info-open) .survey-col > .panel > *:not(.panel-head):not(.info-summary) { display: none; }
+#view-survey.is-consult:not(.info-open) .survey-col > .panel .preset { display: none; }
+.info-summary dl { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 18px; }
+.info-summary dt { font-size: 12px; color: var(--muted); font-weight: 600; }
+.info-summary dd { margin: 2px 0 0; font-size: 14px; color: var(--text); }
+.memo-actions { display: flex; justify-content: flex-end; margin-top: 12px; }
+.ai-q li button { display: block; }
+#view-survey .survey-col > .panel .panel-head { flex-wrap: wrap; gap: 10px; }
+.info-toggle { margin-left: 8px; }
+.memo-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+#view-survey.is-consult .memo-grid { grid-template-columns: 420px minmax(0, 1fr); }
+.memo-side:empty { display: none; }
+.memo-box { min-height: 300px; }
+.ai-q { border: 1px solid rgba(124, 58, 237, .3); background: #fff; border-radius: 10px; padding: 12px 14px; margin-top: 10px; }
+.ai-q[hidden] { display: none; }
+.ai-q > b { display: block; font-size: 13.5px; color: #6d28d9; margin-bottom: 8px; }
+.ai-q > b small { font-weight: 500; color: var(--muted); font-size: 12px; margin-left: 4px; }
+.ai-q ol { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+.ai-q li button { text-align: left; border: 0; background: none; font: inherit; font-size: 13px; color: var(--text); cursor: pointer; padding: 2px 0; line-height: 1.5; }
+.ai-q li button:hover { color: var(--primary); text-decoration: underline; }
+
+/* 목록: 상담 횟수(마우스 오버 → 상담 이력) + 상담 등록 */
+.q4-cntcell { display: flex; align-items: center; gap: 6px; justify-content: flex-end; white-space: nowrap; }
+.q4-cntwrap { position: relative; display: inline-block; }
+.q4-pop { display: none; position: absolute; right: 0; top: calc(100% + 6px); z-index: 60; width: 380px; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 32px rgba(30, 20, 80, .18); padding: 12px; text-align: left; white-space: normal; }
+.q4-pop::before { content: ""; position: absolute; left: 0; right: 0; top: -8px; height: 8px; }
+.q4-cntwrap:hover .q4-pop, .q4-cntwrap:focus-within .q4-pop { display: grid; gap: 4px; }
+.q4-pop > b { font-size: 13px; color: #6d28d9; margin-bottom: 4px; }
+.q4-pop a { display: grid; grid-template-columns: 52px 128px 1fr 14px; gap: 6px; align-items: center; font-size: 12.5px; color: var(--text); text-decoration: none; padding: 6px 8px; border-radius: 8px; }
+.q4-pop a:hover { background: #f5f0ff; }
+.q4-pop a em { font-style: normal; font-weight: 700; color: #6d28d9; }
+.q4-pop a span { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.q4-pop a i { font-style: normal; color: var(--primary); font-weight: 700; }
+.q4-pop small { font-size: 12px; color: var(--muted); padding: 4px 8px; }
+.q4-add { border: 1px solid var(--primary); background: #fff; color: var(--primary); border-radius: 8px; padding: 5px 10px; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.q4-add:hover { background: var(--primary); color: #fff; }
