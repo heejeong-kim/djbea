@@ -1,3 +1,15 @@
+/* 브라우저에 저장된 예전 샘플 실명 → 성+OO로 일괄 변경(초기 샘플 비식별 · 페이지 열 때 1회 확인) */
+(function maskLegacyNames() {
+  const NAMES = ["김정호", "이수진", "박영길", "최민수", "정미영", "한상철", "오지은", "송태호", "서지원", "윤경숙", "장동민"];
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i); if (!/^(q4\.|records\.q4\.)/.test(k)) continue;
+      const v = localStorage.getItem(k) || ""; let n = v;
+      NAMES.forEach(nm => { n = n.split(nm).join(nm[0] + "OO"); });
+      if (n !== v) localStorage.setItem(k, n);
+    }
+  } catch { /* 저장소 접근 불가 환경: 무시 */ }
+})();
 /* =========================================================
    app.js - 화면 제어 (설문 입력 · 실시간 미리보기 · 리포트 렌더링)
    ========================================================= */
