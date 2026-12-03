@@ -42,6 +42,8 @@ const Records = (() => {
       .rb-hero{display:flex;align-items:flex-end;gap:16px;margin-bottom:18px}
       .rb-hero h2{font-size:24px;font-weight:700;letter-spacing:-.3px}
       .rb-hero p{color:var(--sub);font-size:14px;margin-top:4px}
+      .rb-hero-slim{align-items:flex-end;margin-bottom:-14px}
+      .rb-hero-slim p{margin:0 0 0 2px;font-size:13.5px;font-weight:500}
       .rb-hero .rb-cta{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
       .rb-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
       .rb-tabs button{padding:10px 16px;border:1px solid var(--line);background:var(--panel);color:var(--sub);border-radius:var(--radius,10px);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
@@ -103,7 +105,7 @@ const Records = (() => {
     const condOf = (t) => (st.cond[t.id] ||= { f: {}, sort: 0, period: "" });
     const firstView = document.querySelector("main.view");
     firstView.insertAdjacentHTML("beforebegin", `<main class="view rb-home" id="view-home">
-        <div class="rb-hero"><div><h2>${esc(cfg.title)}</h2><p>${esc(cfg.desc || "")}</p></div>
+        <div class="rb-hero${cfg.title ? "" : " rb-hero-slim"}"><div>${cfg.title ? `<h2>${esc(cfg.title)}</h2>` : ""}<p class="rb-desc"></p></div>
           <div class="rb-cta">${(cfg.cta || []).map((c, i) => `<button type="button" class="btn ${c.primary ? "btn-primary" : "btn-ghost"}" data-cta="${i}">${esc(c.label)}</button>`).join("")}</div></div>
         ${cfg.dashboard ? `<section class="rb-dash"></section>` : ""}
         <section class="rb-cond">
@@ -160,7 +162,13 @@ const Records = (() => {
           }).join("") + `<span class="rb-count"></span>`
         : `<span class="rb-cond-title">필터</span><span style="font-size:13px;color:var(--muted)">이 탭은 검색·기간·정렬로 조회</span><span class="rb-count"></span>`;
     }
+    // 요약 문구: 타이틀이 없으면 '※ ' 표기로 조회 조건 바로 위 왼쪽에 붙임 · 함수면 렌더마다 최신값
+    function renderDesc() {
+      const d = typeof cfg.desc === "function" ? cfg.desc() : (cfg.desc || "");
+      $h(".rb-desc").textContent = cfg.title ? d : (d ? `※ ${d}` : "");
+    }
     function render() {
+      renderDesc();
       if (cfg.dashboard) { const d = $h(".rb-dash"); d.innerHTML = cfg.dashboard.render(); }
       const t = tabOf(), q = st.q.trim();
       home.querySelector(".rb-tabs").innerHTML = cfg.tabs.map(x => {

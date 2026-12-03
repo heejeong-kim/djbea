@@ -125,6 +125,7 @@
       if (e.target.id === "btnCopyMsg") navigator.clipboard.writeText($("#msgBox").textContent).then(() => toast("복사했습니다"));
     });
     $("#btnSetup").addEventListener("click", () => go(1));
+    $("#btnCollect").addEventListener("click", collectNow);
     $("#srcBar").addEventListener("click", e => { if (e.target.id === "btnReload") run(); });
     $("#btnCsv").addEventListener("click", downloadCsv);
     $("#btnCopyPrompt").addEventListener("click", () => navigator.clipboard.writeText($("#promptBox").textContent).then(() => toast("복사했습니다")));
@@ -210,13 +211,17 @@
     ];
     const byId = Object.fromEntries(tabs.map(t => [t.id, t]));
     home = R.mount({
-      service: "q3", title: "구인기업 발굴 목록",
-      desc: `Notion 기업 DB ${D().rows.length}개사 · 채용공고 ${(D().postings || []).length}건 · 최근 수집 ${R.fmt(D().fetchedAt)}`,
-      cta: [{ label: "⟳ 지금 수집", stay: true, run: () => CollectNow.now({ target: "q3", label: "Q3 Notion 기업 DB", file: "data/companies.js", varName: "Q3_DATA",
-          stamp: d => d.fetchedAt, onDone: async () => { chipCtl?.render(); home.render(); } }) },
-        { label: "＋ 새 분석 등록", primary: true, run: () => go(1) }],
+      service: "q3", title: "",
+      desc: () => `Notion 기업 DB ${D().rows.length}개사 · 채용공고 ${(D().postings || []).length}건 · 최근 수집 ${R.fmt(D().fetchedAt)}`,
+      cta: [{ label: "＋ 새 분석 등록", primary: true, run: () => go(1) }],
       tabs: [byId.history, byId.corps, byId.posts]
     });
+  }
+
+  // 헤더 「⟳ 지금 수집」: GitHub Actions(대상 q3)로 Notion 기업 DB·채용정보를 바로 다시 가져옴
+  function collectNow() {
+    CollectNow.now({ target: "q3", label: "Q3 Notion 기업 DB", file: "data/companies.js", varName: "Q3_DATA",
+      stamp: d => d.fetchedAt, onDone: async () => { chipCtl?.render(); home?.render(); } });
   }
 
   function renderList() {
