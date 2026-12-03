@@ -249,8 +249,8 @@
       ]
     const byId = Object.fromEntries(tabs.map(t => [t.id, t]));
     home = R.mount({
-      service: "q4", title: "구직자 상담 목록",
-      desc: `등록 구직자(설문) ${store.all().length}명 · 상담 리포트 이력은 이 브라우저에 저장 · 설문은 data/surveys.json`,
+      service: "q4", title: "",
+      desc: () => `등록 구직자(설문) ${store.all().length}명 · 상담 리포트 이력은 이 브라우저에 저장 · 설문은 data/surveys.json`,
       cta: [{ label: "＋ 새 상담 설문 등록", primary: true, run: () => { fill({}); currentId = ""; renderSaved(); go(1); } }],
       tabs: [byId.surveys, byId.history]
     });
