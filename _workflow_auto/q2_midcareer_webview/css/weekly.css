@@ -138,3 +138,17 @@
 .brief-desc { margin: 0 0 10px; font-size: 13.5px; color: var(--muted); line-height: 1.6; }
 .brief-desc b { color: var(--ink, #1f2937); }
 .prompt-box.is-tall { max-height: 560px; }
+
+/* 주차별 수집 현황 */
+#btnWeeks.is-on { background: var(--primary); color: #fff; border-color: var(--primary); }
+.wk-tbl td { vertical-align: middle; }
+.wk-tbl tr.is-cur > td { background: rgba(31, 92, 74, .05); }
+.wk-act { white-space: nowrap; text-align: right; }
+.wk-act .btn + .btn { margin-left: 6px; }
+.wk-diff { font-weight: 600; color: var(--muted); }
+.wk-diff.up { color: #1f7a4d; } .wk-diff.down { color: #c2410c; }
+.wk-more { margin-top: 4px; padding: 2px 8px; font-size: 12px; border: 1px solid var(--line, #e5e7eb); border-radius: 999px; background: transparent; color: var(--sub); cursor: pointer; }
+.wk-sub > td { background: rgba(0, 0, 0, .02); }
+.wk-runs { list-style: none; margin: 0; padding: 4px 0; display: grid; gap: 6px; }
+.wk-runs li { display: grid; grid-template-columns: 200px 1fr auto auto; gap: 10px; align-items: center; font-size: 13px; }
+.wk-runs em { font-style: normal; color: var(--muted); }

@@ -23,6 +23,7 @@
         </div>
       </a>
       <div class="topbar-meta">
+        <button type="button" class="btn btn-ghost btn-mini" id="btnWeeks" title="이전 주차까지 주간 단위 수집 현황 보기 · 주차별 CSV 내려받기">📅 주차별 현황</button>
         <button type="button" class="btn btn-ghost btn-mini" id="btnCollect" title="대전일자리정보망 크롤링·고용24 Open API로 이번 주 채용·교육 정보를 새로 수집">⟳ 지금 수집</button>
         <span class="chip chip-green">웹 검색 · 매주 자동 수집</span>
       </div>
@@ -128,6 +129,20 @@
           <div class="fb-row"><span class="fb-label">분류</span><div class="cat-chips" id="catChips"></div></div>
         </div>
         <div id="tabBody"></div>
+      </section>
+    </main>
+
+    <!-- ===== 주차별 수집 현황 ===== -->
+    <main class="view is-hidden" id="view-weeks">
+      <div class="week-head">
+        <div class="week-title"><b>주차별 수집 현황</b><span id="wkRange"></span></div>
+        <div class="week-tools"><button class="btn btn-ghost btn-mini" id="btnWkBack">← 이번 주로</button><button class="btn btn-ghost btn-mini" id="btnCsvAll">전체 주차 CSV</button></div>
+      </div>
+      <p class="week-meta" id="wkMeta"></p>
+      <div class="kpis" id="wkKpis"></div>
+      <section class="panel list-panel">
+        <div class="panel-head"><h3>주차별 목록</h3><small>「회차 n회」를 펼치면 같은 주의 수집 회차별로 보기·CSV 가능</small></div>
+        <div id="wkBody"></div>
       </section>
     </main>
   </div>

@@ -22,7 +22,7 @@
   function collectNow() {
     CollectNow.now({ target: "q2", label: "Q2 채용·교육 정보", file: "data/q2-data.js", varName: "Q2_DATA",
       stamp: d => d.runs?.[d.runs.length - 1]?.runAt || d.generatedAt,
-      onDone: async () => { await loadData(); renderSources(); renderHistory(); chip?.render(); home?.render();
+      onDone: async () => { await loadData(); renderSources(); renderHistory(); chip?.render(); home?.render(); renderWeeks();
         if (state.runs.length) openRun(state.runs[state.runs.length - 1].id); } });
   }
   async function loadData() {
@@ -114,6 +114,8 @@
     $("#view-setup").classList.toggle("is-hidden", step !== 1);
     $("#view-loading").classList.toggle("is-hidden", step !== 2);
     $("#view-result").classList.toggle("is-hidden", step !== 3);
+    $("#view-weeks").classList.toggle("is-hidden", step !== 4);
+    $("#btnWeeks").classList.toggle("is-on", step === 4);
     document.querySelectorAll(".step").forEach(el => { const n = Number(el.dataset.step); el.classList.toggle("is-active", n === step); el.classList.toggle("is-done", n < step); });
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -300,13 +302,68 @@ ${itemLines}
 ${briefReport()}`;
   }
 
-  function downloadCsv() {
-    const rows = [["구분", "분류", "제목", "요약", "출처", "사이트", "날짜", "신규", "링크"]];
-    state.run.items.forEach(x => rows.push([x.type === "job" ? "채용" : "교육", x.cat, x.title, x.snippet, x.sourceName, x.host, x.date, x.isNew ? "Y" : "", x.link]));
-    const csv = "﻿" + rows.map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+  // CSV 내려받기: 회차 1개(기본 = 화면의 회차) 또는 여러 주차를 한 파일로(주차 열 포함)
+  function saveCsv(rows, name) {
+    const csv = "\ufeff" + rows.map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-    a.download = `중장년_주간수집_${state.run.id}.csv`; a.click();
+    a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  const csvRow = (x) => [x.type === "job" ? "채용" : "교육", x.cat, x.title, x.snippet, x.sourceName, x.host, x.date, x.isNew ? "Y" : "", x.link];
+  const CSV_HEAD = ["구분", "분류", "제목", "요약", "출처", "사이트", "날짜", "신규", "링크"];
+  function downloadCsv(r = state.run, name) {
+    if (!r) return;
+    saveCsv([CSV_HEAD, ...r.items.map(csvRow)], name || `중장년_주간수집_${r.id}.csv`);
+  }
+
+  /* ---------- 주차별 수집 현황 ---------- */
+  const weekKey = (iso) => { const d = new Date(iso); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  function weeks() {
+    const map = new Map();
+    (state.data?.runs || []).forEach(r => { const k = weekKey(r.runAt); if (!map.has(k)) map.set(k, []); map.get(k).push(r); });
+    return [...map.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([key, runs]) => {
+      runs.sort((a, b) => a.runAt.localeCompare(b.runAt));
+      const r = runs[runs.length - 1], n = (t) => r.items.filter(x => x.type === t).length;
+      return { key, label: weekLabel(r.runAt), runs, run: r, jobs: n("job"), edus: n("edu"), news: r.items.filter(x => x.isNew).length,
+        ok: r.sources.filter(x => x.kept > 0 && !x.error).length, srcs: r.sources.length, err: r.sources.filter(x => x.error).length };
+    });
+  }
+  const wkFile = (w) => `중장년_주간수집_${w.label.replace(/\s*\(.*\)/, "").replace(/\s+/g, "_")}_${w.key}.csv`;
+  function renderWeeks() {
+    const W = weeks(), list = W.slice().reverse(), cur = W[W.length - 1];
+    const sum = (f) => W.reduce((a, w) => a + f(w), 0);
+    $("#wkRange").textContent = W.length ? `${W[0].label.split(" (")[0]} ~ ${cur.label.split(" (")[0]}` : "";
+    $("#wkMeta").textContent = `※ 수집 ${state.runs.length}회 · ${W.length}개 주차 보관 · 주차 기준 = 월~일 · 한 주에 여러 번 수집하면 마지막 결과를 그 주 기준으로 집계`;
+    $("#wkKpis").innerHTML = `
+      <div class="kpi"><span>보관 주차</span><b>${W.length}주</b><small>수집 ${state.runs.length}회</small></div>
+      <div class="kpi"><span>주 평균 채용공고</span><b>${W.length ? Math.round(sum(w => w.jobs) / W.length) : 0}건</b><small>주차별 마지막 수집 기준</small></div>
+      <div class="kpi"><span>주 평균 교육 개설</span><b>${W.length ? Math.round(sum(w => w.edus) / W.length) : 0}건</b><small>주차별 마지막 수집 기준</small></div>
+      <div class="kpi hot"><span>누적 신규</span><b>${sum(w => w.news)}건</b><small>주마다 처음 수집된 정보 합계</small></div>`;
+    if (!W.length) { $("#wkBody").innerHTML = `<p class="empty">아직 수집 회차가 없습니다. 헤더의 [⟳ 지금 수집]으로 첫 데이터를 모으세요.</p>`; return; }
+    const diff = (w) => { const i = W.indexOf(w), p = W[i - 1]; if (!p) return `<span class="wk-diff">-</span>`;
+      const d = (w.jobs + w.edus) - (p.jobs + p.edus); return `<span class="wk-diff ${d > 0 ? "up" : d < 0 ? "down" : ""}">${d > 0 ? "▲" : d < 0 ? "▼" : "−"} ${Math.abs(d)}</span>`; };
+    $("#wkBody").innerHTML = `<p class="list-count">조회 ${W.length}주</p><div class="tbl-wrap"><table class="tbl wk-tbl"><thead><tr>
+      <th class="no">번호</th><th>주차</th><th>수집</th><th class="num">채용</th><th class="num">교육</th><th class="num">신규</th><th class="num">전주 대비</th><th>수집 대상</th><th class="wk-act">관리</th></tr></thead><tbody>
+      ${list.map((w, i) => `<tr class="${w === cur ? "is-cur" : ""}">
+        <td class="no">${W.length - i}</td>
+        <td><b>${esc(w.label.split(" (")[0])}</b>${w === cur ? ' <span class="chip chip-green">이번 주</span>' : ""}<div class="snip">${esc(w.label.match(/\((.*)\)/)?.[1] || "")}</div></td>
+        <td style="white-space:nowrap">${DataLoader.fmt(w.run.runAt)}${w.runs.length > 1 ? `<br><button type="button" class="wk-more" data-wk-open="${w.key}">회차 ${w.runs.length}회 ▾</button>` : `<div class="snip">회차 1회</div>`}</td>
+        <td class="num">${w.jobs}</td><td class="num">${w.edus}</td><td class="num">${w.news}</td><td class="num">${diff(w)}</td>
+        <td>${w.err ? `<span class="chip chip-red">오류 ${w.err}</span> ` : ""}<span class="snip">결과 있음 ${w.ok}/${w.srcs}</span></td>
+        <td class="wk-act"><button class="btn btn-ghost btn-mini" data-wk-view="${w.run.id}">보기</button><button class="btn btn-ghost btn-mini" data-wk-csv="${w.key}">CSV</button></td></tr>
+        ${w.runs.length > 1 ? `<tr class="wk-sub is-hidden" data-wk-sub="${w.key}"><td></td><td colspan="8"><ul class="wk-runs">${w.runs.slice().reverse().map(r => {
+          const n = (t) => r.items.filter(x => x.type === t).length;
+          return `<li><span>${DataLoader.fmt(r.runAt)}${r === w.run ? " · 주차 기준" : ""}</span><em>채용 ${n("job")} · 교육 ${n("edu")} · 신규 ${r.items.filter(x => x.isNew).length}</em>
+            <button class="btn btn-ghost btn-mini" data-wk-view="${r.id}">보기</button><button class="btn btn-ghost btn-mini" data-run-csv="${r.id}">CSV</button></li>`; }).join("")}</ul></td></tr>` : ""}`).join("")}
+      </tbody></table></div>
+      <p class="note" style="margin-top:12px"><b>CSV 구성</b> · 구분·분류·제목·요약·출처·사이트·날짜·신규·링크 열 · 엑셀에서 바로 열림(UTF-8 BOM) · 「전체 주차 CSV」는 맨 앞에 주차·수집 시각 열이 붙음</p>`;
+  }
+  function openWeeks() { home?.leave(); renderWeeks(); go(4); }
+  function downloadAllWeeks() {
+    const W = weeks(); if (!W.length) return toast("수집 회차가 없습니다");
+    const rows = [["주차", "수집 시각", ...CSV_HEAD]];
+    W.forEach(w => w.run.items.forEach(x => rows.push([w.label, DataLoader.fmt(w.run.runAt), ...csvRow(x)])));
+    saveCsv(rows, `중장년_주간수집_전체주차_${W[0].key}~${W[W.length - 1].key}.csv`);
   }
 
   function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("is-on"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("is-on"), 2000); }
@@ -348,7 +405,17 @@ ${briefReport()}`;
       renderTab(); $("#mainTabs").scrollIntoView({ behavior: "smooth", block: "start" });
     });
     $("#btnCollect").addEventListener("click", collectNow);
-    $("#btnCsv").addEventListener("click", downloadCsv);
+    $("#btnCsv").addEventListener("click", () => downloadCsv());
+    $("#btnWeeks").addEventListener("click", openWeeks);
+    $("#btnWkBack").addEventListener("click", () => state.runs.length ? openRun(state.runs[state.runs.length - 1].id, { noLog: true }) : go(1));
+    $("#btnCsvAll").addEventListener("click", downloadAllWeeks);
+    $("#wkBody").addEventListener("click", e => {
+      const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.wkView) return openRun(b.dataset.wkView);
+      if (b.dataset.wkCsv) { const w = weeks().find(x => x.key === b.dataset.wkCsv); if (w) downloadCsv(w.run, wkFile(w)); return; }
+      if (b.dataset.runCsv) { const r = state.data.runs.find(x => x.id === b.dataset.runCsv); if (r) downloadCsv(r); return; }
+      if (b.dataset.wkOpen) { const row = $(`[data-wk-sub="${b.dataset.wkOpen}"]`); const hid = row.classList.toggle("is-hidden"); b.textContent = b.textContent.replace(/[▾▴]/, hid ? "▾" : "▴"); }
+    });
   }
 
   async function init() {
