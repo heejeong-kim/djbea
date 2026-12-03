@@ -223,5 +223,53 @@
 <script src="js/main.js" defer></script>
 <script src="js/hero-fx.js" defer></script>
 <script src="js/lesson-embed.js" defer></script>
+
+<!-- Q1~Q4 샘플 비밀번호 확인 (GitHub 배포본 전용) -->
+<style>
+.qa-gate{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(7,26,61,.62);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.qa-gate.is-open{display:flex}
+.qa-gate-box{width:min(380px,100%);padding:28px 26px 24px;border-radius:20px;color:#fff;background:radial-gradient(120% 140% at 90% 0%,#16489e 0%,#0b2556 50%,#071a3d 100%);border:1px solid rgba(143,195,255,.24);box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.qa-gate-box h2{margin:0 0 6px;font-size:20px;font-weight:800}
+.qa-gate-box p{margin:0 0 18px;font-size:14.5px;color:rgba(255,255,255,.74);line-height:1.55}
+.qa-gate-box input{width:100%;box-sizing:border-box;padding:13px 14px;border-radius:12px;border:1px solid rgba(143,195,255,.35);background:rgba(255,255,255,.08);color:#fff;font-size:16px;outline:none}
+.qa-gate-box input:focus{border-color:#5cc8e6;background:rgba(255,255,255,.12)}
+.qa-gate-err{min-height:20px;margin:8px 0 0;font-size:13.5px;color:#ffb4b4}
+.qa-gate-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+.qa-gate-actions button{padding:11px 18px;border-radius:999px;border:0;font-size:15px;font-weight:700;cursor:pointer}
+.qa-gate-cancel{background:rgba(255,255,255,.12);color:#fff}
+.qa-gate-ok{background:linear-gradient(135deg,#1f6fe5,#14b8a6);color:#fff}
+</style>
+<div class="qa-gate" id="qaGate" role="dialog" aria-modal="true" aria-labelledby="qaGateTitle">
+  <form class="qa-gate-box" id="qaGateForm" autocomplete="off">
+    <h2 id="qaGateTitle">비밀번호 입력</h2>
+    <p>샘플 도구는 비밀번호를 입력해야 열립니다.</p>
+    <input type="password" id="qaGatePw" aria-label="비밀번호" placeholder="비밀번호">
+    <p class="qa-gate-err" id="qaGateErr" aria-live="polite"></p>
+    <div class="qa-gate-actions"><button type="button" class="qa-gate-cancel" id="qaGateCancel">취소</button><button type="submit" class="qa-gate-ok">열기</button></div>
+  </form>
+</div>
+<script>
+(function(){
+  var KEY='cXdlcg==';                       // 비밀번호(base64)
+  var gate=document.getElementById('qaGate'),form=document.getElementById('qaGateForm'),
+      pw=document.getElementById('qaGatePw'),err=document.getElementById('qaGateErr'),target=null;
+  function unlocked(){try{return sessionStorage.getItem('qaGateOk')==='1'}catch(e){return false}}
+  function go(a){ if(a.target==='_blank'){window.open(a.href,'_blank','noopener')}else{location.href=a.href} }
+  function close(){gate.classList.remove('is-open');target=null;pw.value='';err.textContent=''}
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('a[href*="_workflow_auto/"]');
+    if(!a||unlocked())return;
+    e.preventDefault();target=a;gate.classList.add('is-open');setTimeout(function(){pw.focus()},30);
+  });
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    if(btoa(pw.value.trim())===KEY){try{sessionStorage.setItem('qaGateOk','1')}catch(x){} var a=target;close();go(a)}
+    else{err.textContent='비밀번호가 맞지 않습니다.';pw.select()}
+  });
+  document.getElementById('qaGateCancel').addEventListener('click',close);
+  gate.addEventListener('click',function(e){if(e.target===gate)close()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&gate.classList.contains('is-open'))close()});
+})();
+</script>
 </body>
 </html>
