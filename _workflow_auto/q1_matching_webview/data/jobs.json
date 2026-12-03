@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-03T10:36:46.894291+09:00",
+ "generatedAt": "2026-12-03T10:51:42.243210+09:00",
  "method": "대전일자리정보망 웹 크롤링(GitHub Actions · 호출 시 수집)",
  "count": 329,
  "closedRemoved": 0,
@@ -27,6 +27,142 @@
  "jobs": [
   {
    "id": "P001",
+   "company": "대전장애인자립생활센터",
+   "title": "2027년 근로지원사업 '근로지원인 모집'채용공고",
+   "jobType": null,
+   "region": "대전 유성구",
+   "location": "대전 유성구",
+   "salary": [
+    3010,
+    3010
+   ],
+   "salaryText": "시급 12000원 (월 209시간 환산)",
+   "career": [
+    0,
+    40
+   ],
+   "edu": "무관",
+   "emp": null,
+   "shift": null,
+   "certsReq": [],
+   "certsPref": [],
+   "skills": [],
+   "age": null,
+   "restricted": "",
+   "headcount": null,
+   "deadline": "2026-12-31",
+   "url": "https://www.work24.go.kr/wk/a/b/1500/empDetailAuthView.do?wantedAuthNo=K170052612030008&infoTypeCd=VALIDATION&infoTypeGroup=tb_workinfoworknet",
+   "source": "대전일자리정보망",
+   "channel": "웹 검색",
+   "size": "",
+   "note": "대전 유성구 · 시급 12000원 · 경력무관 · 학력무관 · 마감 26-12-31",
+   "completeness": 67
+  },
+  {
+   "id": "P002",
+   "company": "효심노인요양원",
+   "title": "효심노인요양원 요양보호사 구인",
+   "jobType": "돌봄·사회복지",
+   "region": "대전 대덕구",
+   "location": "대전 대덕구",
+   "salary": [
+    2640,
+    2640
+   ],
+   "salaryText": "월급 220만원",
+   "career": [
+    0,
+    40
+   ],
+   "edu": "무관",
+   "emp": null,
+   "shift": null,
+   "certsReq": [
+    "요양보호사"
+   ],
+   "certsPref": [],
+   "skills": [
+    "요양"
+   ],
+   "age": null,
+   "restricted": "",
+   "headcount": null,
+   "deadline": "2026-12-31",
+   "url": "https://www.work24.go.kr/wk/a/b/1500/empDetailAuthView.do?wantedAuthNo=K170052612030007&infoTypeCd=VALIDATION&infoTypeGroup=tb_workinfoworknet",
+   "source": "대전일자리정보망",
+   "channel": "웹 검색",
+   "size": "",
+   "note": "대전 대덕구 · 월급 220만원 · 경력무관 · 학력무관 · 마감 채용시까지 26-12-31",
+   "completeness": 83
+  },
+  {
+   "id": "P003",
+   "company": "금성전기안전관리",
+   "title": "전기안전관리대행 경력자 모집합니다.",
+   "jobType": "시설·안전관리",
+   "region": "대전 유성구",
+   "location": "대전 유성구",
+   "salary": [
+    3600,
+    4200
+   ],
+   "salaryText": "월급 300만원 ~ 350만원",
+   "career": [
+    1,
+    40
+   ],
+   "edu": "무관",
+   "emp": null,
+   "shift": null,
+   "certsReq": [],
+   "certsPref": [],
+   "skills": [],
+   "age": null,
+   "restricted": "",
+   "headcount": null,
+   "deadline": "2026-12-28",
+   "url": "https://www.work24.go.kr/wk/a/b/1500/empDetailAuthView.do?wantedAuthNo=K170052612030005&infoTypeCd=VALIDATION&infoTypeGroup=tb_workinfoworknet",
+   "source": "대전일자리정보망",
+   "channel": "웹 검색",
+   "size": "",
+   "note": "대전 유성구 · 월급 300만원 ~ 350만원 · 경력 · 학력무관 · 마감 채용시까지 26-12-28",
+   "completeness": 83
+  },
+  {
+   "id": "P004",
+   "company": "재단법인 대전청년내일재단",
+   "title": "2026년 제4차 기간제 근로자(계약직) 채용 2...",
+   "jobType": null,
+   "region": "대전 동구",
+   "location": "대전 동구",
+   "salary": [
+    3180,
+    3180
+   ],
+   "salaryText": "월급 265만원",
+   "career": [
+    0,
+    40
+   ],
+   "edu": "무관",
+   "emp": "계약직",
+   "shift": null,
+   "certsReq": [],
+   "certsPref": [],
+   "skills": [],
+   "age": null,
+   "restricted": "",
+   "headcount": null,
+   "deadline": "2026-12-11",
+   "url": "https://www.work24.go.kr/wk/a/b/1500/empDetailAuthView.do?wantedAuthNo=K170052612030004&infoTypeCd=VALIDATION&infoTypeGroup=tb_workinfoworknet",
+   "source": "대전일자리정보망",
+   "channel": "웹 검색",
+   "size": "",
+   "note": "대전 동구 · 월급 265만원 · 경력무관 · 학력무관 · 마감 26-12-11",
+   "completeness": 83
+  },
+  {
+   "id": "P005",
    "company": "주식회사금천에스엠(KUMCHONSMCO.,Ltd)",
    "title": "㈜금천에스엠 대전 정직원(세절 생산) 신입 모집",
    "jobType": "생산·품질관리",
@@ -61,7 +197,7 @@
    "completeness": 83
   },
   {
-   "id": "P002",
+   "id": "P006",
    "company": "다함께돌봄센터 유성아이13호점",
    "title": "다함께돌봄센터 유성아이13호점 종사자(돌봄추가인...",
    "jobType": "돌봄·사회복지",
@@ -96,7 +232,7 @@
    "completeness": 83
   },
   {
-   "id": "P003",
+   "id": "P007",
    "company": "주식회사금천에스엠(KUMCHONSMCO.,Ltd)",
    "title": "㈜금천에스엠 대전 정직원 세절 경력 모집",
    "jobType": null,
@@ -126,7 +262,7 @@
    "completeness": 50
   },
   {
-   "id": "P004",
+   "id": "P008",
    "company": "정강세무회계사무소",
    "title": "정강 세무회계사무소에서 경력직 직원을 모집합니다(...",
    "jobType": "회계·재무",
@@ -162,7 +298,7 @@
    "completeness": 83
   },
   {
-   "id": "P005",
+   "id": "P009",
    "company": "극동지역아동센터",
    "title": "[대덕구청 채용대행]지역아동센터 급식종사자모집",
    "jobType": null,
@@ -195,7 +331,7 @@
    "completeness": 67
   },
   {
-   "id": "P006",
+   "id": "P010",
    "company": "주식회사한국방제산업",
    "title": "[유성구청 채용대행]모아드림아파트 청소미화원 채용",
    "jobType": "환경·미화",
@@ -231,7 +367,7 @@
    "completeness": 83
   },
   {
-   "id": "P007",
+   "id": "P011",
    "company": "(주)백제환경",
    "title": "대전판암 4 아파트내부 청소원 모집",
    "jobType": "환경·미화",
@@ -266,7 +402,7 @@
    "completeness": 83
   },
   {
-   "id": "P008",
+   "id": "P012",
    "company": "주식회사티아이컨설팅",
    "title": "[대전유성구] 한국전자통신연구원 사무원 모집",
    "jobType": "연구개발",
@@ -298,7 +434,7 @@
    "completeness": 67
   },
   {
-   "id": "P009",
+   "id": "P013",
    "company": "주식회사밝은노인요양원",
    "title": "[동구청채용대행] 밝은노인요양원 영양사 모집",
    "jobType": "돌봄·사회복지",
@@ -330,7 +466,7 @@
    "completeness": 67
   },
   {
-   "id": "P010",
+   "id": "P014",
    "company": "연지원어린이집",
    "title": "어린이집(조리원)조리사 [대전새일센터대행]",
    "jobType": null,
@@ -363,7 +499,7 @@
    "completeness": 67
   },
   {
-   "id": "P011",
+   "id": "P015",
    "company": "에스이산업주식회사",
    "title": "건물 기계설비시설물 유지보수 직원 모집",
    "jobType": "시설·안전관리",
@@ -400,7 +536,7 @@
    "completeness": 83
   },
   {
-   "id": "P012",
+   "id": "P016",
    "company": "플래티늄서부노인요양원",
    "title": "따뜻한 돌봄을 실천하는 요양보호사 모십니다.(대전...",
    "jobType": "돌봄·사회복지",
@@ -435,7 +571,7 @@
    "completeness": 67
   },
   {
-   "id": "P013",
+   "id": "P017",
    "company": "사단법인대전산업단지관리공단",
    "title": "대전산업단지관리공단_본부장 공개 채용",
    "jobType": "IT·개발",
@@ -467,7 +603,7 @@
    "completeness": 67
   },
   {
-   "id": "P014",
+   "id": "P018",
    "company": "고운마음시티주야간보호센터",
    "title": "요양보호사 구인합니다.",
    "jobType": "돌봄·사회복지",
@@ -504,7 +640,7 @@
    "completeness": 83
   },
   {
-   "id": "P015",
+   "id": "P019",
    "company": "동인여객주식회사",
    "title": "동인여객(주) 버스운전원 모집",
    "jobType": "물류·유통",
@@ -536,7 +672,7 @@
    "completeness": 67
   },
   {
-   "id": "P016",
+   "id": "P020",
    "company": "뉴케어링재가복지센터",
    "title": "요양보호사님 구인합니다.",
    "jobType": "돌봄·사회복지",
@@ -573,7 +709,7 @@
    "completeness": 83
   },
   {
-   "id": "P017",
+   "id": "P021",
    "company": "더헤리티지요양원",
    "title": "부드러운 따스함을 선사하는 요양보호사를 찾습니다...",
    "jobType": "돌봄·사회복지",
@@ -610,7 +746,7 @@
    "completeness": 83
   },
   {
-   "id": "P018",
+   "id": "P022",
    "company": "주식회사에이스텍",
    "title": "주식회사 에이스텍_기술영업사원 모집 [경력]",
    "jobType": "영업·고객관리",
@@ -643,7 +779,7 @@
    "completeness": 67
   },
   {
-   "id": "P019",
+   "id": "P023",
    "company": "더헤리티지요양원",
    "title": "더헤리티지 요양원에서 따뜻한 마음으로 함께하는 사...",
    "jobType": "돌봄·사회복지",
@@ -678,7 +814,7 @@
    "completeness": 83
   },
   {
-   "id": "P020",
+   "id": "P024",
    "company": "동원당한의원",
    "title": "한의원 직원구함",
    "jobType": null,
@@ -711,7 +847,7 @@
    "completeness": 67
   },
   {
-   "id": "P021",
+   "id": "P025",
    "company": "대전광역시아동보호전문기관(대전지부)",
    "title": "굿네이버스 대전광역시아동보호전문기관 직원(계약직)...",
    "jobType": null,
@@ -744,7 +880,7 @@
    "completeness": 83
   },
   {
-   "id": "P022",
+   "id": "P026",
    "company": "대전광역시 서구 정림다함께돌봄센터",
    "title": "시간제(4시간) 돌봄교사 모집",
    "jobType": "돌봄·사회복지",
@@ -779,7 +915,7 @@
    "completeness": 83
   },
   {
-   "id": "P023",
+   "id": "P027",
    "company": "노인 대학주야간보호센터",
    "title": "주간보호센터 파트타임 영양사 채용",
    "jobType": "돌봄·사회복지",
@@ -812,7 +948,7 @@
    "completeness": 83
   },
   {
-   "id": "P024",
+   "id": "P028",
    "company": "(사)한국장애인정보화협회대전광역시평생교육원",
    "title": "컴퓨터 강사 구인",
    "jobType": null,
@@ -845,7 +981,7 @@
    "completeness": 67
   },
   {
-   "id": "P025",
+   "id": "P029",
    "company": "효행실버스쿨주식회사",
    "title": "간호조무사 구인 - 효행실버스쿨(주)주간보호",
    "jobType": "돌봄·사회복지",
@@ -878,7 +1014,7 @@
    "completeness": 83
   },
   {
-   "id": "P026",
+   "id": "P030",
    "company": "금강엘리베이터(주)",
    "title": "승강기 정기점검 및 A/S 직원 모집",
    "jobType": "시설·안전관리",
@@ -908,7 +1044,7 @@
    "completeness": 67
   },
   {
-   "id": "P027",
+   "id": "P031",
    "company": "(주)기환",
    "title": "로더 운전원을 모집합니다.",
    "jobType": "물류·유통",
@@ -940,7 +1076,7 @@
    "completeness": 67
   },
   {
-   "id": "P028",
+   "id": "P032",
    "company": "（주）벨 에스엠",
    "title": "액스비스 탑립동 미화원 모집",
    "jobType": "환경·미화",
@@ -975,7 +1111,7 @@
    "completeness": 83
   },
   {
-   "id": "P029",
+   "id": "P033",
    "company": "대전광역시교육청여학생가정형Wee센터",
    "title": "2026년 대전광역시교육청여학생가정형Wee센터 팀...",
    "jobType": null,
@@ -1005,7 +1141,7 @@
    "completeness": 50
   },
   {
-   "id": "P030",
+   "id": "P034",
    "company": "(주)백제환경",
    "title": "대전삼성 1 아파트내부 청소원 모집",
    "jobType": "환경·미화",
@@ -1040,7 +1176,7 @@
    "completeness": 83
   },
   {
-   "id": "P031",
+   "id": "P035",
    "company": "(주)백제환경",
    "title": "대전 중촌2단지 주공아파트 청소원 모집",
    "jobType": "환경·미화",
@@ -1075,7 +1211,7 @@
    "completeness": 83
   },
   {
-   "id": "P032",
+   "id": "P036",
    "company": "(주)백제환경",
    "title": "(신탄진다가온)아파트내부 청소원 모집",
    "jobType": "환경·미화",
@@ -1110,7 +1246,7 @@
    "completeness": 83
   },
   {
-   "id": "P033",
+   "id": "P037",
    "company": "한밭장애인자립생활센터",
    "title": "[한밭장애인자립생활센터] 신규 직원 채용",
    "jobType": null,
@@ -1143,7 +1279,7 @@
    "completeness": 67
   },
   {
-   "id": "P034",
+   "id": "P038",
    "company": "(주)미래엠에스",
    "title": "㈜미래엠에스_열매마을 4단지 아파트 시설경비원 채...",
    "jobType": null,
@@ -1178,7 +1314,7 @@
    "completeness": 67
   },
   {
-   "id": "P035",
+   "id": "P039",
    "company": "주식회사서희전력",
    "title": "전기공사업 경리·사무직 채용(신입지원가능)",
    "jobType": "회계·재무",
@@ -1213,7 +1349,7 @@
    "completeness": 83
   },
   {
-   "id": "P036",
+   "id": "P040",
    "company": "유원건설(주)",
    "title": "도시가스설비기술자 모집",
    "jobType": "시설·안전관리",
@@ -1245,7 +1381,7 @@
    "completeness": 67
   },
   {
-   "id": "P037",
+   "id": "P041",
    "company": "예서건설（주）",
    "title": "대전 1·2산업단지 하수관로 분류화사업 현장 토목...",
    "jobType": "건설·설계",
@@ -1277,7 +1413,7 @@
    "completeness": 67
   },
   {
-   "id": "P038",
+   "id": "P042",
    "company": "육연노인복지센터",
    "title": "방문요양 담당 사회복지사 채용",
    "jobType": "돌봄·사회복지",
@@ -1311,7 +1447,7 @@
    "completeness": 67
   },
   {
-   "id": "P039",
+   "id": "P043",
    "company": "돌청장애인보호작업장",
    "title": "노인맞춤돌봄서비스 전담사회복지사 채용공고",
    "jobType": "돌봄·사회복지",
@@ -1345,7 +1481,7 @@
    "completeness": 67
   },
   {
-   "id": "P040",
+   "id": "P044",
    "company": "늘사랑어린이집",
    "title": "어린이집 조리사 채용",
    "jobType": null,
@@ -1378,7 +1514,7 @@
    "completeness": 67
   },
   {
-   "id": "P041",
+   "id": "P045",
    "company": "주식회사 위텍",
    "title": "건설공무 조달업무를 책임지는 담당자를 모집합니다.",
    "jobType": null,
@@ -1411,7 +1547,7 @@
    "completeness": 67
   },
   {
-   "id": "P042",
+   "id": "P046",
    "company": "가득건설(주)",
    "title": "전문건설업 현장대리인(2명) 및 공사담당(보조)(...",
    "jobType": null,
@@ -1441,7 +1577,7 @@
    "completeness": 50
   },
   {
-   "id": "P043",
+   "id": "P047",
    "company": "(주)홍익에이드",
    "title": "대전 금융권 직출 호송업무 사원 모집합니다.(금융...",
    "jobType": null,
@@ -1474,7 +1610,7 @@
    "completeness": 67
   },
   {
-   "id": "P044",
+   "id": "P048",
    "company": "현대종합금속(주)",
    "title": "경리사무원 채용",
    "jobType": "회계·재무",
@@ -1509,7 +1645,7 @@
    "completeness": 83
   },
   {
-   "id": "P045",
+   "id": "P049",
    "company": "온달의집",
    "title": "지적장애인거주시설 온달의집 생활지도원(생활재활교사...",
    "jobType": "돌봄·사회복지",
@@ -1544,7 +1680,7 @@
    "completeness": 83
   },
   {
-   "id": "P046",
+   "id": "P050",
    "company": "주식회사보물섬수산",
    "title": "보물섬수산 관리부 회계팀 채용(결산 및 세무자료 ...",
    "jobType": "회계·재무",
@@ -1578,7 +1714,7 @@
    "completeness": 67
   },
   {
-   "id": "P047",
+   "id": "P051",
    "company": "주식회사서희전력",
    "title": "전기공사업 공무 직원 채용(전기관련자격증 소지자)",
    "jobType": "시설·안전관리",
@@ -1611,7 +1747,7 @@
    "completeness": 83
   },
   {
-   "id": "P048",
+   "id": "P052",
    "company": "사랑가득요양원",
    "title": "간호조무사 모집",
    "jobType": "돌봄·사회복지",
@@ -1641,7 +1777,7 @@
    "completeness": 67
   },
   {
-   "id": "P049",
+   "id": "P053",
    "company": "다인비엠씨주식회사",
    "title": "격일제 시설기사 모집합니다 (도룡 코아루 스마트리...",
    "jobType": null,
@@ -1673,7 +1809,7 @@
    "completeness": 50
   },
   {
-   "id": "P050",
+   "id": "P054",
    "company": "주식회사엠파인",
    "title": "전기제어장치(판넬제작)",
    "jobType": "시설·안전관리",
@@ -1703,7 +1839,7 @@
    "completeness": 67
   },
   {
-   "id": "P051",
+   "id": "P055",
    "company": "사랑가득요양원",
    "title": "간호사 모집",
    "jobType": "돌봄·사회복지",
@@ -1733,7 +1869,7 @@
    "completeness": 67
   },
   {
-   "id": "P052",
+   "id": "P056",
    "company": "전국장애인부모연대 대전지부",
    "title": "중증장애인직업재활지원사업에서 함께 근무할 전문인...",
    "jobType": null,
@@ -1766,7 +1902,7 @@
    "completeness": 67
   },
   {
-   "id": "P053",
+   "id": "P057",
    "company": "세무사 이혜은 사무소",
    "title": "세무사무실 직원모집(경력 최소 5년이상)",
    "jobType": "회계·재무",
@@ -1801,7 +1937,7 @@
    "completeness": 83
   },
   {
-   "id": "P054",
+   "id": "P058",
    "company": "주식회사엔씨(NEWCHALLENGER)",
    "title": "하수도 준설업무 준설보조 모집",
    "jobType": null,
@@ -1834,7 +1970,7 @@
    "completeness": 67
   },
   {
-   "id": "P055",
+   "id": "P059",
    "company": "주식회사엔씨(NEWCHALLENGER)",
    "title": "하수도 준설팀 물차기사 모집",
    "jobType": null,
@@ -1867,7 +2003,7 @@
    "completeness": 67
   },
   {
-   "id": "P056",
+   "id": "P060",
    "company": "주식회사 티에스산업",
    "title": "나라키움 대전종합청사에서 미화원 두 분 모십니다.",
    "jobType": "환경·미화",
@@ -1902,7 +2038,7 @@
    "completeness": 83
   },
   {
-   "id": "P057",
+   "id": "P061",
    "company": "주식회사 티에스산업",
    "title": "나라키움 대전종합청사에서 전기주임 한 분 모십니다...",
    "jobType": "시설·안전관리",
@@ -1932,7 +2068,7 @@
    "completeness": 67
   },
   {
-   "id": "P058",
+   "id": "P062",
    "company": "거성전력（주）",
    "title": "전기공사업체 입니다 공사현장 전공 모집",
    "jobType": "시설·안전관리",
@@ -1962,7 +2098,7 @@
    "completeness": 67
   },
   {
-   "id": "P059",
+   "id": "P063",
    "company": "평화실버재가복지센터",
    "title": "사회복지사 선생님을 모집합니다.",
    "jobType": null,
@@ -1997,7 +2133,7 @@
    "completeness": 67
   },
   {
-   "id": "P060",
+   "id": "P064",
    "company": "대전요양원주간보호센터",
    "title": "주간보호센터 요양보호사 모집",
    "jobType": "돌봄·사회복지",
@@ -2034,7 +2170,7 @@
    "completeness": 83
   },
   {
-   "id": "P061",
+   "id": "P065",
    "company": "대전가톨릭노인복지센터",
    "title": "사회복지사(방문요양) 채용",
    "jobType": "돌봄·사회복지",
@@ -2071,7 +2207,7 @@
    "completeness": 83
   },
   {
-   "id": "P062",
+   "id": "P066",
    "company": "주식회사 티에스산업",
    "title": "나라키움 대전종합청사에서 방재기사 한 분 모십니다...",
    "jobType": null,
@@ -2101,7 +2237,7 @@
    "completeness": 50
   },
   {
-   "id": "P063",
+   "id": "P067",
    "company": "대전광역시 서구 더샵꿈나래 다함께돌봄센터",
    "title": "더샵꿈나래 다함께돌봄센터 기간제 근로자 채용(돌봄...",
    "jobType": "돌봄·사회복지",
@@ -2136,7 +2272,7 @@
    "completeness": 100
   },
   {
-   "id": "P064",
+   "id": "P068",
    "company": "대전광역시 서구 더샵꿈나래 다함께돌봄센터",
    "title": "더샵꿈나래 다함께돌봄센터 기간제 근로자 채용(돌봄...",
    "jobType": "돌봄·사회복지",
@@ -2171,7 +2307,7 @@
    "completeness": 100
   },
   {
-   "id": "P065",
+   "id": "P069",
    "company": "목상지역아동센터",
    "title": "생활복지사 모집",
    "jobType": null,
@@ -2204,7 +2340,7 @@
    "completeness": 67
   },
   {
-   "id": "P066",
+   "id": "P070",
    "company": "박관우세무회계사무소",
    "title": "세무사무소 직원 채용<지고촉희망업체>",
    "jobType": "회계·재무",
@@ -2236,7 +2372,7 @@
    "completeness": 67
   },
   {
-   "id": "P067",
+   "id": "P071",
    "company": "（주）혜경",
    "title": "중이온가속기연구소 경비원 채용",
    "jobType": "연구개발",
@@ -2271,7 +2407,7 @@
    "completeness": 83
   },
   {
-   "id": "P068",
+   "id": "P072",
    "company": "소망의집",
    "title": "소망의집 그룹홈(남아시설) 생활복지사(보육사) 채...",
    "jobType": "돌봄·사회복지",
@@ -2306,7 +2442,7 @@
    "completeness": 83
   },
   {
-   "id": "P069",
+   "id": "P073",
    "company": "대전 본 병원",
    "title": "병원 청결 관리 및 환경 정비 담당자 (장애인 우...",
    "jobType": "시설·안전관리",
@@ -2341,7 +2477,7 @@
    "completeness": 83
   },
   {
-   "id": "P070",
+   "id": "P074",
    "company": "대전재가요양방문센터",
    "title": "요양보호사",
    "jobType": "돌봄·사회복지",
@@ -2378,7 +2514,7 @@
    "completeness": 83
   },
   {
-   "id": "P071",
+   "id": "P075",
    "company": "（주）창승전력",
    "title": "전기 및 통신 현장직 구인합니다.",
    "jobType": "시설·안전관리",
@@ -2411,7 +2547,7 @@
    "completeness": 83
   },
   {
-   "id": "P072",
+   "id": "P076",
    "company": "정강세무회계사무소",
    "title": "정강 세무회계사무소에서 신입 직원을 구합니다.",
    "jobType": "회계·재무",
@@ -2447,7 +2583,7 @@
    "completeness": 83
   },
   {
-   "id": "P073",
+   "id": "P077",
    "company": "새봄요양원",
    "title": "반석동 새봄요양원에서 같이 일할 요양보호사 (주주...",
    "jobType": "돌봄·사회복지",
@@ -2484,7 +2620,7 @@
    "completeness": 83
   },
   {
-   "id": "P074",
+   "id": "P078",
    "company": "주식회사헬로팜",
    "title": "전화 주문 응대 사무원 모집",
    "jobType": "사무·경영지원",
@@ -2517,7 +2653,7 @@
    "completeness": 83
   },
   {
-   "id": "P075",
+   "id": "P079",
    "company": "유성구종합사회복지관",
    "title": "[긴급]유성구종합사회복지관 시설관리직원 채용 공고",
    "jobType": "시설·안전관리",
@@ -2552,7 +2688,7 @@
    "completeness": 83
   },
   {
-   "id": "P076",
+   "id": "P080",
    "company": "혜성신기술",
    "title": "[혜성신기술]장치 제작, 시설물 설치 직원 모집",
    "jobType": null,
@@ -2584,7 +2720,7 @@
    "completeness": 50
   },
   {
-   "id": "P077",
+   "id": "P081",
    "company": "주식회사헬로팜",
    "title": "창고 관리 및 상품 포장.입출고 직원 모집",
    "jobType": "물류·유통",
@@ -2619,7 +2755,7 @@
    "completeness": 83
   },
   {
-   "id": "P078",
+   "id": "P082",
    "company": "（주）지에스씨넷",
    "title": "[지에스씨넷 대전지점] 국민취업지원제도 상담사 채...",
    "jobType": "영업·고객관리",
@@ -2651,7 +2787,7 @@
    "completeness": 67
   },
   {
-   "id": "P079",
+   "id": "P083",
    "company": "(주)크린엔조이",
    "title": "(주)크린엔조이_학교 미화원 모집",
    "jobType": "환경·미화",
@@ -2686,7 +2822,7 @@
    "completeness": 83
   },
   {
-   "id": "P080",
+   "id": "P084",
    "company": "케이에프앤에스주식회사",
    "title": "[KFnS]KT인재개발원 경비원 모집",
    "jobType": "IT·개발",
@@ -2719,7 +2855,7 @@
    "completeness": 83
   },
   {
-   "id": "P081",
+   "id": "P085",
    "company": "옥꿈지역아동센터",
    "title": "지역아동센터 급식종사자 채용",
    "jobType": null,
@@ -2752,7 +2888,7 @@
    "completeness": 67
   },
   {
-   "id": "P082",
+   "id": "P086",
    "company": "(주)엠에스엘",
    "title": "의료기기 생산 및 조립 담당자 채용",
    "jobType": "생산·품질관리",
@@ -2788,7 +2924,7 @@
    "completeness": 83
   },
   {
-   "id": "P083",
+   "id": "P087",
    "company": "서대전요양원",
    "title": "사무원 모집합니다",
    "jobType": "사무·경영지원",
@@ -2818,7 +2954,7 @@
    "completeness": 67
   },
   {
-   "id": "P084",
+   "id": "P088",
    "company": "유성요양원",
    "title": "간호사 구합니다.",
    "jobType": "돌봄·사회복지",
@@ -2848,7 +2984,7 @@
    "completeness": 67
   },
   {
-   "id": "P085",
+   "id": "P089",
    "company": "서대전요양원",
    "title": "간호사 모집합니다",
    "jobType": "돌봄·사회복지",
@@ -2878,7 +3014,7 @@
    "completeness": 67
   },
   {
-   "id": "P086",
+   "id": "P090",
    "company": "햇살가득한집",
    "title": "보육사 모집",
    "jobType": "돌봄·사회복지",
@@ -2908,7 +3044,7 @@
    "completeness": 67
   },
   {
-   "id": "P087",
+   "id": "P091",
    "company": "해밀세무사무소",
    "title": "회계.세무사무소 경력직원을 모집 합니다.",
    "jobType": "회계·재무",
@@ -2944,7 +3080,7 @@
    "completeness": 83
   },
   {
-   "id": "P088",
+   "id": "P092",
    "company": "주식회사 더채움",
    "title": "대전 지오영(산업체) 조리사 구인",
    "jobType": null,
@@ -2974,7 +3110,7 @@
    "completeness": 50
   },
   {
-   "id": "P089",
+   "id": "P093",
    "company": "영종합물류",
    "title": "중국어를 사용하는 무역사무원을 모집합니다.",
    "jobType": "사무·경영지원",
@@ -3007,7 +3143,7 @@
    "completeness": 83
   },
   {
-   "id": "P090",
+   "id": "P094",
    "company": "대덕종합사회복지관 지역아동센터",
    "title": "2027년 육아육직 대체 인력 생활복지사 채용공고",
    "jobType": null,
@@ -3040,7 +3176,7 @@
    "completeness": 67
   },
   {
-   "id": "P091",
+   "id": "P095",
    "company": "(주) 삼진이앤아이",
    "title": "삼진이앤아이/JMC사업부 생산직 채용(후처리반)",
    "jobType": "생산·품질관리",
@@ -3075,7 +3211,7 @@
    "completeness": 83
   },
   {
-   "id": "P092",
+   "id": "P096",
    "company": "대전광역시 다함께돌봄원스톱통합지원센터",
    "title": "2027년 기간제 계약직 채용 공고",
    "jobType": null,
@@ -3108,7 +3244,7 @@
    "completeness": 83
   },
   {
-   "id": "P093",
+   "id": "P097",
    "company": "(사)대전광역시축구협회",
    "title": "(사)대전광역시축구협회 직원 채용(회계 정산)",
    "jobType": "회계·재무",
@@ -3140,7 +3276,7 @@
    "completeness": 67
   },
   {
-   "id": "P094",
+   "id": "P098",
    "company": "(사)대전광역시축구협회",
    "title": "(사)대전광역시축구협회 직원 채용 공고(리그 운영...",
    "jobType": null,
@@ -3170,7 +3306,7 @@
    "completeness": 50
   },
   {
-   "id": "P095",
+   "id": "P099",
    "company": "신영산업안전(주)",
    "title": "(대전)건설현장 안전시설물 시공작업자 경력자 모집...",
    "jobType": null,
@@ -3205,7 +3341,7 @@
    "completeness": 67
   },
   {
-   "id": "P096",
+   "id": "P100",
    "company": "나눔의지역아동센터",
    "title": "나눔의지역아동센터사회복지사( 생활복지사) 채용공고",
    "jobType": null,
@@ -3237,7 +3373,7 @@
    "completeness": 50
   },
   {
-   "id": "P097",
+   "id": "P101",
    "company": "엔와이에프앤에스 주식회사",
    "title": "구내식당 회계경리 / 재고관리 및 발주 / 사무보...",
    "jobType": "회계·재무",
@@ -3270,7 +3406,7 @@
    "completeness": 67
   },
   {
-   "id": "P098",
+   "id": "P102",
    "company": "대전 효사랑주야간보호센터",
    "title": "주간보호센터 사회복지사 모집합니다",
    "jobType": "돌봄·사회복지",
@@ -3305,7 +3441,7 @@
    "completeness": 83
   },
   {
-   "id": "P099",
+   "id": "P103",
    "company": "사단법인 대전YWCA",
    "title": "대전YWCA 노인무료급식소 중촌효심정 조리사 모집",
    "jobType": null,
@@ -3338,7 +3474,7 @@
    "completeness": 67
   },
   {
-   "id": "P100",
+   "id": "P104",
    "company": "주식회사엔씨(NEWCHALLENGER)",
    "title": "상하수도 CCTV조사 현장팀원 모집",
    "jobType": "건설·설계",
@@ -3371,7 +3507,7 @@
    "completeness": 83
   },
   {
-   "id": "P101",
+   "id": "P105",
    "company": "한밭수산 주식회사",
    "title": "경매사보조 및 불류하역",
    "jobType": null,
@@ -3404,7 +3540,7 @@
    "completeness": 67
   },
   {
-   "id": "P102",
+   "id": "P106",
    "company": "주식회사엔버스",
    "title": "엔버스에서 측정장비 설계,조립,생산 및 현장 관리...",
    "jobType": "생산·품질관리",
@@ -3441,7 +3577,7 @@
    "completeness": 83
   },
   {
-   "id": "P103",
+   "id": "P107",
    "company": "(주)중도",
    "title": "건물 시설관리 (경비) 모집",
    "jobType": "시설·안전관리",
@@ -3476,7 +3612,7 @@
    "completeness": 83
   },
   {
-   "id": "P104",
+   "id": "P108",
    "company": "기성 샘 노인요양센터",
    "title": "기성샘노인요양센터(주간보호)요양보호사님을 모집합니...",
    "jobType": "돌봄·사회복지",
@@ -3513,7 +3649,7 @@
    "completeness": 83
   },
   {
-   "id": "P105",
+   "id": "P109",
    "company": "신도산업주식회사",
    "title": "레이저 컷팅기 운용 경험을 가진 전문가를 모집합니...",
    "jobType": null,
@@ -3546,7 +3682,7 @@
    "completeness": 67
   },
   {
-   "id": "P106",
+   "id": "P110",
    "company": "에이플러스부모사랑노인복지센터",
    "title": "방문요양 사회복지사",
    "jobType": "돌봄·사회복지",
@@ -3580,7 +3716,7 @@
    "completeness": 67
   },
   {
-   "id": "P107",
+   "id": "P111",
    "company": "청남주야간보호센터",
    "title": "노인주간보호센터 사무원 모집합니다.",
    "jobType": "돌봄·사회복지",
@@ -3613,7 +3749,7 @@
    "completeness": 83
   },
   {
-   "id": "P108",
+   "id": "P112",
    "company": "주식회사 코리아환경산업",
    "title": "[대덕구청 채용대행] 도마동 호반써밋아파트 미화원...",
    "jobType": "환경·미화",
@@ -3648,7 +3784,7 @@
    "completeness": 83
   },
   {
-   "id": "P109",
+   "id": "P113",
    "company": "봄날주간보호센터",
    "title": "봄날주간보호센터 요양보호사 모집(대전 선비마을)",
    "jobType": "돌봄·사회복지",
@@ -3685,7 +3821,7 @@
    "completeness": 83
   },
   {
-   "id": "P110",
+   "id": "P114",
    "company": "주식회사 파나마",
    "title": "함께 근무하실 간호조무사를 모집합니다.",
    "jobType": "돌봄·사회복지",
@@ -3718,7 +3854,7 @@
    "completeness": 83
   },
   {
-   "id": "P111",
+   "id": "P115",
    "company": "서대전요양원",
    "title": "간호조무사 모집합니다",
    "jobType": "돌봄·사회복지",
@@ -3748,7 +3884,7 @@
    "completeness": 67
   },
   {
-   "id": "P112",
+   "id": "P116",
    "company": "주식회사 더큰",
    "title": "재무회계 담당 경력직원 모집",
    "jobType": "회계·재무",
@@ -3784,7 +3920,7 @@
    "completeness": 83
   },
   {
-   "id": "P113",
+   "id": "P117",
    "company": "주식회사 더큰",
    "title": "사무보조 , 경리사무원을 채용합니다.",
    "jobType": "회계·재무",
@@ -3816,7 +3952,7 @@
    "completeness": 67
   },
   {
-   "id": "P114",
+   "id": "P118",
    "company": "인제노인요양원",
    "title": "야간전담 요양보호사& 교대근무 요양보호사 구인",
    "jobType": "돌봄·사회복지",
@@ -3853,7 +3989,7 @@
    "completeness": 83
   },
   {
-   "id": "P115",
+   "id": "P119",
    "company": "오케이 주간보호센터",
    "title": "오케이주간보호센터 조리원(주방) 채용공고",
    "jobType": "돌봄·사회복지",
@@ -3886,7 +4022,7 @@
    "completeness": 83
   },
   {
-   "id": "P116",
+   "id": "P120",
    "company": "주식회사 동양케미칼",
    "title": "생산직 사원 모집",
    "jobType": "생산·품질관리",
@@ -3921,7 +4057,7 @@
    "completeness": 83
   },
   {
-   "id": "P117",
+   "id": "P121",
    "company": "오케이 주간보호센터",
    "title": "오케이주간보호센터 운전원 선생님을 모십니다",
    "jobType": "돌봄·사회복지",
@@ -3956,7 +4092,7 @@
    "completeness": 83
   },
   {
-   "id": "P118",
+   "id": "P122",
    "company": "상명진흥주식회사",
    "title": "[대전 서구청 채용대행] 이마트트레이더스 월평점 ...",
    "jobType": null,
@@ -3989,7 +4125,7 @@
    "completeness": 67
   },
   {
-   "id": "P119",
+   "id": "P123",
    "company": "（주）이마트",
    "title": "(주)이마트 에브리데이 신규점(대전용산점) 매장관...",
    "jobType": "영업·고객관리",
@@ -4022,7 +4158,7 @@
    "completeness": 83
   },
   {
-   "id": "P120",
+   "id": "P124",
    "company": "행복드림노인전문요양원",
    "title": "간호조무사 구인",
    "jobType": "돌봄·사회복지",
@@ -4055,7 +4191,7 @@
    "completeness": 83
   },
   {
-   "id": "P121",
+   "id": "P125",
    "company": "우리아리",
    "title": "연구개발원울 모집합니다.",
    "jobType": "연구개발",
@@ -4090,7 +4226,7 @@
    "completeness": 83
   },
   {
-   "id": "P122",
+   "id": "P126",
    "company": "대전광역시 서구 한화포레나대전월평공원2단지 다함께돌봄센터",
    "title": "대전광역시 서구 한화포레나대전월평공원2단지 다함께...",
    "jobType": null,
@@ -4123,7 +4259,7 @@
    "completeness": 67
   },
   {
-   "id": "P123",
+   "id": "P127",
    "company": "대산기업",
    "title": "알곤용접 기사님 모십니다.",
    "jobType": null,
@@ -4153,7 +4289,7 @@
    "completeness": 50
   },
   {
-   "id": "P124",
+   "id": "P128",
    "company": "대전서구지역자활센터",
    "title": "대전서구지역자활센터 직원 채용공고(2026년 노인...",
    "jobType": null,
@@ -4186,7 +4322,7 @@
    "completeness": 67
   },
   {
-   "id": "P125",
+   "id": "P129",
    "company": "대전교통(주)",
    "title": "정비직-시내버스 정비사원 모집",
    "jobType": "시설·안전관리",
@@ -4218,7 +4354,7 @@
    "completeness": 67
   },
   {
-   "id": "P126",
+   "id": "P130",
    "company": "퓨쳐이엔지(주)",
    "title": "CNC선반, 3축 및 5축 머시닝 센터, 조립, ...",
    "jobType": "생산·품질관리",
@@ -4250,7 +4386,7 @@
    "completeness": 67
   },
   {
-   "id": "P127",
+   "id": "P131",
    "company": "(주）에이스",
    "title": "집합건물(상가) 시설과장 채용합니다.",
    "jobType": null,
@@ -4282,7 +4418,7 @@
    "completeness": 50
   },
   {
-   "id": "P128",
+   "id": "P132",
    "company": "(주）에이스",
    "title": "주상복합(아파트)관리소장 채용합니다.",
    "jobType": null,
@@ -4312,7 +4448,7 @@
    "completeness": 50
   },
   {
-   "id": "P129",
+   "id": "P133",
    "company": "주식회사 동우텍",
    "title": "나노종합기술원 오퍼레이터 모집",
    "jobType": null,
@@ -4345,7 +4481,7 @@
    "completeness": 67
   },
   {
-   "id": "P130",
+   "id": "P134",
    "company": "주식회사 씨앤포스",
    "title": "중고차 매입,판매 관리자 모집",
    "jobType": "영업·고객관리",
@@ -4375,7 +4511,7 @@
    "completeness": 67
   },
   {
-   "id": "P131",
+   "id": "P135",
    "company": "주식회사 지은",
    "title": "현대 프리미엄 아울렛 대전점 의복 수선사 채용",
    "jobType": null,
@@ -4405,7 +4541,7 @@
    "completeness": 50
   },
   {
-   "id": "P132",
+   "id": "P136",
    "company": "한빛지역아동센터",
    "title": "한빛지역아동센터 급식조리원 채용공고",
    "jobType": null,
@@ -4438,7 +4574,7 @@
    "completeness": 67
   },
   {
-   "id": "P133",
+   "id": "P137",
    "company": "데이지어린이집",
    "title": "어린이집 조리보조",
    "jobType": null,
@@ -4471,7 +4607,7 @@
    "completeness": 67
   },
   {
-   "id": "P134",
+   "id": "P138",
    "company": "어울림노인복지센터",
    "title": "[대전 서구청 채용대행] 어울림노인복지센터 방문요...",
    "jobType": "돌봄·사회복지",
@@ -4501,7 +4637,7 @@
    "completeness": 67
   },
   {
-   "id": "P135",
+   "id": "P139",
    "company": "실버랜드",
    "title": "간호조무사 모집",
    "jobType": "돌봄·사회복지",
@@ -4531,7 +4667,7 @@
    "completeness": 67
   },
   {
-   "id": "P136",
+   "id": "P140",
    "company": "사랑드림재가노인복지센터",
    "title": "[유성구청 채용대행]4등급 할머니 재가요양보호사 ...",
    "jobType": "돌봄·사회복지",
@@ -4569,7 +4705,7 @@
    "completeness": 83
   },
   {
-   "id": "P137",
+   "id": "P141",
    "company": "대전광역시학교밖청소년지원센터",
    "title": "대전광역시학교밖청소년지원센터 직원 채용(유성구 보...",
    "jobType": "환경·미화",
@@ -4604,7 +4740,7 @@
    "completeness": 83
   },
   {
-   "id": "P138",
+   "id": "P142",
    "company": "대전광역시학교밖청소년지원센터",
    "title": "대전광역시학교밖청소년지원센터 직원 채용 공고(서구...",
    "jobType": "환경·미화",
@@ -4639,7 +4775,7 @@
    "completeness": 83
   },
   {
-   "id": "P139",
+   "id": "P143",
    "company": "도움재가방문센터",
    "title": "[동구청 채용대행] 가오동 재가요양보호사 모집",
    "jobType": "돌봄·사회복지",
@@ -4677,7 +4813,7 @@
    "completeness": 83
   },
   {
-   "id": "P140",
+   "id": "P144",
    "company": "대전광역시 서구체육회",
    "title": "[대전 서구청 채용대행] 갈마체육관 관리 및 환경...",
    "jobType": null,
@@ -4710,7 +4846,7 @@
    "completeness": 67
   },
   {
-   "id": "P141",
+   "id": "P145",
    "company": "주식회사 더다온컨설팅",
    "title": "[대전 서구] 롯데백화점 대전점 직원식당 조리원 ...",
    "jobType": null,
@@ -4740,7 +4876,7 @@
    "completeness": 50
   },
   {
-   "id": "P142",
+   "id": "P146",
    "company": "한국과학기술원",
    "title": "KAIST 산업디자인학과 4단계 BK21 임팩트 ...",
    "jobType": "디자인·콘텐츠",
@@ -4775,7 +4911,7 @@
    "completeness": 83
   },
   {
-   "id": "P143",
+   "id": "P147",
    "company": "사회복지법인은혜복지재단",
    "title": "축복마을 노인요양시설 조리원 채용 공고",
    "jobType": "돌봄·사회복지",
@@ -4811,7 +4947,7 @@
    "completeness": 83
   },
   {
-   "id": "P144",
+   "id": "P148",
    "company": "효행실버스쿨주식회사",
    "title": "주간보호 요양보호사 구인",
    "jobType": "돌봄·사회복지",
@@ -4848,7 +4984,7 @@
    "completeness": 83
   },
   {
-   "id": "P145",
+   "id": "P149",
    "company": "동유주식회사",
    "title": "둔산동 오석빌딩 미화원 모집공고",
    "jobType": "환경·미화",
@@ -4883,7 +5019,7 @@
    "completeness": 83
   },
   {
-   "id": "P146",
+   "id": "P150",
    "company": "대전열린지역아동센터",
    "title": "지역아동센터 생활복지사 채용공고",
    "jobType": null,
@@ -4916,7 +5052,7 @@
    "completeness": 67
   },
   {
-   "id": "P147",
+   "id": "P151",
    "company": "주식회사 안진종합관리",
    "title": "관리담당자채용",
    "jobType": null,
@@ -4949,7 +5085,7 @@
    "completeness": 67
   },
   {
-   "id": "P148",
+   "id": "P152",
    "company": "(주)광남토건",
    "title": "대전 본사 경리사무원 채용",
    "jobType": "회계·재무",
@@ -4981,7 +5117,7 @@
    "completeness": 67
   },
   {
-   "id": "P149",
+   "id": "P153",
    "company": "(사)대전광역시지체장애인협회유성구지회",
    "title": "장애인활동지원사업 전담인력 모집공고",
    "jobType": null,
@@ -5014,7 +5150,7 @@
    "completeness": 67
   },
   {
-   "id": "P150",
+   "id": "P154",
    "company": "주식회사대한리더스",
    "title": "[대전 서구청 채용대행] 제룡전기 단순 사무보조 ...",
    "jobType": "시설·안전관리",
@@ -5047,7 +5183,7 @@
    "completeness": 83
   },
   {
-   "id": "P151",
+   "id": "P155",
    "company": "주식회사장학문구사",
    "title": "[장학문구사] 출고팀 신입/경력 정규직",
    "jobType": null,
@@ -5080,7 +5216,7 @@
    "completeness": 83
   },
   {
-   "id": "P152",
+   "id": "P156",
    "company": "섬나의집 지역아동센터",
    "title": "지역아동센터 생활복지사 채용",
    "jobType": null,
@@ -5113,7 +5249,7 @@
    "completeness": 67
   },
   {
-   "id": "P153",
+   "id": "P157",
    "company": "프라임요양원",
    "title": "[프라임요양원] 주간/주주야휴휴 요양보호사 모집합...",
    "jobType": "돌봄·사회복지",
@@ -5150,7 +5286,7 @@
    "completeness": 83
   },
   {
-   "id": "P154",
+   "id": "P158",
    "company": "한국과학기술원",
    "title": "KAIST 기계공학과 신경재활공학연구실 위촉행정원...",
    "jobType": "연구개발",
@@ -5183,7 +5319,7 @@
    "completeness": 67
   },
   {
-   "id": "P155",
+   "id": "P159",
    "company": "르노코리아서비스센터대덕정비(주)",
    "title": "르노코리아서비스센터 대덕정비 (주) 판금파트 기...",
    "jobType": "시설·안전관리",
@@ -5215,7 +5351,7 @@
    "completeness": 67
   },
   {
-   "id": "P156",
+   "id": "P160",
    "company": "행복색채어린이집",
    "title": "어린이집 조리사 채용",
    "jobType": null,
@@ -5245,7 +5381,7 @@
    "completeness": 50
   },
   {
-   "id": "P157",
+   "id": "P161",
    "company": "주식회사 나의생각",
    "title": "[동구청채용대행] 다모아타운 아파트 외곽미화원 모...",
    "jobType": "환경·미화",
@@ -5280,7 +5416,7 @@
    "completeness": 83
   },
   {
-   "id": "P158",
+   "id": "P162",
    "company": "주식회사 삼원이엔씨",
    "title": "[동구청채용대행] 탄방동 [맘모스 정형외과 병원 ...",
    "jobType": null,
@@ -5310,7 +5446,7 @@
    "completeness": 50
   },
   {
-   "id": "P159",
+   "id": "P163",
    "company": "도움재가방문센터",
    "title": "[유성구청 채용대행]장대동 재가요양보호사 채용",
    "jobType": "돌봄·사회복지",
@@ -5348,7 +5484,7 @@
    "completeness": 83
   },
   {
-   "id": "P160",
+   "id": "P164",
    "company": "대전노인통합지원센터",
    "title": "방문목욕 요양보호사 채용",
    "jobType": "돌봄·사회복지",
@@ -5385,7 +5521,7 @@
    "completeness": 83
   },
   {
-   "id": "P161",
+   "id": "P165",
    "company": "여명실버케어센터",
    "title": "노인요양원 조리원 채용(장기요양기관)",
    "jobType": "돌봄·사회복지",
@@ -5420,7 +5556,7 @@
    "completeness": 83
   },
   {
-   "id": "P162",
+   "id": "P166",
    "company": "(주)소암컨설턴트",
    "title": "경리 및 사무 담당자를 모집합니다.",
    "jobType": "회계·재무",
@@ -5452,7 +5588,7 @@
    "completeness": 67
   },
   {
-   "id": "P163",
+   "id": "P167",
    "company": "(주)소암컨설턴트",
    "title": "전자 부품 조립 및 정보통신 모니터링 전문가를 모...",
    "jobType": "생산·품질관리",
@@ -5484,7 +5620,7 @@
    "completeness": 67
   },
   {
-   "id": "P164",
+   "id": "P168",
    "company": "승리에스엠주식회사",
    "title": "상근 일반경비지도사 모집(경비업체 본사 근무)",
    "jobType": null,
@@ -5517,7 +5653,7 @@
    "completeness": 67
   },
   {
-   "id": "P165",
+   "id": "P169",
    "company": "조이러닝센터학원",
    "title": "초중등 영어 선생님 모십니다.",
    "jobType": null,
@@ -5550,7 +5686,7 @@
    "completeness": 67
   },
   {
-   "id": "P166",
+   "id": "P170",
    "company": "（주）근대화체인",
    "title": "[대덕구청 채용대행] 경리 사무원 구인",
    "jobType": "회계·재무",
@@ -5585,7 +5721,7 @@
    "completeness": 83
   },
   {
-   "id": "P167",
+   "id": "P171",
    "company": "주식회사 성신이에스",
    "title": "성실한 인재를 찾습니다. (전기관련-UPS 점검...",
    "jobType": "시설·안전관리",
@@ -5618,7 +5754,7 @@
    "completeness": 83
   },
   {
-   "id": "P168",
+   "id": "P172",
    "company": "가나안노인복지센터",
    "title": "요양보호사 추가 구인",
    "jobType": "돌봄·사회복지",
@@ -5655,7 +5791,7 @@
    "completeness": 83
   },
   {
-   "id": "P169",
+   "id": "P173",
    "company": "주식회사백두전력",
    "title": "전기공사 기술자(전기견적 포함)",
    "jobType": "시설·안전관리",
@@ -5685,7 +5821,7 @@
    "completeness": 67
   },
   {
-   "id": "P170",
+   "id": "P174",
    "company": "금호석유화학(주)",
    "title": "금호석유화학 연구보조원(계약직) 채용",
    "jobType": "연구개발",
@@ -5721,7 +5857,7 @@
    "completeness": 100
   },
   {
-   "id": "P171",
+   "id": "P175",
    "company": "대전중구다함께돌봄센터 중촌1호점",
    "title": "대전광역시중구 다함께돌봄센터 중촌1호점 돌봄인력 ...",
    "jobType": "돌봄·사회복지",
@@ -5756,7 +5892,7 @@
    "completeness": 83
   },
   {
-   "id": "P172",
+   "id": "P176",
    "company": "유앤아이너싱홈Ⅱ",
    "title": "2교대 요양보호사 채용",
    "jobType": "돌봄·사회복지",
@@ -5793,7 +5929,7 @@
    "completeness": 83
   },
   {
-   "id": "P173",
+   "id": "P177",
    "company": "미소건설산업",
    "title": "건설회사 건축 견적, 공무 담당 신입 채용",
    "jobType": "건설·설계",
@@ -5826,7 +5962,7 @@
    "completeness": 83
   },
   {
-   "id": "P174",
+   "id": "P178",
    "company": "(주)에프씨디",
    "title": "튜빙/밴딩/오토웰딩/도시가스배관",
    "jobType": null,
@@ -5856,7 +5992,7 @@
    "completeness": 50
   },
   {
-   "id": "P175",
+   "id": "P179",
    "company": "봄봄노인복지센터",
    "title": "사회복지사 모집",
    "jobType": null,
@@ -5888,7 +6024,7 @@
    "completeness": 50
   },
   {
-   "id": "P176",
+   "id": "P180",
    "company": "주식회사태경종합관리",
    "title": "대전 낭월 석천들마을 아파트 미화원 구인",
    "jobType": "환경·미화",
@@ -5923,7 +6059,7 @@
    "completeness": 83
   },
   {
-   "id": "P177",
+   "id": "P181",
    "company": "세무법인 위더스 대전지점",
    "title": "세무법인위더스 대전지점 세무사무원 채용(경력 5년...",
    "jobType": "회계·재무",
@@ -5955,7 +6091,7 @@
    "completeness": 67
   },
   {
-   "id": "P178",
+   "id": "P182",
    "company": "주식회사휴:콥",
    "title": "㈜휴:콥 기아서비스센터 대전점 미화직원 채용공고",
    "jobType": "환경·미화",
@@ -5990,7 +6126,7 @@
    "completeness": 83
   },
   {
-   "id": "P179",
+   "id": "P183",
    "company": "주식회사 코리아환경산업",
    "title": "[대덕구청채용대행] 만년동 상록수아파트 청소(미화...",
    "jobType": "환경·미화",
@@ -6026,7 +6162,7 @@
    "completeness": 83
   },
   {
-   "id": "P180",
+   "id": "P184",
    "company": "주식회사 대승철강",
    "title": "철판 절단, 절곡 및 타공 직원 모집합니다",
    "jobType": null,
@@ -6059,7 +6195,7 @@
    "completeness": 67
   },
   {
-   "id": "P181",
+   "id": "P185",
    "company": "주식회사 에너넷",
    "title": "(주)에너넷 대전 전 지역 도시가스 검침/점검 안...",
    "jobType": null,
@@ -6092,7 +6228,7 @@
    "completeness": 67
   },
   {
-   "id": "P182",
+   "id": "P186",
    "company": "봉곡농장",
    "title": "한우사양관리 및 사료급여, 정리, 정돈",
    "jobType": null,
@@ -6122,7 +6258,7 @@
    "completeness": 50
   },
   {
-   "id": "P183",
+   "id": "P187",
    "company": "주식회사 아이에스종합건설",
    "title": "건설현장 반장님 구인합니다.(하수도 또는 설비 업...",
    "jobType": "시설·안전관리",
@@ -6154,7 +6290,7 @@
    "completeness": 67
   },
   {
-   "id": "P184",
+   "id": "P188",
    "company": "한진오피스텔관리위원회",
    "title": "경비원 모집",
    "jobType": null,
@@ -6184,7 +6320,7 @@
    "completeness": 50
   },
   {
-   "id": "P185",
+   "id": "P189",
    "company": "주식회사 세미에이아이디",
    "title": "[ (주)세미에이아이디 ] - 인테리어 시공관리자...",
    "jobType": null,
@@ -6217,7 +6353,7 @@
    "completeness": 67
   },
   {
-   "id": "P186",
+   "id": "P190",
    "company": "새생명노인복지센터",
    "title": "방문요양 사회복지사 구인합니다.",
    "jobType": "돌봄·사회복지",
@@ -6254,7 +6390,7 @@
    "completeness": 83
   },
   {
-   "id": "P187",
+   "id": "P191",
    "company": "아이숲어린이집",
    "title": "(증설)영아반 담임교사를 모집합니다.",
    "jobType": null,
@@ -6287,7 +6423,7 @@
    "completeness": 67
   },
   {
-   "id": "P188",
+   "id": "P192",
    "company": "동촌기획",
    "title": "기업영업 및 기업법정의무교육 관리",
    "jobType": "영업·고객관리",
@@ -6322,7 +6458,7 @@
    "completeness": 83
   },
   {
-   "id": "P189",
+   "id": "P193",
    "company": "대교산업개발 주식회사",
    "title": "건설(토목)현장 경력자 문서관리,작성,간단한경리...",
    "jobType": "회계·재무",
@@ -6359,7 +6495,7 @@
    "completeness": 83
   },
   {
-   "id": "P190",
+   "id": "P194",
    "company": "(사）대전시지체장애인협회",
    "title": "근로지원인(단순노무, 장애인보호작업장 경력자 우대...",
    "jobType": null,
@@ -6392,7 +6528,7 @@
    "completeness": 67
   },
   {
-   "id": "P191",
+   "id": "P195",
    "company": "(사）대전시지체장애인협회",
    "title": "근로지원인(법인차량 세차 지원) 모집",
    "jobType": null,
@@ -6425,7 +6561,7 @@
    "completeness": 67
   },
   {
-   "id": "P192",
+   "id": "P196",
    "company": "(사)한국블루베리연합회",
    "title": "(사)한국블루베리연합회에서 사무국 직원을 공개 채...",
    "jobType": "사무·경영지원",
@@ -6458,7 +6594,7 @@
    "completeness": 83
   },
   {
-   "id": "P193",
+   "id": "P197",
    "company": "건강100세복지용구",
    "title": "건강100세 복지용구 사무원 채용",
    "jobType": "사무·경영지원",
@@ -6491,7 +6627,7 @@
    "completeness": 83
   },
   {
-   "id": "P194",
+   "id": "P198",
    "company": "포유엔지니어링종합건축사사무소 주식회사",
    "title": "건축설계 경력직 채용",
    "jobType": "건설·설계",
@@ -6526,7 +6662,7 @@
    "completeness": 83
   },
   {
-   "id": "P195",
+   "id": "P199",
    "company": "주식회사 니즈퍼샌드",
    "title": "VIP라운지 피부관리사 3명 모집｜신입·주니어 환...",
    "jobType": null,
@@ -6559,7 +6695,7 @@
    "completeness": 67
   },
   {
-   "id": "P196",
+   "id": "P200",
    "company": "주식회사 제이케이테크놀",
    "title": "환경기계, 환경설비시설 제작 및 설치 인원 모집",
    "jobType": "시설·안전관리",
@@ -6595,7 +6731,7 @@
    "completeness": 83
   },
   {
-   "id": "P197",
+   "id": "P201",
    "company": "주식회사 파나마",
    "title": "함께 근무하실 요양보호사 선생님을 모집합니다.",
    "jobType": "돌봄·사회복지",
@@ -6632,7 +6768,7 @@
    "completeness": 83
   },
   {
-   "id": "P198",
+   "id": "P202",
    "company": "어반힐스어린이집",
    "title": "어린이집 조리사 1인",
    "jobType": null,
@@ -6662,7 +6798,7 @@
    "completeness": 50
   },
   {
-   "id": "P199",
+   "id": "P203",
    "company": "한국과학기술원",
    "title": "KAIST 기계공학과 Brain-to-X 연구실 ...",
    "jobType": "연구개발",
@@ -6697,7 +6833,7 @@
    "completeness": 83
   },
   {
-   "id": "P200",
+   "id": "P204",
    "company": "노인 대학주야간보호센터",
    "title": "주간보호센터 요양보호사 채용",
    "jobType": "돌봄·사회복지",
@@ -6734,7 +6870,7 @@
    "completeness": 83
   },
   {
-   "id": "P201",
+   "id": "P205",
    "company": "（주）미성씨앤씨",
    "title": "총무,컴퓨터활용,이카운트 사용가능한 사무직원 모집...",
    "jobType": "사무·경영지원",
@@ -6769,7 +6905,7 @@
    "completeness": 83
   },
   {
-   "id": "P202",
+   "id": "P206",
    "company": "석면안전관리지원센타주식회사",
    "title": "석면 분야 전문가로서 성장하고 싶으신 분들을 기다...",
    "jobType": null,
@@ -6802,7 +6938,7 @@
    "completeness": 67
   },
   {
-   "id": "P203",
+   "id": "P207",
    "company": "주식회사 에스디새롬",
    "title": "전기 내선 전문가로 함께 성장해 나가세요.",
    "jobType": "시설·안전관리",
@@ -6835,7 +6971,7 @@
    "completeness": 83
   },
   {
-   "id": "P204",
+   "id": "P208",
    "company": "(복)성신원",
    "title": "[동구청 채용대행] 동대전 정신병원(성신원) 병동...",
    "jobType": null,
@@ -6868,7 +7004,7 @@
    "completeness": 67
   },
   {
-   "id": "P205",
+   "id": "P209",
    "company": "미건 에스티(주)",
    "title": "생산직 사원모집(로드셀-하중센서제작)",
    "jobType": "생산·품질관리",
@@ -6903,7 +7039,7 @@
    "completeness": 83
   },
   {
-   "id": "P206",
+   "id": "P210",
    "company": "주식회사 북대전현대상용서비스",
    "title": "(주)북대전현대서비스 자동차 정비기사(소형정비부)...",
    "jobType": "시설·안전관리",
@@ -6938,7 +7074,7 @@
    "completeness": 83
   },
   {
-   "id": "P207",
+   "id": "P211",
    "company": "(에이,A)만수무강주야간보호센터",
    "title": "만수무강주야간보호센터 간호조무사 선생님 모집(1명...",
    "jobType": "돌봄·사회복지",
@@ -6971,7 +7107,7 @@
    "completeness": 83
   },
   {
-   "id": "P208",
+   "id": "P212",
    "company": "하이스트",
    "title": "산업용 기계부품 수리·조립 직원 모집",
    "jobType": "생산·품질관리",
@@ -7006,7 +7142,7 @@
    "completeness": 83
   },
   {
-   "id": "P209",
+   "id": "P213",
    "company": "주식회사 오픈캐스트(OPENCAST inc.)",
    "title": "생산, QC, 생산관리직원 모집",
    "jobType": "생산·품질관리",
@@ -7041,7 +7177,7 @@
    "completeness": 83
   },
   {
-   "id": "P210",
+   "id": "P214",
    "company": "주식회사한국방제산업",
    "title": "[유성구청 채용대행] 아파트 청소미화원 모집",
    "jobType": "환경·미화",
@@ -7077,7 +7213,7 @@
    "completeness": 83
   },
   {
-   "id": "P211",
+   "id": "P215",
    "company": "유한회사 케이스틸",
    "title": "태양광구조물 수주 영업사원 모집합니다.",
    "jobType": "영업·고객관리",
@@ -7112,7 +7248,7 @@
    "completeness": 83
   },
   {
-   "id": "P212",
+   "id": "P216",
    "company": "(주)대산클렌징",
    "title": "[유성구청 채용대행]정림동 삼정하이츠아파트 미화원...",
    "jobType": "환경·미화",
@@ -7147,7 +7283,7 @@
    "completeness": 83
   },
   {
-   "id": "P213",
+   "id": "P217",
    "company": "태양기술단(주)",
    "title": "[태양기술단(주)] 신입(사원) 경리·회계 및 총...",
    "jobType": "회계·재무",
@@ -7183,7 +7319,7 @@
    "completeness": 83
   },
   {
-   "id": "P214",
+   "id": "P218",
    "company": "평화가득함주간보호센터",
    "title": "주간보호센터 운전원 채용",
    "jobType": "돌봄·사회복지",
@@ -7218,7 +7354,7 @@
    "completeness": 83
   },
   {
-   "id": "P215",
+   "id": "P219",
    "company": "주식회사 씨이에스",
    "title": "2D CAD 기계 설계 직원 모집",
    "jobType": "건설·설계",
@@ -7250,7 +7386,7 @@
    "completeness": 67
   },
   {
-   "id": "P216",
+   "id": "P220",
    "company": "신영주간보호센터",
    "title": "주간보호센터 사회복지사",
    "jobType": "돌봄·사회복지",
@@ -7282,7 +7418,7 @@
    "completeness": 67
   },
   {
-   "id": "P217",
+   "id": "P221",
    "company": "허니퍼니키즈",
    "title": "유아체육 강사님 모집합니다",
    "jobType": null,
@@ -7315,7 +7451,7 @@
    "completeness": 67
   },
   {
-   "id": "P218",
+   "id": "P222",
    "company": "(주)예스콘씨에스",
    "title": "[대전 서구.주5일] 갤러리아 타임월드 대전점 직...",
    "jobType": null,
@@ -7345,7 +7481,7 @@
    "completeness": 50
   },
   {
-   "id": "P219",
+   "id": "P223",
    "company": "주식회사 중부산업안전기술원",
    "title": "안전관리전문기관 안전대행요원 채용",
    "jobType": null,
@@ -7375,7 +7511,7 @@
    "completeness": 50
   },
   {
-   "id": "P220",
+   "id": "P224",
    "company": "주식회사 파이버프로",
    "title": "(주)파이버프로 생산부문 조립원 모집",
    "jobType": "생산·품질관리",
@@ -7411,7 +7547,7 @@
    "completeness": 83
   },
   {
-   "id": "P221",
+   "id": "P225",
    "company": "상명진흥주식회사",
    "title": "[월평동] 이마트트레이더스 월평점 미화사원 모집",
    "jobType": "환경·미화",
@@ -7446,7 +7582,7 @@
    "completeness": 83
   },
   {
-   "id": "P222",
+   "id": "P226",
    "company": "주식회사 수성이앤씨 건축사사무소",
    "title": "토목설계 수자원분야 및 상하수도분야 설계경력직 직...",
    "jobType": "건설·설계",
@@ -7482,7 +7618,7 @@
    "completeness": 83
   },
   {
-   "id": "P223",
+   "id": "P227",
    "company": "정 나눔",
    "title": "식육 포장처리 업무를 담당하는 생산실 근무자를 모...",
    "jobType": "생산·품질관리",
@@ -7518,7 +7654,7 @@
    "completeness": 83
   },
   {
-   "id": "P224",
+   "id": "P228",
    "company": "비알코리아(주)",
    "title": "[대덕구청 채용대행] - 던킨 신탄진공장 생산직 ...",
    "jobType": "생산·품질관리",
@@ -7553,7 +7689,7 @@
    "completeness": 83
   },
   {
-   "id": "P225",
+   "id": "P229",
    "company": "엠마오노인종합센터",
    "title": "따뜻한 마음으로 노인들을 돌보는 요양보호사를 모집...",
    "jobType": "돌봄·사회복지",
@@ -7590,7 +7726,7 @@
    "completeness": 83
   },
   {
-   "id": "P226",
+   "id": "P230",
    "company": "성심노인주간보호센터",
    "title": "성심노인 주간보호센터 사회복지사모집",
    "jobType": "돌봄·사회복지",
@@ -7622,7 +7758,7 @@
    "completeness": 67
   },
   {
-   "id": "P227",
+   "id": "P231",
    "company": "티알정보기술 주식회사",
    "title": "캐드원 및 사무",
    "jobType": "사무·경영지원",
@@ -7652,7 +7788,7 @@
    "completeness": 67
   },
   {
-   "id": "P228",
+   "id": "P232",
    "company": "（주）더원",
    "title": "(대전도안/전국) 건축현장 안전시설물 공사 신입 ...",
    "jobType": "건설·설계",
@@ -7687,7 +7823,7 @@
    "completeness": 83
   },
   {
-   "id": "P229",
+   "id": "P233",
    "company": "주식회사 뷰티뜰",
    "title": "경리 사무원(건설) 경력직 모집",
    "jobType": "회계·재무",
@@ -7722,7 +7858,7 @@
    "completeness": 83
   },
   {
-   "id": "P230",
+   "id": "P234",
    "company": "（주） 전우",
    "title": "의류 생산직 단순 보조",
    "jobType": "생산·품질관리",
@@ -7757,7 +7893,7 @@
    "completeness": 83
   },
   {
-   "id": "P231",
+   "id": "P235",
    "company": "(주)송연에프엔비",
    "title": "생산직 사원 모집",
    "jobType": "생산·품질관리",
@@ -7792,7 +7928,7 @@
    "completeness": 83
   },
   {
-   "id": "P232",
+   "id": "P236",
    "company": "(주)지티아이",
    "title": "(통신공사업)가족같이 근무할 분 모십니다.",
    "jobType": null,
@@ -7825,7 +7961,7 @@
    "completeness": 67
   },
   {
-   "id": "P233",
+   "id": "P237",
    "company": "한국과학기술원",
    "title": "KAIST 생명과학과 신경줄기세포 연구실 시간제위...",
    "jobType": "연구개발",
@@ -7860,7 +7996,7 @@
    "completeness": 83
   },
   {
-   "id": "P234",
+   "id": "P238",
    "company": "현대자동차목상점",
    "title": "블루핸즈 목상점 현대자동차 엔지니어 구인공고(역량...",
    "jobType": null,
@@ -7890,7 +8026,7 @@
    "completeness": 50
   },
   {
-   "id": "P235",
+   "id": "P239",
    "company": "주식회사 원상",
    "title": "공업 기계 설비 설치, 유지보수 및 설치공사 안전...",
    "jobType": "시설·안전관리",
@@ -7926,7 +8062,7 @@
    "completeness": 83
   },
   {
-   "id": "P236",
+   "id": "P240",
    "company": "세종한마음노인복지센터",
    "title": "대전 용문동 요양보호사 구인",
    "jobType": "돌봄·사회복지",
@@ -7963,7 +8099,7 @@
    "completeness": 83
   },
   {
-   "id": "P237",
+   "id": "P241",
    "company": "경희방문요양센터",
    "title": "[대덕구청 채용대행] 비래동 금성백조앞 재가요양보...",
    "jobType": "돌봄·사회복지",
@@ -7999,7 +8135,7 @@
    "completeness": 83
   },
   {
-   "id": "P238",
+   "id": "P242",
    "company": "경희방문요양센터",
    "title": "[대덕구청 채용대행] 서구 호반써밋그랜드센트럴 ...",
    "jobType": null,
@@ -8032,7 +8168,7 @@
    "completeness": 67
   },
   {
-   "id": "P239",
+   "id": "P243",
    "company": "중부엔지니어링주식회사",
    "title": "승강기유지보수 정직원 채용합니다.",
    "jobType": "시설·안전관리",
@@ -8067,7 +8203,7 @@
    "completeness": 83
   },
   {
-   "id": "P240",
+   "id": "P244",
    "company": "대유노무법인 대전지사",
    "title": "2026년 대유노무법인 대전지사 전산팀 사원 채용",
    "jobType": "IT·개발",
@@ -8102,7 +8238,7 @@
    "completeness": 83
   },
   {
-   "id": "P241",
+   "id": "P245",
    "company": "구산씨엔에스(주）",
    "title": "재개발 재건축 정비사업 전문관리업 경력직 채용(근...",
    "jobType": "시설·안전관리",
@@ -8137,7 +8273,7 @@
    "completeness": 83
   },
   {
-   "id": "P242",
+   "id": "P246",
    "company": "한국과학기술원",
    "title": "KAIST 극초단초정밀광기술연구단 [위촉연구원] ...",
    "jobType": "연구개발",
@@ -8172,7 +8308,7 @@
    "completeness": 83
   },
   {
-   "id": "P243",
+   "id": "P247",
    "company": "테크노노인복지센터",
    "title": "요양보호사 모집",
    "jobType": "돌봄·사회복지",
@@ -8209,7 +8345,7 @@
    "completeness": 83
   },
   {
-   "id": "P244",
+   "id": "P248",
    "company": "비타민하우스 본사 오르비타 주식회사",
    "title": "경리 및 영업지원 업무 채용",
    "jobType": "회계·재무",
@@ -8245,7 +8381,7 @@
    "completeness": 83
   },
   {
-   "id": "P245",
+   "id": "P249",
    "company": "주식회사아자브",
    "title": "건설현장 배달 및 폐기물처리 운전기사 모집합니다.",
    "jobType": "시설·안전관리",
@@ -8280,7 +8416,7 @@
    "completeness": 83
   },
   {
-   "id": "P246",
+   "id": "P250",
    "company": "미라클지역아동센터",
    "title": "미라클지역아동센터 연장보조인력 채용 공고",
    "jobType": null,
@@ -8313,7 +8449,7 @@
    "completeness": 67
   },
   {
-   "id": "P247",
+   "id": "P251",
    "company": "재영이앤지 주식회사",
    "title": "머시닝센터(MCT) 직원 모집합니다!",
    "jobType": null,
@@ -8343,7 +8479,7 @@
    "completeness": 50
   },
   {
-   "id": "P248",
+   "id": "P252",
    "company": "(주)델타시스템",
    "title": "컴퓨터(서버/네트워크/보안/OA) 엔지니어 모집",
    "jobType": null,
@@ -8373,7 +8509,7 @@
    "completeness": 50
   },
   {
-   "id": "P249",
+   "id": "P253",
    "company": "민들레의료복지사회적협동조합민들레한의원",
    "title": "민들레한의원 방문한의 사회복지사 채용",
    "jobType": null,
@@ -8408,7 +8544,7 @@
    "completeness": 67
   },
   {
-   "id": "P250",
+   "id": "P254",
    "company": "롯데렌탈 (주)",
    "title": "[롯데렌탈] 인센티브형 오토렌탈영업(대전) 계약직...",
    "jobType": "영업·고객관리",
@@ -8440,7 +8576,7 @@
    "completeness": 83
   },
   {
-   "id": "P251",
+   "id": "P255",
    "company": "파랑새휴먼지역아동센터",
    "title": "파랑새휴먼지역아동센터 돌봄인력 모집",
    "jobType": "돌봄·사회복지",
@@ -8475,7 +8611,7 @@
    "completeness": 83
   },
   {
-   "id": "P252",
+   "id": "P256",
    "company": "유원건설(주)",
    "title": "소방(기계/쌍기사)기술자 모집공고",
    "jobType": null,
@@ -8505,7 +8641,7 @@
    "completeness": 50
   },
   {
-   "id": "P253",
+   "id": "P257",
    "company": "(주）영인시스템",
    "title": "(주)오웬푸드셰프애찬 생산직 굴세척 단기알바 모집...",
    "jobType": "생산·품질관리",
@@ -8540,7 +8676,7 @@
    "completeness": 83
   },
   {
-   "id": "P254",
+   "id": "P258",
    "company": "(주）영인시스템",
    "title": "(주)오웬푸드셰프애찬 생산직 굴세척 단기알바 모집...",
    "jobType": "생산·품질관리",
@@ -8575,7 +8711,7 @@
    "completeness": 83
   },
   {
-   "id": "P255",
+   "id": "P259",
    "company": "대전광역치매센터",
    "title": "대전광역치매센터 육아휴직 대체인력(팀원) 채용 공...",
    "jobType": null,
@@ -8608,7 +8744,7 @@
    "completeness": 67
   },
   {
-   "id": "P256",
+   "id": "P260",
    "company": "플래티늄",
    "title": "플래티늄 요양원 시설 요양보호사 모집",
    "jobType": "돌봄·사회복지",
@@ -8646,7 +8782,7 @@
    "completeness": 83
   },
   {
-   "id": "P257",
+   "id": "P261",
    "company": "덕암지역아동센터",
    "title": "지역아동센터 생홯복지사 채용공고",
    "jobType": null,
@@ -8676,7 +8812,7 @@
    "completeness": 50
   },
   {
-   "id": "P258",
+   "id": "P262",
    "company": "대전워터젯",
    "title": "워터젯 기계 조작원을 모집합니다. 신규 가능",
    "jobType": null,
@@ -8709,7 +8845,7 @@
    "completeness": 67
   },
   {
-   "id": "P259",
+   "id": "P263",
    "company": "대전광역시 서구 다온숲 다함께돌봄센터",
    "title": "대전광역시 서구 다온숲 다함께 돌봄센터 돌봄추가인...",
    "jobType": "돌봄·사회복지",
@@ -8744,7 +8880,7 @@
    "completeness": 83
   },
   {
-   "id": "P260",
+   "id": "P264",
    "company": "나눔장애인보호작업장",
    "title": "나눔장애인보호작업장 직업훈련교사 채용 공고",
    "jobType": null,
@@ -8777,7 +8913,7 @@
    "completeness": 67
   },
   {
-   "id": "P261",
+   "id": "P265",
    "company": "주식회사동부엘리베이터",
    "title": "승강기 보수유지관리 채용",
    "jobType": null,
@@ -8807,7 +8943,7 @@
    "completeness": 50
   },
   {
-   "id": "P262",
+   "id": "P266",
    "company": "주식회사파워텍",
    "title": "농협케미컬 대전공장 경비 채용",
    "jobType": null,
@@ -8837,7 +8973,7 @@
    "completeness": 50
   },
   {
-   "id": "P263",
+   "id": "P267",
    "company": "주식회사 인코스",
    "title": "[신입] Steam / Gas Turbine 제어...",
    "jobType": null,
@@ -8872,7 +9008,7 @@
    "completeness": 67
   },
   {
-   "id": "P264",
+   "id": "P268",
    "company": "한국정공",
    "title": "경험이 풍부한 보링기 조작원을 초대합니다.",
    "jobType": null,
@@ -8902,7 +9038,7 @@
    "completeness": 50
   },
   {
-   "id": "P265",
+   "id": "P269",
    "company": "주식회사 지원이지텍",
    "title": "대전장대행복1단지 아파트 미화원 구인",
    "jobType": "환경·미화",
@@ -8937,7 +9073,7 @@
    "completeness": 83
   },
   {
-   "id": "P266",
+   "id": "P270",
    "company": "한국과학기술원",
    "title": "한국과학기술원(KAIST) 교학기획팀 기간제근로자...",
    "jobType": null,
@@ -8970,7 +9106,7 @@
    "completeness": 83
   },
   {
-   "id": "P267",
+   "id": "P271",
    "company": "(유)대광상사",
    "title": "주류배송 및 거래처 관리직원 모집",
    "jobType": "물류·유통",
@@ -9005,7 +9141,7 @@
    "completeness": 83
   },
   {
-   "id": "P268",
+   "id": "P272",
    "company": "에이원심사손해사정(주)",
    "title": "보험금 정보입력 팀원 채용",
    "jobType": null,
@@ -9038,7 +9174,7 @@
    "completeness": 67
   },
   {
-   "id": "P269",
+   "id": "P273",
    "company": "밝은빛요양원",
    "title": "[대전광역새일센터 채용대행]밝은빛요양원에서 함께하...",
    "jobType": "돌봄·사회복지",
@@ -9070,7 +9206,7 @@
    "completeness": 67
   },
   {
-   "id": "P270",
+   "id": "P274",
    "company": "사회복지법인은혜복지재단",
    "title": "요양보호사(주,야간) 모집 공고",
    "jobType": "돌봄·사회복지",
@@ -9107,7 +9243,7 @@
    "completeness": 83
   },
   {
-   "id": "P271",
+   "id": "P275",
    "company": "주식회사 빌컴",
    "title": "시설관리(기계/설비) - 신세계백화점 대전점",
    "jobType": "시설·안전관리",
@@ -9143,7 +9279,7 @@
    "completeness": 83
   },
   {
-   "id": "P272",
+   "id": "P276",
    "company": "효행복지센터",
    "title": "조리사 선생님을 모십니다 [대전새일채용대행]",
    "jobType": null,
@@ -9176,7 +9312,7 @@
    "completeness": 67
   },
   {
-   "id": "P273",
+   "id": "P277",
    "company": "주식회사 엠브이아이",
    "title": "[주식회사 엠브이아이] 영업지원 신입/경력 채용",
    "jobType": "영업·고객관리",
@@ -9211,7 +9347,7 @@
    "completeness": 83
   },
   {
-   "id": "P274",
+   "id": "P278",
    "company": "태산식품",
    "title": "콩나물 숙주나물 재배",
    "jobType": null,
@@ -9244,7 +9380,7 @@
    "completeness": 67
   },
   {
-   "id": "P275",
+   "id": "P279",
    "company": "(주)스마트소방",
    "title": "소방공사팀 직원모집합니다.",
    "jobType": null,
@@ -9274,7 +9410,7 @@
    "completeness": 50
   },
   {
-   "id": "P276",
+   "id": "P280",
    "company": "삼합전설(주)",
    "title": "[삼합전설(주)] 일반사무원 모집",
    "jobType": "사무·경영지원",
@@ -9307,7 +9443,7 @@
    "completeness": 83
   },
   {
-   "id": "P277",
+   "id": "P281",
    "company": "에스씨행복한실버요양원",
    "title": "[송촌동 SC행복한실버요양원] 주간전담 요양보호사...",
    "jobType": "돌봄·사회복지",
@@ -9341,7 +9477,7 @@
    "completeness": 67
   },
   {
-   "id": "P278",
+   "id": "P282",
    "company": "쉼터노인복지센터",
    "title": "[대전 서구청 채용대행] 가양동/재가 요양보호사 ...",
    "jobType": "돌봄·사회복지",
@@ -9379,7 +9515,7 @@
    "completeness": 83
   },
   {
-   "id": "P279",
+   "id": "P283",
    "company": "(주)서한",
    "title": "(주)서한 대전현장 현장반장 및 경리 채용",
    "jobType": "회계·재무",
@@ -9414,7 +9550,7 @@
    "completeness": 83
   },
   {
-   "id": "P280",
+   "id": "P284",
    "company": "아이천사 어린이집",
    "title": "연장반교사 채용",
    "jobType": null,
@@ -9447,7 +9583,7 @@
    "completeness": 67
   },
   {
-   "id": "P281",
+   "id": "P285",
    "company": "도룡키즈웰어린이집",
    "title": "담임 교사 채용^^",
    "jobType": null,
@@ -9480,7 +9616,7 @@
    "completeness": 67
   },
   {
-   "id": "P282",
+   "id": "P286",
    "company": "케어믹스사회적협동조합",
    "title": "큰마을주간보호센터에서 요양보호사 선생님을 모집합니...",
    "jobType": "돌봄·사회복지",
@@ -9517,7 +9653,7 @@
    "completeness": 83
   },
   {
-   "id": "P283",
+   "id": "P287",
    "company": "지테크(GTECH)",
    "title": "PCB 조립 인원 구함",
    "jobType": "생산·품질관리",
@@ -9552,7 +9688,7 @@
    "completeness": 83
   },
   {
-   "id": "P284",
+   "id": "P288",
    "company": "바인건설 주식회사",
    "title": "세종 관내 관급 공사 건축 품질 중급 채용",
    "jobType": "생산·품질관리",
@@ -9584,7 +9720,7 @@
    "completeness": 67
   },
   {
-   "id": "P285",
+   "id": "P289",
    "company": "왕조걸한방병원",
    "title": "왕조걸 한방병원 조리사 구인합니다. [대전새일센터...",
    "jobType": null,
@@ -9617,7 +9753,7 @@
    "completeness": 67
   },
   {
-   "id": "P286",
+   "id": "P290",
    "company": "주식회사대농산업전기",
    "title": "무정전전원장치(UPS) 및 축전지 설치 및 A/...",
    "jobType": null,
@@ -9650,7 +9786,7 @@
    "completeness": 67
   },
   {
-   "id": "P287",
+   "id": "P291",
    "company": "주식회사 코리아환경산업",
    "title": "[대덕구청채용대행] 탄방동 한우리아파트 청소(미화...",
    "jobType": "환경·미화",
@@ -9686,7 +9822,7 @@
    "completeness": 83
   },
   {
-   "id": "P288",
+   "id": "P292",
    "company": "왕조걸한방병원",
    "title": "왕조걸한방병원에서 침구실 간호조무사 선생님 채용 ...",
    "jobType": "돌봄·사회복지",
@@ -9719,7 +9855,7 @@
    "completeness": 83
   },
   {
-   "id": "P289",
+   "id": "P293",
    "company": "주식회사 피에스시스템",
    "title": "AI 호이스트 크레인 안전관리 시스템 전문가 (2...",
    "jobType": null,
@@ -9752,7 +9888,7 @@
    "completeness": 67
   },
   {
-   "id": "P290",
+   "id": "P294",
    "company": "대전북부아동보호전문기관",
    "title": "대전북부아동보호전문기관 직원 채용 공고(임상치료전...",
    "jobType": null,
@@ -9785,7 +9921,7 @@
    "completeness": 67
   },
   {
-   "id": "P291",
+   "id": "P295",
    "company": "대전북부아동보호전문기관",
    "title": "대전북부아동보호전문기관 직원 채용 공고(상담원)",
    "jobType": "영업·고객관리",
@@ -9820,7 +9956,7 @@
    "completeness": 83
   },
   {
-   "id": "P292",
+   "id": "P296",
    "company": "주식회사수만",
    "title": "시험/분석(경력) 채용(경력 우대) [대전배재대I...",
    "jobType": null,
@@ -9850,7 +9986,7 @@
    "completeness": 50
   },
   {
-   "id": "P293",
+   "id": "P297",
    "company": "주식회사 선양소주",
    "title": "(주)선양소주 단순노무직 채용",
    "jobType": null,
@@ -9883,7 +10019,7 @@
    "completeness": 67
   },
   {
-   "id": "P294",
+   "id": "P298",
    "company": "덕암지역아동센터",
    "title": "지역아동센터 급식종사자 채용공고",
    "jobType": null,
@@ -9916,7 +10052,7 @@
    "completeness": 67
   },
   {
-   "id": "P295",
+   "id": "P299",
    "company": "덕암지역아동센터",
    "title": "지역아동센터 돌봄인력채용공고",
    "jobType": "돌봄·사회복지",
@@ -9949,135 +10085,6 @@
    "size": "",
    "note": "대전 대덕구 · 시급 10320원 ~ 10320원 · 신입 · 고졸 · 마감 26-12-31",
    "completeness": 83
-  },
-  {
-   "id": "P296",
-   "company": "영리더어린이집",
-   "title": "조리보조원 채용",
-   "jobType": null,
-   "region": "대전 유성구",
-   "location": "대전 유성구",
-   "salary": [
-    972,
-    972
-   ],
-   "salaryText": "월급 81만원 ~ 81만원",
-   "career": [
-    0,
-    40
-   ],
-   "edu": "무관",
-   "emp": null,
-   "shift": null,
-   "certsReq": [],
-   "certsPref": [],
-   "skills": [],
-   "age": null,
-   "restricted": "",
-   "headcount": null,
-   "deadline": "2026-12-04",
-   "url": "https://www.work24.go.kr/wk/a/b/1500/empDetailAuthView.do?wantedAuthNo=K170052611190024&infoTypeCd=VALIDATION&infoTypeGroup=tb_workinfoworknet",
-   "source": "대전일자리정보망",
-   "channel": "웹 검색",
-   "size": "",
-   "note": "대전 유성구 · 월급 81만원 ~ 81만원 · 경력무관 · 학력무관 · 마감 26-12-04",
-   "completeness": 67
-  },
-  {
-   "id": "P297",
-   "company": "(주)미소팜",
-   "title": "[동구청 채용대행] (주)미소팜 의약품 도매업 사...",
-   "jobType": null,
-   "region": "대전 동구",
-   "location": "대전 동구",
-   "salary": [
-    2592,
-    2592
-   ],
-   "salaryText": "월급 216만원 ~ 216만원",
-   "career": [
-    0,
-    40
-   ],
-   "edu": "무관",
-   "emp": null,
-   "shift": null,
-   "certsReq": [],
-   "certsPref": [],
-   "skills": [],
-   "age": null,
-   "restricted": "",
-   "headcount": null,
-   "deadline": "2027-01-18",
-   "url": "https://www.work24.go.kr/wk/a/b/1500/empDetailAuthView.do?wantedAuthNo=KJFC002611190002&infoTypeCd=VALIDATION&infoTypeGroup=tb_workinfoworknet",
-   "source": "대전일자리정보망",
-   "channel": "웹 검색",
-   "size": "",
-   "note": "대전 동구 · 월급 216만원 ~ 216만원 · 경력무관 · 학력무관 · 마감 채용시까지 27-01-18",
-   "completeness": 67
-  },
-  {
-   "id": "P298",
-   "company": "다온방재",
-   "title": "소방기술자 모집",
-   "jobType": null,
-   "region": "대전 서구",
-   "location": "대전 서구",
-   "salary": [
-    3000,
-    4800
-   ],
-   "salaryText": "월급 250만원 ~ 400만원",
-   "career": null,
-   "edu": "무관",
-   "emp": null,
-   "shift": null,
-   "certsReq": [],
-   "certsPref": [],
-   "skills": [],
-   "age": null,
-   "restricted": "",
-   "headcount": null,
-   "deadline": "2026-12-14",
-   "url": "https://www.work24.go.kr/wk/a/b/1500/empDetailAuthView.do?wantedAuthNo=K170052611190017&infoTypeCd=VALIDATION&infoTypeGroup=tb_workinfoworknet",
-   "source": "대전일자리정보망",
-   "channel": "웹 검색",
-   "size": "",
-   "note": "대전 서구 · 월급 250만원 ~ 400만원 · 경력 · 학력무관 · 마감 26-12-14",
-   "completeness": 50
-  },
-  {
-   "id": "P299",
-   "company": "(주) 다온컨설팅",
-   "title": "통합환경인허가 및 환경컨설팅 담당자 모집공고",
-   "jobType": null,
-   "region": "대전 유성구",
-   "location": "대전 유성구",
-   "salary": [
-    3000,
-    3600
-   ],
-   "salaryText": "월급 250만원 ~ 300만원",
-   "career": [
-    0,
-    40
-   ],
-   "edu": "전문대졸",
-   "emp": null,
-   "shift": null,
-   "certsReq": [],
-   "certsPref": [],
-   "skills": [],
-   "age": null,
-   "restricted": "",
-   "headcount": null,
-   "deadline": "2027-01-17",
-   "url": "https://www.work24.go.kr/wk/a/b/1500/empDetailAuthView.do?wantedAuthNo=K170052611190016&infoTypeCd=VALIDATION&infoTypeGroup=tb_workinfoworknet",
-   "source": "대전일자리정보망",
-   "channel": "웹 검색",
-   "size": "",
-   "note": "대전 유성구 · 월급 250만원 ~ 300만원 · 경력무관 · 전문대졸 · 마감 채용시까지 27-01-17",
-   "completeness": 67
   },
   {
    "id": "P300",
