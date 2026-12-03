@@ -153,3 +153,20 @@ def to_q1(rows, today):
             "url": r["url"] or LIST_URL, "source": SOURCE, "channel": "웹 검색",
         }, today))
     return out
+
+
+def to_q2(rows, src, classify, rules, prev_links, limit=60):
+    """Q2 중장년 채용: 신입 전용·인턴·청년 전용은 빼고 최근 등록순"""
+    import urllib.parse
+    items = []
+    for r in rows:
+        if re.search(r"인턴|청년\s*전용", r["title"]) or r["career"].strip() == "신입":
+            continue
+        link = r["url"] or LIST_URL
+        title = f"[{r['company']}] {r['title']}"
+        snippet = " · ".join(x for x in [r["region"], r["salary"], r["career"], r["edu"], f"마감 {r['deadline']}" if r["deadline"] else "", f"{SOURCE} {r['regDate'][5:].replace('-', '.')} 등록" if r["regDate"] else ""] if x)
+        items.append({"type": "job", "sourceId": src["id"], "sourceName": src["name"], "query": "웹 크롤링(목록)", "kind": "crawl",
+                      "title": title, "snippet": snippet, "link": link, "host": urllib.parse.urlparse(link).hostname or "www.jobdaejeon.or.kr",
+                      "date": r["regDate"], "cat": classify(f"{title} {snippet}", rules), "isNew": link not in prev_links})
+    items.sort(key=lambda x: x["date"], reverse=True)
+    return items[:limit]

@@ -126,7 +126,8 @@ def collect_q2():
     runs_dir = Q2_DIR / "collected"
     runs_dir.mkdir(parents=True, exist_ok=True)
     sources = [s for s in cfg["sources"] if s.get("enabled", True)]
-    web_sources = [s for s in sources if not s.get("api")] if has_naver() else []
+    web_sources = [s for s in sources if not s.get("api") and not s.get("crawl")] if has_naver() else []
+    crawl_sources = [s for s in sources if s.get("crawl") == "jobdaejeon"]
     api_sources = [s for s in sources if s.get("api") and work24.has_key(API_FETCH.get(s["api"]["service"], ("-",))[0])]
     tasks = [(s, q, k) for s in web_sources for q in s["queries"] for k in s.get("searchTypes", ["webkr"])]
 
@@ -148,7 +149,7 @@ def collect_q2():
         prev_links = {i["link"] for i in json.loads(prev_files[-1].read_text(encoding="utf-8"))["items"]}
 
     region, excl = cfg["region"]["include"], cfg["region"]["excludeWords"]
-    used = web_sources + api_sources
+    used = web_sources + api_sources + crawl_sources
     per = {s["id"]: {"id": s["id"], "name": s["name"], "type": s["type"], "raw": 0, "kept": 0, "error": ""} for s in used}
     stats = {"raw": 0, "outOfScope": 0, "duplicate": 0, "final": 0}
     seen_l, seen_t, items = set(), set(), []
@@ -166,6 +167,27 @@ def collect_q2():
         per[s["id"]]["raw"] = raw
         stats["raw"] += raw
         stats["outOfScope"] += raw - len(got)
+        for it in got:
+            kt = re.sub(r"\s+", "", it["title"])[:40] + it["date"]
+            if it["link"] in seen_l or kt in seen_t:
+                stats["duplicate"] += 1
+                continue
+            seen_l.add(it["link"])
+            seen_t.add(kt)
+            items.append(it)
+            per[s["id"]]["kept"] += 1
+
+    # ①-2 대전일자리정보망 웹 크롤링(키 없이 실행)
+    for s in crawl_sources:
+        try:
+            rows = jobdaejeon.crawl()
+            got = jobdaejeon.to_q2(rows, s, classify, cfg["jobCategories"], prev_links)
+        except Exception as e:
+            per[s["id"]]["error"] = str(e)
+            continue
+        per[s["id"]]["raw"] = len(rows)
+        stats["raw"] += len(rows)
+        stats["outOfScope"] += len(rows) - len(got)
         for it in got:
             kt = re.sub(r"\s+", "", it["title"])[:40] + it["date"]
             if it["link"] in seen_l or kt in seen_t:
@@ -226,7 +248,7 @@ def collect_q2():
                 seen_l.add(it["link"])
                 items.append(it)
     stats["final"] = len(items)
-    method = " + ".join(x for x in ["고용24 Open API" if api_sources else "", "네이버 웹 검색" if web_sources else ""] if x)
+    method = " + ".join(x for x in ["대전일자리정보망 웹 크롤링" if crawl_sources else "", "고용24 Open API" if api_sources else "", "네이버 웹 검색" if web_sources else ""] if x)
     doc = {"id": today, "runAt": datetime.now(KST).isoformat(), "method": f"{method}(GitHub Actions)", "stats": stats,
            "sources": list(per.values()), "items": items}
     (runs_dir / f"{today}.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -427,7 +449,7 @@ if __name__ == "__main__":
             print(f"[Q1] 실패: {e}")
     if only in ("all", "q2"):
         q2cfg = json.loads((Q2_DIR / "sources.json").read_text(encoding="utf-8"))
-        if has_naver() or q2_api_ready(q2cfg):
+        if True:                                      # 대전일자리정보망 크롤링은 키 없이 항상 실행
             try:
                 collect_q2()
             except Exception as e:

@@ -18,6 +18,13 @@
   };
 
   // 수집 데이터 파일 읽기(서버 없이 <script>로 로드)
+  // 지금 수집: GitHub Actions(대상 q2) 실행 → 새 회차 파일 반영 후 최신 회차 열기
+  function collectNow() {
+    CollectNow.now({ target: "q2", label: "Q2 채용·교육 정보", file: "data/q2-data.js", varName: "Q2_DATA",
+      stamp: d => d.runs?.[d.runs.length - 1]?.runAt || d.generatedAt,
+      onDone: async () => { await loadData(); renderSources(); renderHistory(); chip?.render(); home?.render();
+        if (state.runs.length) openRun(state.runs[state.runs.length - 1].id); } });
+  }
   async function loadData() {
     state.data = await DataLoader.load("data/q2-data.js", "Q2_DATA");
     state.cfg = state.data?.config || null;
@@ -282,7 +289,7 @@ ${E.map(e => `· ${e.title}\n   ${e.link}`).join("\n") || "이번 주 신규 교
       $("#fNew").checked = onlyNew; $("#fSource").value = ""; $("#fSearch").value = "";
       renderTab(); $("#mainTabs").scrollIntoView({ behavior: "smooth", block: "start" });
     });
-    $("#btnSetup").addEventListener("click", () => go(1));
+    $("#btnCollect").addEventListener("click", collectNow);
     $("#btnCsv").addEventListener("click", downloadCsv);
   }
 
@@ -397,9 +404,7 @@ ${E.map(e => `· ${e.title}\n   ${e.link}`).join("\n") || "이번 주 신규 교
       service: "q2", title: "중장년 경력전환 주간 대시보드",
       dashboard: { render: dashRender, bind: dashBind },
       desc: `보관 회차 ${state.runs.length}회 · 최근 수집 ${last() ? R.fmt(last().runAt) : "-"} · 매주 월 09:00 자동 수집`,
-      cta: [{ label: "⟳ 지금 수집", stay: true, run: () => CollectNow.now({ target: "q2", label: "Q2 채용·교육 정보", file: "data/q2-data.js", varName: "Q2_DATA",
-          stamp: d => d.runs?.[d.runs.length - 1]?.runAt || d.generatedAt, onDone: async () => { await loadData(); renderSources(); renderHistory(); chip?.render(); home.render();
-            if (state.runs.length) openRun(state.runs[state.runs.length - 1].id); } }) },
+      cta: [{ label: "⟳ 지금 수집", stay: true, run: collectNow },
         { label: "＋ 수집 대상 설정·조회", primary: true, run: () => go(1) }],
       tabs: [byId.runs, byId.items, byId.history]
     });

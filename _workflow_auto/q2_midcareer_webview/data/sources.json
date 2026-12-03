@@ -134,6 +134,19 @@
  },
  "sources": [
   {
+   "id": "jobdaejeon-crawl",
+   "name": "대전일자리정보망 구인정보 (웹 크롤링)",
+   "type": "job",
+   "homepage": "https://www.jobdaejeon.or.kr",
+   "domains": [
+    "jobdaejeon.or.kr",
+    "work24.go.kr"
+   ],
+   "queries": [],
+   "crawl": "jobdaejeon",
+   "enabled": true
+  },
+  {
    "id": "work24-api-job",
    "name": "고용24 채용정보 (Open API)",
    "type": "job",
