@@ -35,6 +35,8 @@
     $("#skEdit").addEventListener("click", () => { const x = seekerOf(currentId); fill(x.raw); renderSaved(); setTitle(`${x.raw.name} 님 정보 수정`); go(1); });
     $("#skConsult").addEventListener("click", () => startConsult(currentId));
     $("#skDel").addEventListener("click", async () => { const x = seekerOf(currentId); if (!x || !confirm(`'${x.raw.name}' 님 구직자 정보를 삭제할까요?`)) return; await store.remove(x.id); currentId = ""; renderSaved(); toast("삭제했습니다"); home?.show("surveys"); });
+    // 지난 상담 요약 항목 → 그 상담(회차 리포트)으로 이동
+    document.addEventListener("click", e => { const a = e.target.closest("[data-prev-consult]"); if (!a) return; e.preventDefault(); const id = consult?.id || currentId; if (id) viewConsult(id, a.dataset.prevConsult); });
     $("#skHist").addEventListener("click", e => { const h = e.target.closest("[data-sk-consult]")?.dataset.skConsult; if (h) { e.preventDefault(); viewConsult(currentId, h); } });
     // 정보 수정 → 저장하고 상세로
     $("#btnInfoSave").addEventListener("click", async () => { const r = await saveSurvey(readForm(), false); if (r) { toast(r.item.revisions?.[0] && Date.now() - Date.parse(r.item.revisions[0].at) < 5000 ? `정보 수정 ${r.item.revisions[0].changes.length}개 항목 저장` : "저장했습니다(바뀐 항목 없음)"); openSeeker(r.item.id); } });
@@ -325,7 +327,7 @@
     const id = seekerIdOf(row), x = seekerOf(id); if (!x) return toast("구직자를 찾지 못했습니다");
     const list = consultsOf(rowOf(x)), h = list.find(y => y.id === row.id) || row, n = list.length - list.indexOf(h);
     currentId = id; home?.leave();
-    consult = { id, n, editId: row.id, label: `${n}회차(${Records.fmt(h.at)})`, saved: false };
+    consult = { id, n, editId: row.id, label: `${n}회차 · ${Records.fmt(h.at)}`, saved: false };
     fill(h.raw || x.raw); renderSaved();
     $("#cpMemo").value = h.raw?.memo || ""; $("#cpLen").textContent = `${$("#cpMemo").value.length}자`;
     viewCtx = { prev: list.filter(y => y.at < h.at).map(y => ({ at: y.at, memo: y.raw?.memo || "" })), label: `${consult.label} 상담 수정` };
@@ -342,13 +344,20 @@
     $("#btnHistory").hidden = on;
     $("#btnBack").textContent = on ? "정보 수정" : "상담 수정";
     $("#btnMain").textContent = (on || currentId) ? "구직자 상세로" : "메인으로";
-    if (!on) return;
+    if (!on) {                                                   // 지난 상담 보기·종합 리포트: 제목에 회차 표시
+      const nm = seekerOf(currentId)?.raw?.name;
+      if (nm && /회차|종합/.test(lastLabel)) $("#reportTitle").textContent = /종합/.test(lastLabel) ? `${nm} 님 ${lastLabel} 리포트` : `${nm} 님 ${lastLabel} 상담`;
+      return;
+    }
     const x = seekerOf(consult.id);
-    $("#cpTitle").textContent = consult.editId ? `${x?.raw.name || ""} 님 ${consult.label} 상담 내역 수정${consult.saved ? " · 저장됨" : ""}` : `${x?.raw.name || ""} 님 ${consult.n}회차 상담 내역 등록${consult.saved ? " · 저장됨" : ""}`;
+    // 상담 등록·수정 화면: 페이지 제목은 상담 등록/수정, 아래 리포트는 'AI 상담 사전 리포트'로 표시
+    $("#reportTitle").textContent = consult.editId ? `${x?.raw.name || ""} 님 상담 수정 (${consult.label})` : `${x?.raw.name || ""} 님 상담 등록 (${consult.n}회차)`;
+    $("#reportMeta").textContent = `아래는 AI 상담 사전 리포트 · ${$("#reportMeta").textContent.replace(/^아래는 AI 상담 사전 리포트 · /, "")}`;
+    $("#cpTitle").textContent = `${consult.editId ? "상담 내역 수정" : "이번 상담 내역"}${consult.saved ? " · 저장됨" : ""}`;
     const prev = consultsOf(rowOf(x)).filter(h => !consult.saved || h.raw?.memo !== $("#cpMemo").value).slice(0, 2);
     $("#cpPrev").hidden = !prev.length;
     $("#cpPrev").innerHTML = prev.length ? `<b>지난 상담 요약</b>${prev.map(h => { const next = (String(h.raw?.memo || "").match(/다음 (?:조치|상담)\s*[:：]\s*([^\n]+)/) || [])[1];
-      return `<div><span>${Records.fmt(h.at)}</span>${esc(String(h.raw?.memo || "").replace(/\n/g, " ").slice(0, 90))}${next ? `<em>다음 조치: ${esc(next)}</em>` : ""}</div>`; }).join("")}` : "";
+      return `<a href="#" class="prev-item" data-prev-consult="${esc(h.id)}" title="이 상담 보기"><span>${Records.fmt(h.at)}</span>${esc(String(h.raw?.memo || "").replace(/\n/g, " ").slice(0, 90))}${next ? `<em>다음 조치: ${esc(next)}</em>` : ""}<i>›</i></a>`; }).join("")}` : "";
     $("#cpSave").textContent = consult.saved ? "저장 완료 · 구직자 상세로 →" : consult.editId ? "상담 수정 저장 · 리포트 갱신" : "상담 저장 · 리포트 갱신";
   }
 
@@ -388,10 +397,11 @@
   // 메모 위 「지난 상담 요약」: 불러온 구직자의 최근 2회 상담 메모·다음 조치
   function renderPrev() {
     const box = $("#prevBox"); if (!box) return;
-    const prev = prevConsults().filter(h => h.memo !== ($("#memoBox")?.value || "@@")).slice(0, 2);
+    const x = currentId && seekerOf(currentId);
+    const prev = (x ? consultsOf(rowOf(x)) : []).map(h => ({ id: h.id, at: h.at, memo: h.raw?.memo || "" })).filter(h => h.memo !== ($("#memoBox")?.value || "@@")).slice(0, 2);
     box.hidden = !prev.length;
     box.innerHTML = prev.length ? `<b>지난 상담 요약</b>${prev.map(h => { const next = (h.memo.match(/다음 (?:조치|상담)\s*[:：]\s*([^\n]+)/) || [])[1];
-      return `<div><span>${Records.fmt(h.at)}</span>${esc(h.memo.replace(/\n/g, " ").slice(0, 70))}${h.memo.length > 70 ? "…" : ""}${next ? `<em>다음 조치: ${esc(next)}</em>` : ""}</div>`; }).join("")}` : "";
+      return `<a href="#" class="prev-item" data-prev-consult="${esc(h.id)}" title="이 상담 보기"><span>${Records.fmt(h.at)}</span>${esc(h.memo.replace(/\n/g, " ").slice(0, 70))}${h.memo.length > 70 ? "…" : ""}${next ? `<em>다음 조치: ${esc(next)}</em>` : ""}<i>›</i></a>`; }).join("")}` : "";
   }
   // 기존 구직자 상담: 구직자 정보 + 지난 상담 내역으로 AI 추천 질문(누르면 메모에 질문 틀 추가)
   // 상담 모드: 구직자 정보는 요약으로만 보여 줌(펼치면 전체 입력 폼)

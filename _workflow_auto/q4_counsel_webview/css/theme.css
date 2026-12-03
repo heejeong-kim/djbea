@@ -244,3 +244,8 @@ body.no-flow .flow-bar { display: none; }
 .dq-recent { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 12.5px; }
 .dq-recent li { display: grid; grid-template-columns: 54px 110px 1fr; gap: 6px; } .dq-recent span { color: var(--muted); } .dq-recent em { font-style: normal; color: var(--sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dq-recent li { grid-template-columns: 60px 150px 1fr; }
+.prev-item { display: grid; grid-template-columns: auto 1fr 14px; column-gap: 6px; align-items: start; padding: 6px 8px; margin: 0 -8px; border-radius: 8px; color: var(--text); text-decoration: none; font-size: 13px; }
+.prev-item:hover { background: #efe8ff; }
+.prev-item span { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.prev-item em { grid-column: 2; display: block; font-style: normal; color: #6d28d9; font-size: 12px; margin-top: 2px; }
+.prev-item i { grid-column: 3; grid-row: 1; font-style: normal; color: var(--primary); font-weight: 700; }
