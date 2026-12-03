@@ -103,3 +103,9 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); box-sh
 .rb-home .rb-reset { background: #fdeef0 !important; color: #d6455a !important; border: 1px solid rgba(214, 69, 90, .35) !important; font-weight: 700; }
 .rb-home .rb-reset:hover { background: #d6455a !important; color: #fff !important; }
 .rb-home .rb-tabs + .rb-cond { margin-top: -8px; }
+/* Q4 목록 탭: 밑줄형 탭(버튼과 구분) · 등록 버튼은 작은 버튼 */
+body .rb-home .rb-tabs { gap: 0; align-items: flex-end; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+body .rb-home .rb-tabs button[data-tab] { background: none !important; border: 0 !important; border-bottom: 3px solid transparent !important; border-radius: 0 !important; color: var(--muted) !important; font-size: 18px; font-weight: 700; padding: 12px 20px 10px; margin-bottom: -1px; box-shadow: none !important; }
+body .rb-home .rb-tabs button[data-tab] em { font-size: 15px; color: inherit; }
+body .rb-home .rb-tabs button[data-tab].is-on { color: var(--text) !important; border-bottom-color: var(--primary) !important; }
+body .rb-home .rb-tabs .rb-tabcta { align-self: center; margin-bottom: 8px; padding: 8px 16px !important; font-size: 13.5px !important; border-radius: 8px !important; box-shadow: none !important; }
