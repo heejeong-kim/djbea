@@ -35,6 +35,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import q1_jobs  # noqa: E402  Q1 공고 정규화·구직자 JSON
 import work24   # noqa: E402  고용24 Open API
+import jobdaejeon  # noqa: E402  대전일자리정보망 웹 크롤링
 
 HERE = Path(__file__).resolve().parent              # …/_workflow_auto/collector
 AUTO = HERE.parent                                   # …/_workflow_auto
@@ -367,21 +368,41 @@ def collect_q1():
             sources.append({"channel": "고용24 Open API", "name": "고용24 채용정보(대전)", "raw": raw, "kept": len(api_jobs)})
         except Exception as e:
             sources.append({"channel": "고용24 Open API", "name": "고용24 채용정보(대전)", "raw": 0, "kept": 0, "error": str(e)})
+    crawl_jobs = []                                   # 키 없이 항상 실행: 대전일자리정보망 목록 웹 크롤링
+    if cfg.get("crawlJobdaejeon", True):
+        try:
+            rows = jobdaejeon.crawl()
+            crawl_jobs = jobdaejeon.to_q1(rows, today)
+            sources.append({"channel": "웹 검색", "name": "대전일자리정보망 웹 크롤링", "raw": len(rows), "kept": len(crawl_jobs)})
+        except Exception as e:
+            sources.append({"channel": "웹 검색", "name": "대전일자리정보망 웹 크롤링", "raw": 0, "kept": 0, "error": str(e)})
     if os.environ.get("NAVER_CLIENT_ID") and os.environ.get("NAVER_CLIENT_SECRET"):
         items, errors = web_search_q1(cfg)
         web_jobs, log = q1_jobs.from_web(items, cfg, today)
         sources.append({"channel": "웹 검색", "name": "네이버 웹 검색", **log, "error": errors[0] if errors else ""})
-    if not sources:
-        print("[Q1] 건너뜀 — NOTION_TOKEN / WORK24_JOB_KEY / NAVER 키 없음")
-        return
-    if not (notion_jobs or api_jobs or web_jobs):      # 키 권한 문제 등으로 0건이면 기존 공고를 그대로 둠(실패 처리하지 않음)
+    if not (notion_jobs or api_jobs or crawl_jobs or web_jobs):      # 키 권한 문제 등으로 0건이면 기존 공고를 그대로 둠(실패 처리하지 않음)
         print("[Q1] 수집된 공고 0건 → 기존 jobs.json 유지 — " + "; ".join(x.get("error", "") for x in sources if x.get("error")))
         return
-    merged = q1_jobs.merge(q1_jobs.merge(notion_jobs, api_jobs), web_jobs)
-    data = q1_jobs.bundle(merged, sources, "GitHub Actions 자동 수집")
+    merged = q1_jobs.merge(q1_jobs.merge(q1_jobs.merge(notion_jobs, api_jobs), crawl_jobs), web_jobs)
+    # 이번에 다시 수집하지 않은 출처(예: 키가 없는 Notion, 서구청 등 직접 모은 공고)는 이전 jobs.json에서 마감 전 공고를 이어 붙임
+    fresh_src = ({"대전일자리정보망"} if crawl_jobs else set())
+    fresh_ch = ({"Notion 일자별 채용정보"} if notion_jobs else set()) | ({"고용24 Open API"} if api_jobs else set())
+    prev_f = Q1_DIR / "jobs.json"
+    carried = []
+    if prev_f.exists():
+        prev = json.loads(prev_f.read_text(encoding="utf-8")).get("jobs", [])
+        carried = [j for j in prev if j.get("channel") not in fresh_ch and j.get("source") not in fresh_src]
+        merged = q1_jobs.merge(merged, carried)
+        n_car = len([j for j in carried if any(j is m for m in merged)])
+        if n_car:
+            sources.append({"channel": "이전 수집 유지", "name": "이번에 다시 수집하지 않은 출처의 기존 공고", "raw": len(carried), "kept": n_car})
+    for i, j in enumerate(merged):                    # 출처가 섞여도 id가 겹치지 않게 다시 매김
+        j["id"] = f"P{i + 1:03d}"
+    method = " + ".join(x for x in ["대전일자리정보망 웹 크롤링" if crawl_jobs else "", "Notion" if notion_jobs else "", "고용24 Open API" if api_jobs else "", "네이버 웹 검색" if web_jobs else ""] if x)
+    data = q1_jobs.bundle(merged, sources, f"{method}(GitHub Actions · 호출 시 수집)")
     (Q1_DIR / "jobs.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     write_js(Q1_DIR / "jobs.js", "Q1_JOBS", data)
-    print(f"[Q1] 공고 {data['count']}건 (Notion {len(notion_jobs)} · 고용24 {len(api_jobs)} · 웹 {len(web_jobs)} · 마감 제외 {data['closedRemoved']})")
+    print(f"[Q1] 공고 {data['count']}건 (대전일자리정보망 {len(crawl_jobs)} · Notion {len(notion_jobs)} · 고용24 {len(api_jobs)} · 웹 {len(web_jobs)} · 이전 유지 {len(carried)} · 마감 제외 {data['closedRemoved']})")
 
 
 if __name__ == "__main__":

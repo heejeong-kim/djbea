@@ -87,7 +87,9 @@
     $("#btnListExport").addEventListener("click", () => { SeekerStore.exportJson(); toast("seekers.json을 내려받았습니다"); });
     $("#btnListNew").addEventListener("click", () => { form.reset(); clearState(); go(1); toast("새 구직자를 입력하세요"); });
     $("#lfJob").innerHTML += JOB_TYPES.map(j => `<option>${j.name}</option>`).join("");
-    ["#lfQuery", "#lfJob", "#lfAge", "#lfFrom", "#lfSort"].forEach(id => $(id).addEventListener("input", renderList));
+    ["#lfQuery", "#lfJob", "#lfAge", "#lfFrom", "#lfSort"].forEach(id => $(id).addEventListener("input", () => { state.listPage = 1; renderList(); }));
+    $("#rankPager").addEventListener("click", e => { const b = e.target.closest("[data-pg]"); if (!b) return; state.rankPage = Number(b.dataset.pg.split("|")[1]); renderTable(); $("#rankTable").closest(".panel").scrollIntoView({ behavior: "smooth", block: "start" }); });
+    $("#seekerPager").addEventListener("click", e => { const b = e.target.closest("[data-pg]"); if (!b) return; state.listPage = Number(b.dataset.pg.split("|")[1]); renderList(); });
     $("#seekerTable").addEventListener("click", e => { const id = e.target.closest("tr")?.dataset.id; if (id) { state.listSel = id; renderList(); } });
     $("#seekerDetail").addEventListener("click", async e => {
       const act = e.target.dataset.act, s = SeekerStore.all().find(x => x.id === state.listSel);
@@ -126,6 +128,7 @@
     // 첫 화면 = 구인·구직 매칭 보드
     await Board.mount({
       jobs: () => state.jobs, meta: () => state.meta, norm, toast, go,
+      report: inlineReport, parkReport,
       analyze: (s, jobId, section) => { if (!s) return; fill(s, true); state.pendingMsg = jobId || ""; state.pendingSection = jobId ? "msg" : (section || ""); form.requestSubmit(); },
       edit: (s) => { if (!s) return; fill(s); go(1); },
       create: () => { form.reset(); clearState(); go(1); toast("새 구직자를 입력하세요"); },
@@ -256,6 +259,30 @@
   }
 
   /* ---------- 실행 ---------- */
+  function poolOf(seeker) {
+    const m = seeker.match, today = new Date(); today.setHours(0, 0, 0, 0);
+    return state.jobs.filter(j => m.channels.includes(j.channel) &&
+      (!j.deadline || j.deadline === "상시" || (Date.parse(j.deadline + "T00:00:00") - today) / 86400000 >= m.days));
+  }
+  // 구직자 상세 안에 AI 매칭 리포트를 바로 그림(화면 이동 없음): 결과 화면 레이아웃을 상세 영역으로 옮겨 재사용
+  let reportEl = null;
+  function parkReport() { if (reportEl && reportEl.parentElement !== $("#view-result")) $("#view-result").appendChild(reportEl); }
+  function inlineReport(s0, host, jobId) {
+    if (!s0 || !host) return false;
+    reportEl = reportEl || $("#view-result .result-layout");
+    fill(s0, true);
+    if (!state.wish.length || !state.jobs.length) return false;
+    state.seeker = readSeeker();
+    const pool = poolOf(state.seeker);
+    if (!pool.length) return false;
+    state.pool = pool;
+    state.results = Matcher.run(state.seeker, pool);
+    $("#hideBlocked").checked = state.seeker.match.exclude;
+    state.msgPosting = jobId || ""; state.tab = jobId ? "company" : "sms";
+    host.appendChild(reportEl);
+    renderResult();
+    return true;
+  }
   async function onSubmit(e) {
     e.preventDefault();
     if (!state.wish.length) return toast("희망 직무를 1개 이상 선택하세요");
@@ -264,9 +291,7 @@
     if (!saved) return;
     state.seeker = readSeeker();
     const m = state.seeker.match;
-    const today = new Date(); today.setHours(0, 0, 0, 0);
-    const pool = state.jobs.filter(j => m.channels.includes(j.channel) &&
-      (!j.deadline || j.deadline === "상시" || (Date.parse(j.deadline + "T00:00:00") - today) / 86400000 >= m.days));
+    const pool = poolOf(state.seeker);
     if (!pool.length) return toast("매칭 설정(출처·마감 여유)에 맞는 공고가 없습니다 — 설정을 완화하세요");
     state.pool = pool;
     const steps = [`구직자 '${saved.name}' 정보·매칭 설정 JSON 저장`, `비교 공고 ${pool.length}건 선별(전체 ${state.jobs.length}건 · ${m.channels.join("+")} · 마감 ${m.days ? m.days + "일 이상 남은" : "전"} 공고)`,
@@ -287,7 +312,7 @@
       setTimeout(() => li.classList.replace("is-run", "is-ok"), i * 380 + 340);
     });
     setTimeout(() => {
-      renderResult(); go(3);
+      parkReport(); renderResult(); go(3);
       const sec = state.pendingSection || (state.pendingMsg ? "msg" : ""); state.pendingMsg = ""; state.pendingSection = "";
       const target = { summary: "#seekerSummary", top: "#topCards", rank: "#rankTable", msg: "#outTabs" }[sec];
       if (target) setTimeout(() => { const el = $(target).closest(".panel") || $(target); el.scrollIntoView({ behavior: "smooth", block: "start" }); el.classList.add("is-flash"); setTimeout(() => el.classList.remove("is-flash"), 1400); }, 160);
@@ -349,7 +374,10 @@
 
     $("#listCount").textContent = `${list.length}명`;
     if (!list.some(s => s.id === state.listSel)) state.listSel = list[0]?.id || "";
-    $("#seekerTable").innerHTML = list.length ? `<thead><tr><th>이름</th><th>희망 직무</th><th>거주 · 통근</th><th>경력 · 자격</th><th>희망 조건</th><th>최고 추천</th><th>저장</th></tr></thead><tbody>${list.map(s0 => {
+    state.listPage = Pager.clamp(state.listPage, list.length);
+    const pageList = Pager.slice(list, state.listPage);
+    $("#seekerPager").innerHTML = list.length ? Pager.nav(list.length, state.listPage, "seekers") : "";
+    $("#seekerTable").innerHTML = list.length ? `<thead><tr><th>이름</th><th>희망 직무</th><th>거주 · 통근</th><th>경력 · 자격</th><th>희망 조건</th><th>최고 추천</th><th>저장</th></tr></thead><tbody>${pageList.map(s0 => {
       const s = norm(s0), t = topFor(s0).ok[0];
       return `<tr data-id="${s.id}" class="${s.id === state.listSel ? "is-sel" : ""}">
         <td><b>${esc(s.name)}</b><div class="sub">${esc(s.ageGroup)} · ${esc(s.education)}</div></td>
@@ -402,6 +430,7 @@
     $("#certOpp").innerHTML = opp.length ? opp.map(o => `
       <div class="co-item"><b>＋ ${o.cert} 취득 시</b><ul>${o.gains.slice(0, 3).map(g => `<li>${esc(g.title)} <strong>${g.before}→${g.after}점</strong></li>`).join("")}</ul></div>`).join("")
       : `<p class="co-empty">추가 자격으로 크게 달라지는 공고가 없습니다. 현재 조건으로 지원을 권장합니다.</p>`;
+    state.rankPage = 1;
     renderTop(); renderTable(); renderOut();
   }
 
@@ -443,13 +472,16 @@
 
   function renderTable() {
     const head = `<thead><tr><th>순위</th><th>기업 · 공고</th><th>직무</th><th>지역</th><th>급여(연 환산)</th><th>마감</th><th>종합</th><th>등급</th><th>필수조건</th></tr></thead>`;
-    const body = state.results.map((x, i) => { const p = x.posting; return `<tr>
-      <td>${i + 1}</td><td><b>${esc(p.company)}</b><br><span style="color:var(--sub);font-size:13px">${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a>` : esc(p.title)}</span></td>
+    state.rankPage = Pager.clamp(state.rankPage, state.results.length);
+    const off = Pager.offset(state.rankPage, state.results.length);
+    const body = Pager.slice(state.results, state.rankPage).map((x, i) => { const p = x.posting; return `<tr>
+      <td>${off + i + 1}</td><td><b>${esc(p.company)}</b><br><span style="color:var(--sub);font-size:13px">${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a>` : esc(p.title)}</span></td>
       <td>${p.jobType || "확인"}</td><td>${p.region || "확인"}</td><td class="num">${won(p)}</td><td style="font-size:13px">${dday(p.deadline)}</td>
       <td><span class="mini-bar"><s style="width:${x.total}%"></s></span><b>${x.total}</b></td>
       <td><span class="grade grade-${x.grade}" style="width:26px;height:26px;font-size:13px">${x.grade}</span></td>
       <td>${x.blockers.length ? `<span class="chip chip-red">${esc(x.blockers[0])}</span>` : `<span class="chip chip-green">충족</span>`}</td></tr>`; }).join("");
     $("#rankTable").innerHTML = head + `<tbody>${body}</tbody>`;
+    $("#rankPager").innerHTML = Pager.nav(state.results.length, state.rankPage, "rank");
   }
 
   /* ---------- 매칭 후 연락 메시지 추천 ----------

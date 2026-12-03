@@ -145,3 +145,22 @@ body.is-bd-detail .bd-back { display: inline-flex; }
 
 /* 조회 이력(공용 Records) 버튼 숨김 — 매칭 보드의 매칭 현황·이력으로 대체 */
 .topbar .rb-btn { display: none !important; }
+
+/* 페이징(1페이지 30개) */
+.pg-wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; border-top: 1px solid var(--line); }
+.pg-info { font-size: 13px; color: var(--sub); font-family: var(--mono); }
+.pg { display: flex; gap: 4px; align-items: center; }
+.pg-btn { min-width: 36px; height: 34px; padding: 0 10px; border: 1px solid var(--line); background: var(--panel); font: inherit; font-size: 13.5px; font-family: var(--mono); color: var(--text); cursor: pointer; border-radius: 0; }
+.pg-btn:hover:not(:disabled) { border-color: var(--text); }
+.pg-btn.is-on { background: var(--text); border-color: var(--text); color: #fff; }
+.pg-btn:disabled { opacity: .35; cursor: default; }
+.pg-gap { padding: 0 4px; color: var(--muted); }
+.bd-card .pg-wrap, .panel .pg-wrap { padding: 14px 0 0; border-top: 0; }
+.bd-tbl td.bd-no { width: 56px; color: var(--muted); text-align: center; }
+.bd-tbl th:first-child { text-align: center; }
+
+/* 상세 화면: 상단에는 [목록]만 */
+body.is-bd-detail .bd-cta > :not(.bd-back) { display: none; }
+/* 구직자 상세 안 AI 매칭 리포트(결과 화면 레이아웃 재사용) */
+#bdReportHost .result-layout { margin: 0; }
+#bdReportHost .panel { box-shadow: none; }
