@@ -42,8 +42,12 @@ const Records = (() => {
       .rb-hero{display:flex;align-items:flex-end;gap:16px;margin-bottom:18px}
       .rb-hero h2{font-size:24px;font-weight:700;letter-spacing:-.3px}
       .rb-hero p{color:var(--sub);font-size:14px;margin-top:4px}
-      .rb-tabs .rb-tabcta{margin-left:auto}
-      .rb-tabs .rb-tabcta.btn-primary{background:var(--primary)!important;color:#fff!important;border-color:var(--primary)!important}
+      .rb-dhead{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+      .rb-dtools{display:flex;gap:6px;align-items:center}
+      .rb-trash{width:34px;height:34px;display:inline-grid;place-items:center;border:1px solid rgba(214,69,90,.35);background:#fdeef0;color:#d6455a;border-radius:8px;cursor:pointer}
+      .rb-trash:hover{background:#d6455a;color:#fff}
+      .rb-table thead th{background:#f1f3f7;color:var(--sub)}
+      .rb-tabcta.btn-primary{background:var(--primary)!important;color:#fff!important;border-color:var(--primary)!important}
       .rb-table th.rb-no,.rb-table td.rb-no{width:52px;text-align:center;color:var(--muted)}
       .rb-hero-slim{align-items:flex-end;margin-bottom:-14px}
       .rb-hero-slim p{margin:0 0 0 2px;font-size:13.5px;font-weight:500}
@@ -178,7 +182,7 @@ const Records = (() => {
       home.querySelector(".rb-tabs").innerHTML = cfg.tabs.map(x => {
         const total = rowsOf(x).length, hit = q ? filtered(x, true).length : total;
         return `<button type="button" data-tab="${x.id}" class="${x.id === st.tab ? "is-on" : ""} ${q && !hit ? "dim" : ""}">${esc(x.label)}<em>${q ? `${hit}/${total}` : total}</em></button>`;
-      }).join("") + ((cfg.tabCta || {})[st.tab] || []).map((c, i) => `<button type="button" class="btn ${c.primary ? "btn-primary" : "btn-ghost"} rb-tabcta" data-tabcta="${i}">${esc(c.label)}</button>`).join("");
+      }).join("");
       renderCond(t);
       const rows = filtered(t), total = rowsOf(t).length;
       $h(".rb-count").innerHTML = `조회 결과 <b>${rows.length}</b>건 / 전체 ${total}건`;
@@ -198,24 +202,27 @@ const Records = (() => {
       renderBulk(t, rows);
       renderDetail(t, rows);
     }
+    // 탭별 등록 버튼: 목록 상단 우측(JSON 저장 옆)
+    const tabCtaHtml = () => ((cfg.tabCta || {})[st.tab] || []).map((c, i) => `<button type="button" class="btn ${c.primary ? "btn-primary" : "btn-ghost"} btn-mini rb-tabcta" data-tabcta="${i}">${esc(c.label)}</button>`).join("");
     function renderBulk(t, rows) {
       const n = st.checked.size, canDel = t.history || t.bulkDelete;
       $h(".rb-bulk").innerHTML = n
         ? `<span>선택 <b>${n}</b>건</span>
            <button type="button" class="btn btn-ghost btn-mini" data-bulk="export">선택 항목 JSON 내보내기</button>
            ${canDel ? `<button type="button" class="btn btn-ghost btn-mini" data-bulk="delete">선택 삭제</button>` : ""}
-           <button type="button" class="btn btn-ghost btn-mini" data-bulk="clear">선택 해제</button>`
+           <button type="button" class="btn btn-ghost btn-mini" data-bulk="clear">선택 해제</button>
+           <span style="margin-left:auto"></span>${tabCtaHtml()}`
         : `<span>☑ 체크박스로 여러 건을 골라 한꺼번에 내보내기${canDel ? "·삭제" : ""} · 행을 <b>두 번 누르면</b> 상세 화면으로 이동</span>
-           <button type="button" class="btn btn-ghost btn-mini" data-bulk="exportAll" style="margin-left:auto">조회 결과 ${rows.length}건 JSON 내보내기</button>`;
+           <button type="button" class="btn btn-ghost btn-mini" data-bulk="exportAll" style="margin-left:auto" title="조회 결과 ${rows.length}건을 JSON 파일로 저장">JSON 저장</button>${tabCtaHtml()}`;
     }
     function renderDetail(t, rows) {
       const box = home.querySelector(".rb-detail");
       const x = rows.find(y => rid(t, y.r, y.i) === st.sel), r = x?.r;
       if (!r) { box.innerHTML = `<p class="rb-empty">항목을 선택하면 상세 내용이 표시됩니다.</p>`; return; }
       const fields = t.fields ? t.fields(r) : Object.entries(r);
-      box.innerHTML = `<div><h3>${t.title ? t.title(r) : esc(r.title || "")}</h3>${t.history ? `<div class="rb-meta">조회 ${fmt(r.at)}</div>` : ""}</div>
+      box.innerHTML = `<div class="rb-dhead"><div><h3>${t.title ? t.title(r) : esc(r.title || "")}</h3>${t.history ? `<div class="rb-meta">조회 ${fmt(r.at)}</div>` : ""}</div>${t.titleTools ? `<div class="rb-dtools">${t.titleTools(r)}</div>` : ""}</div>
         <dl class="rb-kv">${fields.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v ?? "-"}</dd>`).join("")}</dl>
-        <div class="rb-acts">${(t.actions || []).map((a, k) => `<button type="button" class="btn ${a.primary ? "btn-primary" : "btn-ghost"} btn-mini" data-act="${k}">${esc(a.label)}</button>`).join("")}
+        <div class="rb-acts">${(t.actions || []).map((a, k) => a.hidden ? "" : `<button type="button" class="btn ${a.primary ? "btn-primary" : "btn-ghost"} btn-mini" data-act="${k}">${esc(a.label)}</button>`).join("")}
           ${t.history ? `<button type="button" class="btn btn-ghost btn-mini" data-act="del">이 기록 삭제</button>` : ""}</div>
         <details><summary style="cursor:pointer;font-size:12.5px;color:var(--muted)">원본 JSON 보기</summary><pre class="rb-json">${esc(JSON.stringify(r, null, 1))}</pre></details>`;
       box.onclick = (e) => {

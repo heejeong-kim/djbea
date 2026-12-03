@@ -136,8 +136,10 @@
   }
 
   /* ---------- 분석 실행 ---------- */
+  let viewOnly = false;      // 목록의 「리포트 보기」: 상담 기록을 새로 남기지 않고 리포트만 보여 줌
   function onSubmit(e) {
     e.preventDefault();
+    const noLog = viewOnly; viewOnly = false;
     const raw = readForm();
     if (!raw.recentJob) return toast("최근 직무를 선택해야 함");
     const result = Analyzer.run(raw);
@@ -151,7 +153,7 @@
       setTimeout(() => { li.className = "is-ok"; }, i * 450 + 400);
     });
     setTimeout(() => { renderReport(result); go(3); animateBars(); }, steps.length * 450 + 300);
-    saveRecord(raw, result);
+    if (!noLog) saveRecord(raw, result);
   }
 
   /* ---------- 구직자 설문 JSON 저장소 + 조회·등록 목록 ----------
@@ -236,6 +238,15 @@
   function mountRecords() {
     const R = Records, e = R.esc;
     const reopen = (r) => { fill(r.raw); currentId = r.surveyId || ""; renderSaved(); setTimeout(() => form.requestSubmit(), 50); };
+    const viewReport = (r) => { const last = consultsOf(r)[0]; fill(last?.raw || r.raw); currentId = r.surveyId || ""; renderSaved(); viewOnly = true; setTimeout(() => form.requestSubmit(), 50); };
+    // 상담 이력 1건 상세 → 그 상담 때 입력한 상담 정보를 설문 화면에 불러와 보면서 수정(수정 후 AI 분석하면 새 상담으로 기록)
+    const openConsult = (r, hid) => {
+      const h = Records.list("q4").find(x => x.id === hid);
+      fill(h?.raw || r.raw); currentId = r.surveyId || ""; renderSaved(); go(1);
+      toast(h ? `${R.fmt(h.at)} 상담 정보 — 수정 후 저장하거나 AI 분석을 실행하세요` : `'${r.name}' 님 상담 정보를 불러옴`);
+    };
+    const delSeeker = async (r) => { if (!confirm(`'${r.name}' 님 구직자 정보를 삭제할까요?`)) return; await store.remove(r.surveyId); if (currentId === r.surveyId) currentId = ""; renderSaved(); toast("삭제했습니다"); };
+    const trashIco = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>';
     const edit = (r) => { fill(r.raw); currentId = r.surveyId || ""; renderSaved(); go(1); toast(`'${r.name}' 설문을 불러옴`); };
     const surveys = () => store.all().map(x => { const v = { ...summaryOf(x.raw), ...x, surveyId: x.id }; const cs = consultsOf(v);
       return { ...v, cats: categoryOf(x.raw), consults: cs.length || (x.reports || 0), lastAt: cs[0]?.at || "" }; });
@@ -261,18 +272,19 @@
           bulkDelete: async rows => { for (const r of rows) await store.remove(r.surveyId); if (rows.some(r => r.surveyId === currentId)) currentId = ""; renderSaved(); },
           columns: [...base, ["상담 카테고리", r => catChips(r.cats)], ["최종 상담일", r => r.lastAt ? R.fmt(r.lastAt) : `<span class="rb-sub">${r.consults ? "기록 없음" : "상담 전"}</span>`],
             ["상담 횟수", r => `<button type="button" class="q4-cnt" data-rb-goto="history|0|${e(r.name)}" title="이 구직자의 상담 목록 보기">${r.consults}회 ›</button>`]],
-          text: r => `${r.name} ${r.recentJob} ${(r.certs || []).join(" ")} ${(r.wishes || []).join(" ")}`, title: r => `${e(r.name)} 님 설문`,
+          text: r => `${r.name} ${r.recentJob} ${(r.certs || []).join(" ")} ${(r.wishes || []).join(" ")}`, title: r => `${e(r.name)} 님 상담`,
+          titleTools: () => `<button type="button" class="rb-trash" data-act="2" title="이 구직자 삭제" aria-label="이 구직자 삭제">${trashIco}</button>`,
           fields: r => [...fields(r), ["상담 카테고리", catChips(r.cats)], ["상담 횟수 · 최종 상담", `${r.consults}회 · ${r.lastAt ? R.fmt(r.lastAt) : "-"}`],
-            ["상담 이력", consultsOf(r).slice(0, 6).map(h => `${R.fmt(h.at)} · 추천 ${e(h.top?.[0]?.name || "-")}`).join("<br>") || "-"], ["최초 등록", R.fmt(r.createdAt)], ["최근 수정", R.fmt(r.updatedAt)], ["저장 위치", r._from === "local" ? "브라우저(파일 미반영)" : "data/surveys.json"]],
-          actions: [{ label: "리포트 보기", primary: true, run: reopen }, { label: "상담 정보 수정", run: edit },
-            { label: "이 구직자 삭제", stay: true, run: async r => { if (!confirm(`'${r.name}' 설문을 삭제할까요?`)) return; await store.remove(r.surveyId); if (currentId === r.surveyId) currentId = ""; renderSaved(); home?.render(); toast("삭제했습니다"); } }] }
+            ["상담 이력", consultsOf(r).length ? `<ul class="q4-hist">${consultsOf(r).map((h, i) => `<li><span><b>${consultsOf(r).length - i}회차</b> ${R.fmt(h.at)}<em>${catChips(categoryOf(h.raw))} 추천 ${e(h.top?.[0]?.name || "-")}</em></span><a href="#" data-act="1" data-arg="${e(h.id)}">상세보기 ›</a></li>`).join("")}</ul>` : `<span class="rb-sub">아직 상담 기록이 없음 — 「상담 목록」 탭의 [상담 등록]으로 상담을 기록</span>`], ["최초 등록", R.fmt(r.createdAt)], ["최근 수정", R.fmt(r.updatedAt)], ["저장 위치", r._from === "local" ? "브라우저(파일 미반영)" : "data/surveys.json"]],
+          actions: [{ label: "리포트 보기", primary: true, run: viewReport }, { label: "상담 상세", hidden: true, run: openConsult },
+            { label: "삭제", hidden: true, stay: true, run: delSeeker }] }
       ]
     const byId = Object.fromEntries(tabs.map(t => [t.id, t]));
     home = R.mount({
       service: "q4", title: "", tabsFirst: true, numbered: true,
       desc: () => `등록 구직자(설문) ${store.all().length}명 · 상담 리포트 이력은 이 브라우저에 저장 · 설문은 data/surveys.json`,
       cta: [],
-      // 탭별 등록 버튼(탭 줄 오른쪽): 구직자 목록 → 구직자 등록(새 설문) / 상담 목록 → 상담 등록(구직자 불러와 AI 분석 → 상담 1건 기록)
+      // 탭별 등록 버튼(목록 상단 우측): 구직자 목록 → 구직자 등록(새 설문) / 상담 목록 → 상담 등록(구직자 불러와 AI 분석 → 상담 1건 기록)
       tabCta: {
         surveys: [{ label: "＋ 구직자 등록", primary: true, run: () => { fill({}); currentId = ""; renderSaved(); go(1); } }],
         history: [{ label: "＋ 상담 등록", primary: true, run: () => { go(1); renderSaved(); toast("위 '저장된 구직자'에서 구직자를 불러온 뒤 AI 분석을 실행하면 상담 1건이 기록됩니다"); } }]

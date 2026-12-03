@@ -108,4 +108,10 @@ body .rb-home .rb-tabs { gap: 0; align-items: flex-end; border-bottom: 1px solid
 body .rb-home .rb-tabs button[data-tab] { background: none !important; border: 0 !important; border-bottom: 3px solid transparent !important; border-radius: 0 !important; color: var(--muted) !important; font-size: 18px; font-weight: 700; padding: 12px 20px 10px; margin-bottom: -1px; box-shadow: none !important; }
 body .rb-home .rb-tabs button[data-tab] em { font-size: 15px; color: inherit; }
 body .rb-home .rb-tabs button[data-tab].is-on { color: var(--text) !important; border-bottom-color: var(--primary) !important; }
-body .rb-home .rb-tabs .rb-tabcta { align-self: center; margin-bottom: 8px; padding: 8px 16px !important; font-size: 13.5px !important; border-radius: 8px !important; box-shadow: none !important; }
+body .rb-home .rb-bulk .rb-tabcta { padding: 8px 16px !important; font-size: 13.5px !important; border-radius: 8px !important; box-shadow: none !important; }
+body .rb-home .rb-table thead th { background: #f1f3f7 !important; color: var(--sub) !important; }
+.q4-hist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.q4-hist li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; }
+.q4-hist li em { display: block; font-style: normal; margin-top: 3px; color: var(--muted); font-size: 12px; }
+.q4-hist li a { white-space: nowrap; font-weight: 700; color: var(--primary); text-decoration: none; }
+.q4-hist li a:hover { text-decoration: underline; }
