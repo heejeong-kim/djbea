@@ -117,3 +117,12 @@ body:not(.is-dv) #view-companies { display: none !important; }
 .dv-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
 .dv-copy { width: 34px; height: 34px; display: inline-grid; place-items: center; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--sub); cursor: pointer; }
 .dv-copy:hover { color: var(--primary); border-color: var(--primary); }
+.dv-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.dv-kpi-score { background: linear-gradient(135deg, rgba(47, 91, 234, .06), rgba(20, 184, 166, .06)); }
+.dv-kpi-score > small { color: var(--primary); font-weight: 600; }
+.dv-sc { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; cursor: pointer; font: inherit; padding: 2px; border-radius: 8px; }
+.dv-sc:hover { background: rgba(47, 91, 234, .08); }
+.dv-sc .grade, .dv-dscore .grade { width: 24px; height: 24px; font-size: 12.5px; border-radius: 6px; }
+.dv-sc b { font-size: 14px; }
+.dv-dscore { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--sub); margin-right: 6px; }
+.dv-dscore b { color: var(--text); font-size: 16px; }

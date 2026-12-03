@@ -29,6 +29,14 @@ const Discovery = (() => {
   const setMe = (v) => { try { localStorage.setItem(ME, v); } catch { /* */ } };
 
   const rows = () => (window.Q3_DATA?.rows || []);
+  // 우선 접촉 지수(scorer.js) — 기업별 점수·등급을 목록·대시보드에 바로 표시
+  let SC = {};
+  async function loadScores() {
+    try { const d = await NotionSource.load(); SC = {}; Scorer.run(d.companies).forEach((x, i) => { SC[normName(x.company.name)] = { total: x.total, grade: x.grade, rank: i + 1 }; }); }
+    catch { SC = {}; }
+  }
+  const scOf = (r) => SC[keyOf(r)] || SC[normName(r["기업명"])] || null;
+  const GO = { S: 3, A: 2, B: 1, C: 0 };
   // 발굴 현황 = 발굴완료 / 대기중(해제 포함)
   const groupOf = (r) => mgOf(keyOf(r)).done ? "done" : "wait";      // 발굴 현황
   const inTab = (r, tab) => tab === "all" || groupOf(r) === tab;
@@ -48,7 +56,8 @@ const Discovery = (() => {
       first: (a, b) => String(b["첫 발굴일"] || "").localeCompare(String(a["첫 발굴일"] || "")),
       deadline: (a, b) => String(a["가장 빠른 마감일"] || "9").localeCompare(String(b["가장 빠른 마감일"] || "9")),
       posts: (a, b) => (b["진행공고수"] || 0) - (a["진행공고수"] || 0),
-      name: (a, b) => String(a["기업명"]).localeCompare(String(b["기업명"]), "ko")
+      name: (a, b) => String(a["기업명"]).localeCompare(String(b["기업명"]), "ko"),
+      score: (a, b) => (scOf(b)?.total ?? -1) - (scOf(a)?.total ?? -1)
     };
     return list.sort(S[st.sort] || S.new);
   }
@@ -63,7 +72,8 @@ const Discovery = (() => {
     const kpi = (k, label, sub, cls = "") => `<button type="button" class="kpi dv-kpi ${cls} ${st.tab === k ? "is-on" : ""}" data-dv-tab="${k}"><span>${label}</span><b>${cnt[k]}<small>개사</small></b><small>${sub}</small></button>`;
     $("#dvKpis").innerHTML = kpi("all", "총 기업", "수집·등록된 전체 기업") +
       kpi("done", "발굴완료", `담당자 체크 · 전체의 ${cnt.all ? Math.round(cnt.done / cnt.all * 100) : 0}%`, "up") +
-      kpi("wait", "대기중", "아직 발굴완료 처리 전(해제 포함)");
+      kpi("wait", "대기중", "아직 발굴완료 처리 전(해제 포함)") +
+      `<button type="button" class="kpi dv-kpi dv-kpi-score" data-dv="analyze-all" title="우선 접촉 지수 분석 화면으로 이동"><span>우선 접촉(S·A) · 대기중</span><b>${all.filter(r => groupOf(r) === "wait" && GO[scOf(r)?.grade] >= 2).length}<small>개사</small></b><small>우선 접촉 지수 65점 이상 · 분석 보기 →</small></button>`;
     $("#dvTabs").innerHTML = TABS.map(([k, l]) => `<button type="button" data-dv-tab="${k}" class="${st.tab === k ? "is-on" : ""} ${k === "report" ? "dv-tab-report" : ""}">${k === "report" ? `📊 ${l}` : `${l}(${cnt[k]})`}</button>`).join("");
     const isRp = st.tab === "report";
     ["#dvCond", "#dvListbar", "#dvTableWrap", "#dvPager"].forEach(id => $(id).classList.toggle("is-hidden", isRp));
@@ -76,7 +86,7 @@ const Discovery = (() => {
     $("#dvCount").textContent = `조회 ${list.length}개사`;
     const allPicked = view.length > 0 && view.every(r => st.picked.has(keyOf(r))), noAll = st.tab === "all";
     renderBulk();
-    $("#dvTable").innerHTML = `<thead><tr><th class="dv-ck"><label title="${noAll ? "전체 탭에서는 전체 선택을 쓸 수 없음 — 발굴완료·대기중 탭에서 사용" : "이 페이지 기업 모두 선택"}"><input type="checkbox" data-dv-all ${allPicked && !noAll ? "checked" : ""} ${noAll ? "disabled" : ""} /><span>전체</span></label></th><th class="no">번호</th><th>기업명</th><th>지역 · 소재지</th><th>채용분야</th><th class="num">진행 공고</th><th>가장 빠른 마감</th><th>수집처</th><th>첫 발굴일</th><th>발굴 현황</th><th>메모</th></tr></thead><tbody>${view.map((r, i) => {
+    $("#dvTable").innerHTML = `<thead><tr><th class="dv-ck"><label title="${noAll ? "전체 탭에서는 전체 선택을 쓸 수 없음 — 발굴완료·대기중 탭에서 사용" : "이 페이지 기업 모두 선택"}"><input type="checkbox" data-dv-all ${allPicked && !noAll ? "checked" : ""} ${noAll ? "disabled" : ""} /><span>전체</span></label></th><th class="no">번호</th><th>기업명</th><th>지역 · 소재지</th><th>채용분야</th><th class="num">진행 공고</th><th>가장 빠른 마감</th><th>수집처</th><th>첫 발굴일</th><th>접촉 지수</th><th>발굴 현황</th><th>메모</th></tr></thead><tbody>${view.map((r, i) => {
       const k = keyOf(r), m = mgOf(k), g = groupOf(r);
       return `<tr data-dv-key="${esc(k)}" class="${g === "done" ? "is-done" : ""} ${st.picked.has(k) ? "is-picked" : ""}">
         <td class="dv-ck"><input type="checkbox" data-dv-pick="${esc(k)}" ${st.picked.has(k) ? "checked" : ""} title="선택 후 위 버튼으로 발굴완료·대기중 처리" /></td>
@@ -88,9 +98,10 @@ const Discovery = (() => {
         <td>${esc(r["가장 빠른 마감일"] || "-")}<div class="dv-sub">${ddText(r["가장 빠른 마감일"])}</div></td>
         <td class="dv-src">${arr(r["수집처"]).map(esc).join(", ")}</td>
         <td>${esc(r["첫 발굴일"] || "-")}</td>
+        <td class="dv-score">${scOf(r) ? `<button type="button" class="dv-sc" data-dv-score="${esc(r["기업명"])}" title="우선 접촉 지수 분석에서 보기"><span class="grade grade-${scOf(r).grade}">${scOf(r).grade}</span><b>${scOf(r).total}</b></button>` : '<span class="dv-sub">-</span>'}</td>
         <td class="dv-check"><span class="chip ${STATUS[g][1]}">${STATUS[g][0]}</span>${m.done ? `<div class="dv-sub">${esc(m.owner || "담당자 미입력")} · ${fmtD(m.doneAt)}</div>` : m.releasedAt ? `<div class="dv-sub">발굴 해제 ${fmtD(m.releasedAt)}</div>` : ""}</td>
         <td class="dv-memo">${m.memo ? `📝 ${esc(m.memo.slice(0, 24))}${m.memo.length > 24 ? "…" : ""}` : '<span class="dv-sub">-</span>'}</td></tr>`;
-    }).join("") || `<tr><td colspan="11" class="empty">조건에 맞는 기업이 없습니다.</td></tr>`}</tbody>`;
+    }).join("") || `<tr><td colspan="12" class="empty">조건에 맞는 기업이 없습니다.</td></tr>`}</tbody>`;
     $("#dvPager").innerHTML = pages > 1 ? [["‹", st.page - 1, st.page === 1], ...Array.from({ length: pages }, (_, i) => [i + 1, i + 1, false]), ["›", st.page + 1, st.page === pages]]
       .map(([l, p, dis]) => `<button type="button" data-dv-pg="${p}" class="${p === st.page && typeof l === "number" ? "is-on" : ""}" ${dis ? "disabled" : ""}>${l}</button>`).join("") : "";
   }
@@ -115,7 +126,7 @@ const Discovery = (() => {
     $("#dvDetail").innerHTML = `
       <div class="dv-dhead"><div><h2>${esc(r["기업명"])} <span class="chip ${badge[1]}">${badge[0]}</span></h2>
         <p>${esc(r["지역"] || "")} ${esc(r["소재지"] || "")} · ${esc(r["기업유형"] || "")} · 첫 발굴일 ${esc(r["첫 발굴일"] || "-")}</p></div>
-        <div class="dv-dtools"><button type="button" class="btn btn-ghost btn-mini" data-dv="analyze">우선 접촉 지수 보기</button><button type="button" class="btn btn-ghost btn-mini" data-dv="back">← 목록</button></div></div>
+        <div class="dv-dtools">${scOf(r) ? `<span class="dv-dscore">우선 접촉 지수 <span class="grade grade-${scOf(r).grade}">${scOf(r).grade}</span><b>${scOf(r).total}</b>점 · ${scOf(r).rank}위</span>` : ""}<button type="button" class="btn btn-ghost btn-mini" data-dv="analyze">우선 접촉 지수 보기</button><button type="button" class="btn btn-ghost btn-mini" data-dv="back">← 목록</button></div></div>
       <div class="dv-grid">
         <section class="panel"><div class="panel-head"><h3>① 기업 정보</h3></div>
           <dl class="dv-dl">
@@ -341,8 +352,8 @@ ${posts.slice(0, 8).map(p => `  - ${p["공고명"]} | ${p["고용형태"] || "�
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "discovery.json"; a.click();
   }
   function exportCsv() {
-    const out = [["번호", "발굴 현황", "기업명", "지역", "소재지", "기업유형", "채용분야", "진행공고", "가장 빠른 마감", "수집처", "첫 발굴일", "발굴완료", "담당자", "체크 일시", "진행 단계", "다음 조치", "메모", "대표 공고"]];
-    filtered().forEach((r, i) => { const m = mgOf(keyOf(r)); out.push([i + 1, STATUS[groupOf(r)][0], r["기업명"], r["지역"], r["소재지"], r["기업유형"], arr(r["채용분야"]).join(" / "), r["진행공고수"] ?? 0, r["가장 빠른 마감일"] || "", arr(r["수집처"]).join(" / "), r["첫 발굴일"] || "", m.done ? "Y" : "", m.owner || "", m.doneAt || "", m.stage || "", m.next || "", m.memo || "", r["대표 공고"] || ""]); });
+    const out = [["번호", "발굴 현황", "기업명", "지역", "소재지", "기업유형", "채용분야", "진행공고", "가장 빠른 마감", "수집처", "첫 발굴일", "접촉 지수", "등급", "발굴완료", "담당자", "체크 일시", "진행 단계", "다음 조치", "메모", "대표 공고"]];
+    filtered().forEach((r, i) => { const m = mgOf(keyOf(r)); out.push([i + 1, STATUS[groupOf(r)][0], r["기업명"], r["지역"], r["소재지"], r["기업유형"], arr(r["채용분야"]).join(" / "), r["진행공고수"] ?? 0, r["가장 빠른 마감일"] || "", arr(r["수집처"]).join(" / "), r["첫 발굴일"] || "", scOf(r)?.total ?? "", scOf(r)?.grade ?? "", m.done ? "Y" : "", m.owner || "", m.doneAt || "", m.stage || "", m.next || "", m.memo || "", r["대표 공고"] || ""]); });
     const csv = "﻿" + out.map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
     a.download = `구인기업_발굴목록_${{ all: "전체", done: "발굴완료", wait: "대기중" }[st.tab]}.csv`; a.click();
@@ -384,6 +395,8 @@ ${posts.slice(0, 8).map(p => `  - ${p["공고명"]} | ${p["고용형태"] || "�
       if (act === "export") return exportJson();
       if (act === "csv") return exportCsv();
       if (act === "reset") { Object.assign(st, { q: "", region: "", field: "", type: "", src: "", page: 1 }); ["#dvQ", "#dvRegion", "#dvField", "#dvType", "#dvSrc"].forEach(s => { $(s).value = ""; }); return render(); }
+      if (act === "analyze-all") return opts.onAnalyze?.();
+      const scn = e.target.closest("[data-dv-score]")?.dataset.dvScore; if (scn) return opts.onAnalyze?.(scn);
       if (act === "analyze") { const r = rows().find(x => keyOf(x) === st.sel); return opts.onAnalyze?.(r["기업명"]); }
       if (act === "save") {
         const done = $("#dvDone").checked, prev = mgOf(st.sel);
@@ -413,8 +426,9 @@ ${posts.slice(0, 8).map(p => `  - ${p["공고명"]} | ${p["고용형태"] || "�
     });
     let t; $("#dvQ").addEventListener("input", e => { clearTimeout(t); t = setTimeout(() => { st.q = e.target.value.trim(); st.page = 1; render(); }, 200); });
     show();
+    loadScores().then(() => { if (document.body.classList.contains("is-dv")) show(); });
   }
-  function refresh() { fillFilters(); if (document.body.classList.contains("is-dv")) show(); }
+  function refresh() { fillFilters(); loadScores().then(() => { if (document.body.classList.contains("is-dv")) show(); }); }
 
   return { mount, show, leave, refresh, open, keyOf };
 })();
