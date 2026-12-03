@@ -225,6 +225,9 @@
       <!-- 상담 등록(기존 구직자): AI 사전 리포트를 먼저 보고 이번 상담 내역을 등록 -->
       <section class="panel consult-panel" id="consultPanel" hidden>
         <div class="panel-head"><h3 id="cpTitle">이번 상담 내역 등록</h3><span class="chip" id="cpLen">0자</span></div>
+        <!-- 상담하면서 함께 보는 구직자 변화 현황(구직자 상세와 같은 내용) -->
+        <details class="cp-dash" id="cpDashWrap" open><summary><b>구직자 변화 현황</b><em>준비도 · 자격증 · 디지털 역량 · 추천 직업군 변화</em></summary>
+          <div class="sk-dash" id="cpDash"></div><div class="cp-trend" id="cpTrend"></div></details>
         <div class="cp-grid">
           <div class="prev-box" id="cpPrev" hidden></div>
           <div class="cp-main">

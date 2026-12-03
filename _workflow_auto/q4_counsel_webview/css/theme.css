@@ -376,3 +376,17 @@ body.is-summary .flow-bar, body.is-summary #btnBack { display: none !important; 
 .prev-item i { grid-column: 2; grid-row: 1; }
 .prev-item .pv-t { grid-column: 1 / -1; line-height: 1.55; }
 .prev-item em { grid-column: 1 / -1; }
+/* 상담 화면: 구직자 변화 현황 */
+.cp-dash { margin: 4px 0 18px; border: 1px solid var(--line); border-radius: 16px; background: #fbfaff; padding: 0 16px; }
+.cp-dash > summary { cursor: pointer; list-style: none; display: flex; align-items: baseline; gap: 10px; padding: 14px 0; font-size: 14px; color: var(--text); }
+.cp-dash > summary::before { content: "▸"; color: var(--primary); transition: transform .15s; }
+.cp-dash[open] > summary::before { transform: rotate(90deg); }
+.cp-dash > summary em { font-style: normal; font-size: 12px; color: var(--muted); }
+.cp-dash .sk-dash { margin-bottom: 12px; }
+.cp-trend { padding-bottom: 12px; }
+.cp-trend .panel-head { display: none; }
+.cp-trend .sum-grid h4 { margin-top: 4px; }
+.cp-trend h4 { margin: 4px 0 10px; font-size: 14px; color: var(--text); }
+.cp-trend h4 small { font-weight: 500; color: var(--muted); margin-left: 6px; font-size: 12px; }
+.cp-trend em { font-style: normal; font-size: 12px; font-weight: 700; color: var(--muted); margin-left: 4px; }
+.cp-trend em.up { color: #12a150; } .cp-trend em.down { color: #e5484d; }

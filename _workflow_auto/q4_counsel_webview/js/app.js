@@ -402,6 +402,9 @@
       return;
     }
     const x = seekerOf(consult.id);
+    // 구직자 상세의 변화 대시보드·준비도 추이를 상담 화면에도 그대로 표시
+    { const keep = currentId; currentId = consult.id; renderSeeker(); currentId = keep;
+      $("#cpDash").innerHTML = $("#skDash").innerHTML; $("#cpTrend").innerHTML = $("#skTrend").innerHTML; }
     if (!consult.infoDrawn) { renderCpInfo(x.raw); $("#cpInfo").open = false; consult.infoDrawn = true; }
     // 상담 등록·수정 화면: 페이지 제목은 상담 등록/수정, 아래 리포트는 'AI 상담 사전 리포트'로 표시
     $("#reportTitle").textContent = consult.editId ? `${x?.raw.name || ""} 님 ${consult.back === "seeker" ? consult.label + " 상담" : `상담 수정 (${consult.label})`}` : `${x?.raw.name || ""} 님 상담 등록 (${consult.n}회차)`;
