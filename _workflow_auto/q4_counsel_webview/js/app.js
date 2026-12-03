@@ -62,13 +62,15 @@
         await saveConsultEdit(memo);
         const nm = x0.raw.name, back = consult.back, sid = consult.id; consult = null;
         toast(`상담 내역을 수정했습니다${changed.length ? ` · 구직자 정보 ${changed.length}개 항목 수정` : ""}`);
-        if (back === "seeker") return openSeeker(sid);
-        home?.show("history", [0, nm]); return;
+        renderConsultPanel(); return openSeeker(sid);                  // 저장 후 구직자 상세로
       }
-      const x = seekerOf(consult.id);
-      viewCtx = { prev: consultsOf(rowOf(x)).map(h => ({ at: h.at, memo: h.raw?.memo || "" })), label: `${consult.n}회차 상담 · 저장됨` };
-      consult.saved = true; viewOnly = false;
-      form.requestSubmit(); toast(`${consult.n}회차 상담을 저장하고 리포트를 갱신합니다${changed.length ? ` · 구직자 정보 ${changed.length}개 항목 수정` : ""}`);
+      // 새 상담 저장 → 상담 이력에 기록 후 구직자 상세로 이동
+      const x = seekerOf(consult.id), sid = consult.id, n = consult.n, raw = readForm();
+      currentId = sid; saveRecord(raw, Analyzer.run(raw, { prev: consultsOf(rowOf(x)).map(h => ({ at: h.at, memo: h.raw?.memo || "" })) }));
+      await new Promise(r => setTimeout(r, 60));
+      consult = null; renderConsultPanel();
+      toast(`${n}회차 상담을 저장했습니다${changed.length ? ` · 구직자 정보 ${changed.length}개 항목 수정` : ""}`);
+      openSeeker(sid);
     });
     $("#btnHistory").addEventListener("click", () => { const n = form.elements.name?.value; home?.show("history", n ? [0, n] : null); });
     // 상담 내역 포맷: 누르면 항목 틀을 메모에 넣음(이미 내용이 있으면 아래에 이어 붙임)
