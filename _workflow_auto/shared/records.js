@@ -239,7 +239,7 @@ const Records = (() => {
            ${canDel ? `<button type="button" class="btn btn-ghost btn-mini" data-bulk="delete">선택 삭제</button>` : ""}
            <button type="button" class="btn btn-ghost btn-mini" data-bulk="clear">선택 해제</button>
            <span style="margin-left:auto"></span>${tabCtaHtml()}`
-        : `<span>☑ 체크박스로 여러 건을 골라 한꺼번에 내보내기${canDel ? "·삭제" : ""} · ${cfg.noDetail ? "이름을 누르면 <b>정보 수정</b> · 상담 횟수에 마우스를 올리면 <b>상담 이력</b>" : cfg.sheet ? "행을 누르면 <b>상세가 아래에서 열림</b>" : "행을 <b>두 번 누르면</b> 상세 화면으로 이동"}</span>
+        : `<span>☑ 체크박스로 여러 건을 골라 한꺼번에 내보내기${canDel ? "·삭제" : ""} · ${cfg.noDetail ? (t.clickOpen ? "행을 누르면 <b>상세</b>로 이동" : "이름을 누르면 <b>정보 수정</b> · 상담 횟수에 마우스를 올리면 <b>상담 이력</b>") : cfg.sheet ? "행을 누르면 <b>상세가 아래에서 열림</b>" : "행을 <b>두 번 누르면</b> 상세 화면으로 이동"}</span>
            <button type="button" class="btn btn-ghost btn-mini" data-bulk="exportAll" style="margin-left:auto" title="조회 결과 ${rows.length}건을 JSON 파일로 저장">JSON 저장</button>${tabCtaHtml()}`;
     }
     function closeSheet() { st.sel = null; home.classList.remove("sheet-open"); home.querySelectorAll(".rb-table tbody tr.is-sel").forEach(x => x.classList.remove("is-sel")); }
@@ -316,7 +316,7 @@ const Records = (() => {
       const tr = e.target.closest("tbody tr[data-k]");
       if (tr && tabOf().clickOpen && !e.target.closest("input,a,button,label")) {   // clickOpen 탭: 한 번 클릭으로 바로 상세 화면 이동
         const t = tabOf(), x = filtered(t).find(y => rid(t, y.r, y.i) === tr.dataset.k);
-        const act = x && ((t.actions || []).find(a => !a.stay) || (t.actions || [])[0]);
+        const act = x && (typeof t.clickOpen === "number" ? t.actions[t.clickOpen] : ((t.actions || []).find(a => !a.stay) || (t.actions || [])[0]));   // clickOpen: 숫자면 그 순번 액션
         if (act) { if (!act.stay) leave(); act.run(x.r); return; }
       }
       if (tr && st.sel !== tr.dataset.k) {                       // 표는 그대로 두고 선택 표시·상세만 갱신(더블클릭 유지)

@@ -274,3 +274,56 @@ body.infoedit .flow-bar { display: none; }
 .sk-grid { grid-template-columns: 1fr 1fr; align-items: stretch; }
 .sk-grid > .panel { margin: 0; }
 .sk-grid > .panel > .panel-head:first-child { min-height: 40px; align-items: center; }
+/* 전체 상담 종합 · 준비도 변화 */
+body.is-summary .flow-bar, body.is-summary #btnBack { display: none !important; }
+.sum-panel, .sk-trend { margin-bottom: 20px; }
+.sum-panel h4, .sk-trend h4 { margin: 18px 0 10px; font-size: 14px; color: var(--text); }
+.sum-panel h4 small, .sk-trend h4 small { font-weight: 500; color: var(--muted); margin-left: 6px; font-size: 12px; }
+.sum-basic { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.sum-basic div, .sum-kpis div { background: #faf9ff; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+.sum-basic span, .sum-kpis span { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.sum-basic b { font-size: 14px; color: var(--text); font-weight: 600; }
+.sum-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 10px; }
+.sum-kpis p { margin: 0; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.sum-kpis p b { font-size: 20px; color: var(--text); }
+.sum-kpis s { color: var(--muted); text-decoration: none; }
+.sum-kpis i { color: var(--muted); font-style: normal; }
+.sum-kpis small { color: var(--muted); font-size: 12px; }
+.sum-panel em, .sk-trend em { font-style: normal; font-size: 12px; font-weight: 700; color: var(--muted); margin-left: 4px; }
+.sum-panel em.up, .sk-trend em.up { color: #12a150; }
+.sum-panel em.down, .sk-trend em.down { color: #e5484d; }
+.sum-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; align-items: start; }
+.sum-chart { width: 100%; height: auto; display: block; }
+.sum-chart .g { stroke: var(--line); stroke-dasharray: 3 4; }
+.sum-chart .ln { fill: none; stroke: #6d4aff; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.sum-chart .dt { fill: #fff; stroke: #6d4aff; stroke-width: 3; }
+.sum-chart .vl { font-size: 13px; font-weight: 700; fill: var(--text); }
+.sum-chart .ax { font-size: 11px; fill: var(--muted); }
+.sum-item { display: grid; grid-template-columns: 74px 1fr 74px 44px; align-items: center; gap: 10px; padding: 7px 0; font-size: 13px; color: var(--sub); }
+.sum-item b { font-size: 12px; color: var(--text); text-align: right; }
+.sum-bar { position: relative; height: 8px; background: #f0edfc; border-radius: 99px; }
+.sum-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; background: linear-gradient(90deg, #6d4aff, #16b2a6); }
+.sum-bar i.was { background: #cfc6f6; z-index: 1; height: 4px; top: 2px; }
+.sum-table { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; }
+.sum-table table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.sum-table th { background: #f3f1f8; color: var(--sub); font-weight: 600; text-align: left; padding: 10px 12px; white-space: nowrap; }
+.sum-table td { padding: 10px 12px; border-top: 1px solid var(--line); vertical-align: top; color: var(--text); white-space: nowrap; }
+.sum-table td small { color: var(--muted); margin-left: 4px; }
+.sum-table td.sum-memo { white-space: normal; min-width: 260px; color: var(--sub); }
+.sum-ch { display: block; font-size: 12px; color: var(--sub); }
+.sum-ch b { color: #6d4aff; }
+.sum-table .muted { color: var(--muted); }
+.sum-foot { margin: 14px 0 0; font-size: 12px; color: var(--muted); }
+.rb-table tbody tr { cursor: pointer; }
+.ins-box { background: linear-gradient(135deg, #f7f4ff, #f1fbfa); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; }
+.ins-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.ins-list li { font-size: 14px; color: var(--sub); line-height: 1.6; }
+.ins-list li > b { display: inline-block; min-width: 84px; color: #6d4aff; font-size: 13px; }
+.ins-list strong { color: var(--text); }
+.ins-list small { color: var(--muted); margin-left: 2px; }
+.ins-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.ins-tags span { background: #fff; border: 1px solid var(--line); border-radius: 99px; padding: 3px 10px; font-size: 12px; color: var(--sub); }
+.ins-tags b { color: #6d4aff; margin-left: 2px; }
+.ins-next { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); font-size: 13px; color: var(--sub); }
+.ins-next b { color: var(--text); }
+.ins-next ol { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 3px; }

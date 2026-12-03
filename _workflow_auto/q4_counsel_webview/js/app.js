@@ -270,7 +270,7 @@
   const fmtVal = (k, v) => k === "digital" ? (Analyzer.DIGITAL_LABEL[Number(v)] || v || "-") : Array.isArray(v) ? (v.join(", ") || "없음") : (v === undefined || v === "" ? "-" : String(v));
   function diffInfo(a, b) {
     return INFO_FIELDS.filter(([k]) => JSON.stringify(Array.isArray(a[k]) ? [...a[k]].sort() : String(a[k] ?? "")) !== JSON.stringify(Array.isArray(b[k]) ? [...b[k]].sort() : String(b[k] ?? "")))
-      .map(([k, label]) => ({ field: k, label, from: fmtVal(k, a[k]), to: fmtVal(k, b[k]) }));
+      .map(([k, label]) => ({ field: k, label, from: fmtVal(k, a[k]), to: fmtVal(k, b[k]), fromRaw: a[k] ?? "", toRaw: b[k] ?? "" }));
   }
   const seekerOf = (id) => store.all().find(x => x.id === id);
   const rowOf = (x) => ({ ...summaryOf(x.raw), ...x, surveyId: x.id });
@@ -295,6 +295,9 @@
       ${card("디지털 역량", fmtVal("digital", base.digital), fmtVal("digital", x.raw.digital), d(Number(base.digital) || 0, Number(x.raw.digital) || 0), "상담·교육 후 변화")}
       ${card("추천 1순위", esc(rb.ranks[0].name), esc(rc.ranks[0].name), d(rb.ranks[0].score, rc.ranks[0].score), `적합도 ${rb.ranks[0].score} → ${rc.ranks[0].score}`)}
       <div class="sk-card sk-cnt"><span>상담</span><div class="sk-ft"><b>${cs.length}회</b></div><small>${cs[0] ? `최종 ${Records.fmt(cs[0].at)}` : "아직 상담 전"}</small></div>`;
+    { const tr = readyTrend(x);
+      $("#skTrend").innerHTML = `<div class="panel-head"><h3>구직 준비도 점수 변화</h3><span class="chip">${tr.first.total}점 → ${tr.last.total}점 ${tr.dv > 0 ? "▲" : tr.dv < 0 ? "▼" : "−"} ${Math.abs(tr.dv)}</span></div>
+        <div class="sum-grid"><div><h4>회차별 준비도 <small>최초 등록 · 상담 시점 정보 기준</small></h4>${tr.svg}</div><div><h4>항목별 변화 <small>최초 → 현재</small></h4>${tr.itemRows}</div></div>`; }
     $("#skHistN").textContent = `${cs.length}회`;
     $("#skHist").innerHTML = cs.length ? `<ul class="q4-hist">${cs.map((h, i) => `<li><span><b>${cs.length - i}회차</b> ${Records.fmt(h.at)}<em>${catChips2(categoryOf(h.raw))}${h.raw?.memo ? ` 📝 ${esc(String(h.raw.memo).replace(/\n/g, " ").slice(0, 60))}${String(h.raw.memo).length > 60 ? "…" : ""}` : ""}</em></span><a href="#" data-sk-consult="${esc(h.id)}" title="이 회차 리포트">›</a></li>`).join("")}</ul>`
       : `<p class="empty">아직 상담 기록이 없습니다. 「＋ 상담 등록」으로 1회차 상담을 시작하세요.</p>`;
@@ -336,6 +339,7 @@
     const list = consultsOf(rowOf(x)); currentId = id; consult = null; lastView = null; home?.leave();
     fill({ ...x.raw, memo: list.map((h, i) => `[${list.length - i}회차 ${Records.fmt(h.at)}]\n${h.raw?.memo || "(메모 없음)"}`).join("\n\n") }); renderSaved();
     viewCtx = { instant: true, prev: list.map(h => ({ at: h.at, memo: h.raw?.memo || "" })), label: `전체 상담 ${list.length}회 종합` };
+    summaryId = id;
     viewOnly = true; setTimeout(() => form.requestSubmit(), 30);
   }
   // 상담 1건 수정: 그 회차 리포트 위 상담 패널에 기존 내역을 불러와 고친 뒤 저장
@@ -513,6 +517,115 @@
     const file = (r.history || []).map((h, i) => ({ id: `F-${r.surveyId || r.id}-${i}`, at: h.at, raw: { ...r.raw, memo: h.memo || r.raw?.memo || "" }, top: r.top, ageGroup: r.ageGroup, fromFile: true }));
     return [...local, ...file].sort((a, b) => String(b.at).localeCompare(String(a.at)));
   };
+  /* ---------- 전체 상담 종합: 회차별 정보 상태 복원 → 준비도 변화 ---------- */
+  let summaryId = null;
+  const unfmt = (k, v) => {
+    if (v && typeof v === "object") return v;
+    if (["certs", "wish"].includes(k)) return !v || v === "없음" || v === "-" ? [] : String(v).split(/,\s*/);
+    if (k === "digital") return Number(Object.keys(Analyzer.DIGITAL_LABEL).find(n => Analyzer.DIGITAL_LABEL[n] === v) || v) || 1;
+    if (["careerYears", "salary"].includes(k)) return v === "-" ? "" : Number(v);
+    return v === "-" ? "" : v;
+  };
+  // 시점 t의 구직자 정보 = 현재 정보에서 t 이후 정보 수정을 거꾸로 되돌림
+  function stateAt(x, t) {
+    const s = { ...x.raw, memo: "" };
+    (x.revisions || []).filter(v => v.at > t).sort((a, b) => b.at.localeCompare(a.at))
+      .forEach(v => v.changes.forEach(c => { s[c.field] = "fromRaw" in c ? c.fromRaw : unfmt(c.field, c.from); }));
+    return s;
+  }
+  // 회차별 준비도 추이: 최초 등록 → 각 상담 시점 → (상담 뒤 정보 수정 있으면) 현재
+  function readyTrend(x) {
+    const cs = consultsOf(rowOf(x)).slice().reverse();                   // 오래된 순
+    const t0 = x.createdAt || cs[0]?.at || "";
+    const pt = (label, at, raw, h) => { const r = Analyzer.run(raw); return { label, at, raw, h, total: r.readiness.total, items: r.readiness.items, top: r.ranks[0] }; };
+    const pts = [pt("최초 등록", t0, x.baseline ? { ...x.baseline, memo: "" } : stateAt(x, t0))];
+    cs.forEach((h, i) => pts.push(pt(`${i + 1}회차`, h.at, stateAt(x, h.at), h)));
+    const lastAt = pts[pts.length - 1].at;
+    if ((x.revisions || []).some(v => v.at > lastAt)) pts.push(pt("현재", x.updatedAt || new Date().toISOString(), { ...x.raw, memo: "" }));
+    const first = pts[0], last = pts[pts.length - 1], dv = last.total - first.total;
+    const sign = (v) => `<em class="${v > 0 ? "up" : v < 0 ? "down" : ""}">${v > 0 ? "▲" : v < 0 ? "▼" : "−"} ${Math.abs(v)}</em>`;
+    const changesBetween = (a, b) => (x.revisions || []).filter(v => v.at > a && v.at <= b).flatMap(v => v.changes);
+    // 준비도 꺾은선(SVG)
+    const W = 760, H = 190, L = 40, R = 24, T = 26, B = 34, n = pts.length;
+    const xs = (i) => n === 1 ? (L + W - R) / 2 : L + (W - L - R) * i / (n - 1);
+    const lo = Math.max(0, Math.min(...pts.map(p => p.total)) - 10), hi = Math.min(100, Math.max(...pts.map(p => p.total)) + 10);
+    const ys = (v) => T + (H - T - B) * (1 - (v - lo) / Math.max(1, hi - lo));
+    const path = pts.map((p, i) => `${i ? "L" : "M"}${xs(i).toFixed(1)},${ys(p.total).toFixed(1)}`).join(" ");
+    const grid = [lo, Math.round((lo + hi) / 2), hi].map(v => `<line x1="${L}" x2="${W - R}" y1="${ys(v)}" y2="${ys(v)}" class="g"/><text x="${L - 8}" y="${ys(v) + 4}" text-anchor="end" class="ax">${v}</text>`).join("");
+    const svg = `<svg viewBox="0 0 ${W} ${H}" class="sum-chart" role="img" aria-label="회차별 구직 준비도 변화">${grid}
+      <path d="${path}" class="ln"/>${pts.map((p, i) => `<circle cx="${xs(i)}" cy="${ys(p.total)}" r="5" class="dt"/><text x="${xs(i)}" y="${ys(p.total) - 11}" text-anchor="middle" class="vl">${p.total}</text>
+      <text x="${xs(i)}" y="${H - 10}" text-anchor="middle" class="ax">${esc(p.label)}</text>`).join("")}</svg>`;
+    // 항목별 처음 → 지금
+    const itemRows = first.items.map((it, i) => { const b = last.items[i].v; return `<div class="sum-item"><span>${esc(it.label)}</span><div class="sum-bar"><i style="width:${it.v}%" class="was"></i><i style="width:${b}%"></i></div><b>${it.v} → ${b}</b>${sign(b - it.v)}</div>`; }).join("");
+    return { cs, pts, first, last, dv, sign, changesBetween, svg, itemRows };
+  }
+  // 상담 메모 → 인사이트(규칙 기반 · 실제 서비스는 Claude API 분석으로 대체)
+  const THEMES = [["이력서·서류", /이력서|자기소개서|자소서|서류|경력 ?기술/, "경력기술서 완성본을 함께 점검하고 지원처 1~2곳에 맞춰 수정"],
+    ["면접", /면접/, "모의면접 일정을 확정하고 연령·공백 질문 답변을 연습"], ["교육·훈련", /교육|훈련|과정|수강|내일배움/, "국민내일배움카드 등 연계 과정 신청 여부 확인"],
+    ["자격증", /자격|시험|취득|합격/, "목표 자격증 시험 일정·준비 상태 점검"], ["디지털 역량", /엑셀|컴퓨터|디지털|ITQ|컴활|스마트폰|키오스크/, "디지털 기초 과정 연계 또는 실습 과제 제시"],
+    ["근로 조건", /급여|월급|임금|근무 ?시간|조건|거리|통근|유연/, "희망 조건과 추천 직업군 평균 조건 차이를 수치로 비교"], ["연령·경력 공백", /나이|연령|공백|단절|고령/, "연령 무관 채용처·중장년 우대 공고 위주로 매칭"],
+    ["알선·지원", /알선|연계|채용|구인|지원(?!금)/, "알선 결과(지원·서류·면접)를 회차별로 기록"], ["심리·동기", /불안|걱정|자신감|동기|의욕|막막/, "작은 성공 경험(지원 1건·서류 통과)을 목표로 설정"]];
+  function insightsOf(x, cs, tr) {
+    const memos = cs.map(h => ({ at: h.at, m: String(h.raw?.memo || "").trim() })).filter(v => v.m);
+    if (!memos.length) return `<p class="muted">상담 메모가 없어 인사이트를 만들 수 없음 · 상담 내역을 기록하면 자동으로 분석됨</p>`;
+    const th = THEMES.map(([k, re, tip]) => ({ k, tip, n: memos.filter(v => re.test(v.m)).length })).filter(t => t.n).sort((a, b) => b.n - a.n);
+    const sents = memos.flatMap(v => v.m.split(/\n|(?<=[.。])\s+|,\s*(?=[가-힣])/).map(t => ({ at: v.at, t: t.replace(/^[-•\s]+|\[[^\]]*\]/g, "").trim() })).filter(y => y.t.length > 3));
+    const prog = sents.filter(y => /취득|합격|완료|수료|지참|제출|지원했|면접 ?봄|채용됨|등록함|시작함/.test(y.t));
+    const latest = memos[memos.length - 1];
+    const need = latest.m.split(/\n|,\s*/).map(t => t.replace(/^[-•\s]+/, "").trim()).filter(t => /희망|필요|원함|요청|보완|부족|걱정/.test(t));
+    const next = memos.map(v => (v.m.match(/다음 (?:조치|상담)\s*[:：]\s*([^\n]+)/) || [])[1]).filter(Boolean);
+    const rep = Object.entries(memos.reduce((a, v) => (a[v.m] = (a[v.m] || 0) + 1, a), {})).filter(([, n]) => n > 1);
+    const big = tr.first.items.map((it, i) => ({ l: it.label, d: tr.last.items[i].v - it.v })).sort((a, b) => Math.abs(b.d) - Math.abs(a.d))[0];
+    const revs = (x.revisions || []).flatMap(v => v.changes);
+    const out = [];
+    if (th.length) out.push(`<b>핵심 관심사</b> 상담 ${memos.length}회 중 <strong>${esc(th[0].k)}</strong> ${th[0].n}회${th[1] ? `, ${esc(th[1].k)} ${th[1].n}회` : ""} 언급 → 이 구직자의 주된 장애 요인으로 판단됨`);
+    out.push(tr.dv ? `<b>준비도 변화</b> ${tr.first.total}점 → ${tr.last.total}점(${tr.dv > 0 ? "+" : ""}${tr.dv}) · 가장 크게 바뀐 항목은 <strong>${esc(big.l)}</strong>(${big.d > 0 ? "+" : ""}${big.d})${revs.length ? ` · 상담 중 ${esc(revs.map(c => `${c.label} ${c.to}`).slice(0, 2).join(", "))} 반영` : ""}`
+      : `<b>준비도 변화 없음</b> 상담 ${memos.length}회 동안 구직자 정보(자격·역량·조건)에 변화가 기록되지 않음 → 상담이 실행(교육·자격·지원)으로 이어지는지 점검 필요`);
+    if (rep.length) out.push(`<b>반복 요청</b> “${esc(rep[0][0].slice(0, 40))}” 내용이 ${rep[0][1]}회 반복됨 → 지난 회차 약속(연계·안내)이 실행됐는지 먼저 확인`);
+    if (prog.length) out.push(`<b>진전 신호</b> ${prog.slice(-2).map(y => `${esc(y.t.slice(0, 40))}<small>(${Records.fmt(y.at).split(" ").slice(0, 3).join(" ")})</small>`).join(" · ")}`);
+    if (need.length) out.push(`<b>남은 과제</b> 최근 상담 기준 ${need.slice(0, 2).map(t => esc(t.slice(0, 40))).join(" · ")}`);
+    const top = tr.last.top, wish = x.raw.wish || [];
+    if (wish.length && !wish.includes(top.name)) out.push(`<b>목표 정합성</b> 희망 직무(${esc(wish.join(", "))})와 추천 1순위(${esc(top.name)})가 다름 → 두 직업군의 조건·필요 자격 차이를 상담에서 비교`);
+    const sug = [...new Set([...next.slice(-1).map(esc), ...th.slice(0, 2).map(t => esc(t.tip))])].slice(0, 3);
+    return `<ul class="ins-list">${out.map(t => `<li>${t}</li>`).join("")}</ul>
+      ${th.length ? `<div class="ins-tags">${th.map(t => `<span>${esc(t.k)} <b>${t.n}</b></span>`).join("")}</div>` : ""}
+      <div class="ins-next"><b>다음 상담 제안</b><ol>${sug.map(t => `<li>${t}</li>`).join("")}</ol></div>`;
+  }
+  function renderSummary(id) {
+    const el = $("#sumPanel"), x = id && seekerOf(id);
+    document.body.classList.toggle("is-summary", !!x);
+    if (!x) { el.hidden = true; el.innerHTML = ""; return; }
+    const { cs, pts, first, last, dv, sign, changesBetween, svg, itemRows } = readyTrend(x);
+    // 회차별 표
+    const rows = pts.map((p, i) => {
+      const prev = pts[i - 1], ch = prev ? changesBetween(prev.at, p.at) : [];
+      return `<tr><td><b>${esc(p.label)}</b></td><td>${Records.fmt(p.at)}</td><td><b>${p.total}</b>${prev ? sign(p.total - prev.total) : ""}</td><td>${esc(p.top.name)} <small>${p.top.score}</small></td>
+        <td>${ch.length ? ch.map(c => `<span class="sum-ch">${esc(c.label)} ${esc(c.from)} → <b>${esc(c.to)}</b></span>`).join("") : `<span class="muted">-</span>`}</td>
+        <td class="sum-memo">${p.h ? `${catChips2(categoryOf(p.h.raw))} ${esc(String(p.h.raw?.memo || "(메모 없음)").replace(/\n/g, " "))}` : p.label === "최초 등록" ? `<span class="muted">사전 설문 등록</span>` : `<span class="muted">상담 후 정보 수정 반영</span>`}</td></tr>`;
+    }).join("");
+    const r = x.raw;
+    el.innerHTML = `
+      <div class="panel-head"><h3>상담 경과 · 준비도 변화</h3><span class="chip">상담 ${cs.length}회 · ${cs.length ? `${Records.fmt(cs[0].at).split(" ").slice(0, 3).join(" ")} ~ ${Records.fmt(cs[cs.length - 1].at).split(" ").slice(0, 3).join(" ")}` : "상담 전"}</span></div>
+      <div class="sum-basic">
+        <div><span>기본 정보</span><b>${esc(r.name)} · ${esc(r.ageGroup || "")} · ${esc(r.education || "")}${r.major ? ` · ${esc(r.major)}` : ""}</b></div>
+        <div><span>경력</span><b>${esc(r.recentJob || "-")} ${r.careerYears || 0}년</b></div>
+        <div><span>희망</span><b>${esc((r.wish || []).join(", ") || "-")} · ${esc(r.region || "-")} · ${r.salary ? `${r.salary}만원` : "-"}</b></div>
+        <div><span>자격증</span><b>${esc(fmtVal("certs", r.certs))}</b></div>
+      </div>
+      <div class="sum-kpis">
+        <div><span>구직 준비도</span><p><s>${first.total}</s><i>→</i><b>${last.total}점</b>${sign(dv)}</p></div>
+        <div><span>추천 1순위 직업군</span><p>${first.top.name === last.top.name ? `<b>${esc(last.top.name)}</b>` : `<s>${esc(first.top.name)}</s><i>→</i><b>${esc(last.top.name)}</b>`}</p><small>적합도 ${first.top.score} → ${last.top.score}</small></div>
+        <div><span>정보 변화</span><p><b>${(x.revisions || []).reduce((a, v) => a + v.changes.length, 0)}건</b></p><small>자격증·역량 등 수정 반영</small></div>
+        <div><span>상담</span><p><b>${cs.length}회</b></p><small>${cs.length ? `최종 ${Records.fmt(cs[cs.length - 1].at)}` : "-"}</small></div>
+      </div>
+      <h4>상담 메모 인사이트 <small>상담 ${cs.length}회 메모 분석 · 샘플(규칙 기반) — 실제 서비스는 Claude API 분석</small></h4>
+      <div class="ins-box">${insightsOf(x, cs, { first, last, dv })}</div>
+      <div class="sum-grid"><div><h4>회차별 구직 준비도</h4>${svg}</div><div><h4>항목별 변화 <small>최초 → 현재</small></h4>${itemRows}</div></div>
+      <h4>상담 이력</h4>
+      <div class="sum-table"><table><thead><tr><th>구분</th><th>일시</th><th>준비도</th><th>추천 1순위</th><th>정보 변화</th><th>상담 내용</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <p class="sum-foot">아래는 현재 정보 기준 추천 직업군 · SWOT · 상담 가이드</p>`;
+    el.hidden = false;
+  }
   /* ---------- 맞춤 상담 현황 대시보드 ---------- */
   const dashState = { period: "week" };
   function allConsults() {
@@ -594,7 +707,7 @@
     const fields = r => [["연령대 · 학력", `${e(r.ageGroup)} · ${e(r.education)}`], ["최근 직무", `${e(r.recentJob)} ${r.years}년`], ["자격증", e((r.certs || []).join(", ") || "-")],
       ["희망 직무", e((r.wishes || []).join(", ") || "-")], ["추천 직업군", r.top.map((t, i) => `${i + 1}. ${e(t.name)} · ${t.score}`).join("<br>")], ["준비도", `${r.readiness}점`], ["유사 구직자", `${r.peerCount}명 비교`]];
     const tabs = [
-        { id: "history", label: "상담 목록", history: true, note: "AI 분석으로 상담 리포트를 만들 때마다 1건씩 기록됨 · data/surveys.json의 상담 이력 포함",
+        { id: "history", label: "상담 목록", history: true, clickOpen: 1, note: "AI 분석으로 상담 리포트를 만들 때마다 1건씩 기록됨 · data/surveys.json의 상담 이력 포함",
           extraRows: () => store.all().flatMap(x => (x.history || []).map((h, i) => { const raw = { ...x.raw, memo: h.memo || "" }; return { id: `F-${x.id}-${i}`, at: h.at, raw, ...summaryOf(x.raw), fromFile: true }; })),
           filters: [{ label: "구직자", get: r => r.name }, { label: "연령대", get: r => r.ageGroup }, { label: "상담 카테고리", get: r => categoryOf(r.raw) }, { label: "추천 1순위", get: r => r.top[0]?.name }],
           sorts: [{ label: "준비도 높은순", fn: (a, b) => b.readiness - a.readiness }, { label: "적합도 높은순", fn: (a, b) => (b.top[0]?.score || 0) - (a.top[0]?.score || 0) }],
@@ -602,7 +715,7 @@
             ["관리", r => `<div class="q4-cntcell"><button type="button" class="q4-cnt" data-rb-rowact="1" title="이 상담 내역 수정">수정</button><button type="button" class="q4-add" data-rb-rowact="0" title="이 구직자의 전체 상담 종합 리포트">리포트 ›</button></div>`]], text: r => `${r.name} ${r.recentJob} ${(r.wishes || []).join(" ")} ${categoryOf(r.raw).join(" ")}`,
           title: r => `${e(r.name)} 님 상담 사전 리포트`, fields,
           actions: [{ label: "구직자 전체 상담 리포트", primary: true, run: r => viewAll(seekerIdOf(r)) }, { label: "이 상담 수정", run: r => editConsult(r) }] },
-        { id: "surveys", label: "구직자 목록", rows: surveys, note: "data/surveys.json + 이 브라우저에 저장한 설문(이름+연령대 기준 최신본)",
+        { id: "surveys", label: "구직자 목록", rows: surveys, clickOpen: 4, note: "data/surveys.json + 이 브라우저에 저장한 설문(이름+연령대 기준 최신본)",
           dateOf: r => r.updatedAt,
           filters: [{ label: "연령대", get: r => r.ageGroup }, { label: "학력", get: r => r.education }, { label: "최근 직무", get: r => r.recentJob }, { label: "희망 직무", get: r => r.wishes },
             { label: "상담 카테고리", get: r => r.cats }, { label: "추천 1순위", get: r => r.top[0]?.name }, { label: "저장 위치", get: r => r._from === "local" ? "브라우저" : "파일", options: ["파일", "브라우저"] }],
@@ -644,6 +757,7 @@
   /* ---------- 리포트 렌더링 ---------- */
   function renderReport(r) {
     setTimeout(renderConsultPanel, 0);
+    renderSummary(summaryId); summaryId = null;
     const p = r.profile;
     const today = new Date().toLocaleDateString("ko-KR", { year: "numeric", month: "long", day: "numeric" });
     $("#reportTitle").textContent = `${p.name || "구직자"} 님의 상담 사전 리포트`;
