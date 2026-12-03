@@ -129,7 +129,6 @@
   function renderResult() {
     const r = state.run, jobs = items("job"), edus = items("edu");
     const idx = state.runs.findIndex(x => x.id === r.id), prev = idx > 0 ? state.runs[idx - 1] : null;
-    $("#runSeg").innerHTML = state.runs.slice(-6).map(x => `<button data-run="${x.id}" class="${x.id === r.id ? "is-on" : ""}">${x.id.slice(5).replace("-", ".")}</button>`).join("");
     $("#runMeta").textContent = `※ 수집 ${DataLoader.fmt(r.runAt)} (${r.method || "GitHub Actions"}) · 대상 ${r.sources.length}곳 · 웹 검색 ${r.stats.raw}건 확인 · 선택 대상 ${state.picked.size}곳 표시`;
     const newCnt = r.items.filter(x => x.isNew).length;
     const diff = prev ? jobs.length - prev.jobs : null;
@@ -204,7 +203,7 @@
         <div class="prompt-box${state.brief === "prompt" ? " is-tall" : ""}" id="outBox">${esc(state.brief === "seeker" ? briefSeeker() : state.brief === "report" ? briefReport() : reportPrompt())}</div>
         <div class="btn-row"><button class="btn btn-primary btn-mini" id="btnCopy">복사하기</button></div>
         <p class="note" style="margin-top:12px">${state.brief === "prompt"
-          ? `<b>보고 전 확인</b> · 보고서 숫자는 상단 대시보드·목록과 다시 대조하고, 웹 검색 결과는 원문으로 마감 여부를 확인합니다. 회차를 바꾸면(상단 날짜 버튼) 해당 회차 기준으로 프롬프트가 다시 만들어집니다.`
+          ? `<b>보고 전 확인</b> · 보고서 숫자는 상단 대시보드·목록과 다시 대조하고, 웹 검색 결과는 원문으로 마감 여부를 확인합니다. 지난 주차 보고서는 헤더 「주차별 현황」에서 해당 주차를 [보기]로 연 뒤 만들 수 있습니다.`
           : `<b>발송 전 확인</b> · 웹 검색 결과는 게시일·마감일이 빠지거나 지난 공고일 수 있으니 원문을 열어 확인한 뒤 안내합니다.`}</p>`;
       return;
     }
@@ -384,7 +383,6 @@ ${briefReport()}`;
       openRun(state.runs[Math.max(0, state.runs.length - 2)].id);
     });
     $("#history").addEventListener("click", e => { const id = e.target.dataset.run; if (id) openRun(id); });
-    $("#runSeg").addEventListener("click", e => { const id = e.target.dataset.run; if (id) openRun(id); });
     $("#trend").addEventListener("click", e => { const id = e.target.closest(".tw")?.dataset.run; if (id) openRun(id); });
     $("#loadErr").addEventListener("click", e => { if (e.target.dataset.act === "retry") run(); if (e.target.dataset.act === "back") go(1); });
     $("#mainTabs").addEventListener("click", e => { if (e.target.dataset.tab) { state.tab = e.target.dataset.tab; state.cat = ""; renderTab(); } });
