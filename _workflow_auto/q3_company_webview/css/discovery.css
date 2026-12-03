@@ -73,3 +73,4 @@ body:not(.is-dv) #view-companies { display: none !important; }
 .dv-bulk .btn:disabled { opacity: .45; cursor: default; }
 .dv-tbl tr.is-picked > td { background: rgba(47, 91, 234, .06); }
 .dv-tbl .dv-ck input:disabled { cursor: not-allowed; opacity: .35; }
+.dv-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
