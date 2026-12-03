@@ -50,7 +50,7 @@
       const memo = $("#cpMemo").value.trim(); if (!memo) return toast("상담 내역을 입력하세요");
       form.elements.memo.value = memo;
       if (consult.editId) {                                           // 기존 상담 수정: 그 회차 기록만 바꾸고 리포트 다시 그림
-        saveConsultEdit(memo).then(() => { consult.saved = true; viewCtx = { prev: viewCtx?.prev || [], label: `${consult.label} 상담 수정됨` }; viewOnly = true; form.requestSubmit(); toast(`${consult.label} 상담 내역을 수정했습니다`); });
+        saveConsultEdit(memo).then(() => { consult.saved = true; viewCtx = { instant: true, prev: viewCtx?.prev || [], label: `${consult.label} 상담 수정됨` }; viewOnly = true; form.requestSubmit(); toast(`${consult.label} 상담 내역을 수정했습니다`); });
         return;
       }
       const x = seekerOf(consult.id);
@@ -224,6 +224,7 @@
     lastPrompt = result.prompt; lastLabel = ctx.label || "";
     console.log("[Claude API 프롬프트 미리보기]\n", result.prompt);
 
+    if (ctx.instant) { renderReport(result); go(3); animateBars(); if (!noLog) saveRecord(raw, result); return; }   // 지난 상담 보기: AI 분석 단계 없이 바로
     go(2);
     const steps = [...document.querySelectorAll("#loadingSteps li")];
     steps.forEach(li => li.className = "");
@@ -309,7 +310,7 @@
     const list = consultsOf(rowOf(x)), h = list.find(y => y.id === hid);
     currentId = id; consult = null; home?.leave();
     fill(h?.raw || x.raw); renderSaved();
-    viewCtx = { prev: list.filter(y => y.at < (h?.at || "")).map(y => ({ at: y.at, memo: y.raw?.memo || "" })), label: h ? `${list.length - list.indexOf(h)}회차 · ${Records.fmt(h.at)}` : "" };
+    viewCtx = { instant: true, prev: list.filter(y => y.at < (h?.at || "")).map(y => ({ at: y.at, memo: y.raw?.memo || "" })), label: h ? `${list.length - list.indexOf(h)}회차 · ${Records.fmt(h.at)}` : "" };
     viewOnly = true; setTimeout(() => form.requestSubmit(), 30);
   }
   // 상담 목록 행 → 구직자 id (파일 이력 F-<id>-<n> / 브라우저 기록은 이름 기준)
@@ -319,7 +320,7 @@
     const x = seekerOf(id); if (!x) return toast("구직자를 찾지 못했습니다");
     const list = consultsOf(rowOf(x)); currentId = id; consult = null; home?.leave();
     fill({ ...x.raw, memo: list.map((h, i) => `[${list.length - i}회차 ${Records.fmt(h.at)}]\n${h.raw?.memo || "(메모 없음)"}`).join("\n\n") }); renderSaved();
-    viewCtx = { prev: list.map(h => ({ at: h.at, memo: h.raw?.memo || "" })), label: `전체 상담 ${list.length}회 종합` };
+    viewCtx = { instant: true, prev: list.map(h => ({ at: h.at, memo: h.raw?.memo || "" })), label: `전체 상담 ${list.length}회 종합` };
     viewOnly = true; setTimeout(() => form.requestSubmit(), 30);
   }
   // 상담 1건 수정: 그 회차 리포트 위 상담 패널에 기존 내역을 불러와 고친 뒤 저장
@@ -330,7 +331,7 @@
     consult = { id, n, editId: row.id, label: `${n}회차 · ${Records.fmt(h.at)}`, saved: false };
     fill(h.raw || x.raw); renderSaved();
     $("#cpMemo").value = h.raw?.memo || ""; $("#cpLen").textContent = `${$("#cpMemo").value.length}자`;
-    viewCtx = { prev: list.filter(y => y.at < h.at).map(y => ({ at: y.at, memo: y.raw?.memo || "" })), label: `${consult.label} 상담 수정` };
+    viewCtx = { instant: true, prev: list.filter(y => y.at < h.at).map(y => ({ at: y.at, memo: y.raw?.memo || "" })), label: `${consult.label} 상담 수정` };
     viewOnly = true; setTimeout(() => form.requestSubmit(), 30);
   }
   async function saveConsultEdit(memo) {
