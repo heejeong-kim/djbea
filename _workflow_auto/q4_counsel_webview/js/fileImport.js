@@ -300,7 +300,7 @@ const FileImport = (() => {
     lines.forEach(l => {
       const m = l.match(LABEL_RE);
       if (m) { const f = mapHeader(m[1]); if (f) put(rec, f, m[2], "항목 라벨"); }
-      // 표 셀이 ' | '로 이어진 경우: 성명 | 김정호 | 연령 | 54세
+      // 표 셀이 ' | '로 이어진 경우: 성명 | 김OO | 연령 | 54세
       if (l.includes(" | ")) {
         const cells = l.split(" | ").map(c => c.trim());
         for (let i = 0; i < cells.length - 1; i++) {

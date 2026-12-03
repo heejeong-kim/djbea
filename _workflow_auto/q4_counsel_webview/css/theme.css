@@ -207,8 +207,15 @@ body.no-flow .flow-bar { display: none; }
 .consult-panel { margin-bottom: 20px; border: 2px solid rgba(124, 58, 237, .35); }
 .consult-panel[hidden] { display: none; }
 .cp-grid { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 16px; align-items: start; }
-.cp-grid .prev-box[hidden] + .cp-main { grid-column: 1 / -1; }
-.consult-panel .memo-box { min-height: 180px; }
+/* 상담 등록: 왼쪽에 지난 상담 요약 + AI 추천 질문을 쌓고, 메모를 쓰는 동안 계속 보이게 고정 */
+.cp-side { display: grid; gap: 10px; align-content: start; position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; }
+.cp-side .prev-box { margin-bottom: 0; }
+.cp-side .ai-q { margin-top: 0; }
+.cp-side:not(:has(> :not([hidden]))) { display: none; }
+.cp-grid:has(.cp-side:not(:has(> :not([hidden])))) .cp-main { grid-column: 1 / -1; }
+@media (max-width: 900px) { .cp-grid { grid-template-columns: 1fr; } .cp-side { position: static; max-height: none; overflow: visible; } }
+.consult-panel .memo-box { min-height: 420px; }
+@media (max-width: 900px) { .consult-panel .memo-box { min-height: 220px; } }
 .consult-panel .memo-actions { justify-content: space-between; align-items: center; gap: 12px; }
 .cp-note { font-size: 12.5px; color: var(--muted); }
 #view-survey.is-infoedit .preview-col, #view-survey.is-infoedit .form-actions button[type=submit] { display: none; }
@@ -394,3 +401,12 @@ body.is-summary .flow-bar, body.is-summary #btnBack { display: none !important; 
 .cp-ins { padding-bottom: 16px; }
 .cp-ins h4 { margin: 6px 0 10px; font-size: 14px; color: var(--text); }
 .cp-ins h4 small { font-weight: 500; color: var(--muted); margin-left: 6px; font-size: 12px; }
+
+/* 상담 카테고리 뱃지: 유형별 색상 */
+.q4-cat[data-c="연령 장벽"]   { background: rgba(245, 158, 11, .15); color: #b45309; }
+.q4-cat[data-c="자격·교육"]   { background: rgba(59, 130, 246, .13); color: #1d4ed8; }
+.q4-cat[data-c="디지털 역량"] { background: rgba(20, 184, 166, .14); color: #0f766e; }
+.q4-cat[data-c="서류·면접"]   { background: rgba(236, 72, 153, .12); color: #be185d; }
+.q4-cat[data-c="근로 조건"]   { background: rgba(34, 197, 94, .14); color: #15803d; }
+.q4-cat[data-c="경력 전환"]   { background: rgba(124, 58, 237, .1);  color: #6d28d9; }
+.q4-cat[data-c="재취업 일반"] { background: rgba(100, 116, 139, .14); color: #475569; }

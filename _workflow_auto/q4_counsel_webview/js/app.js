@@ -45,6 +45,10 @@
     $("#cpFmt").innerHTML = Object.keys(CONSULT_FORMATS).map(k => `<button type="button" data-fmt="${k}">${k}</button>`).join("");
     $("#cpFmt").addEventListener("click", e => { const k = e.target.closest("[data-fmt]")?.dataset.fmt; if (!k) return; const m = $("#cpMemo"); m.value = (m.value.trim() ? m.value.trimEnd() + "\n\n" : "") + CONSULT_FORMATS[k]; m.focus(); m.dispatchEvent(new Event("input")); });
     $("#cpMemo").addEventListener("input", e => { $("#cpLen").textContent = `${e.target.value.length}자`; });
+    $("#cpQ").addEventListener("click", e => {
+      const q = e.target.closest("[data-q]")?.dataset.q; if (!q) return;
+      const m = $("#cpMemo"); m.value = (m.value.trim() ? m.value.trimEnd() + "\n" : "") + `- 질문: ${q}\n  → 답변: `; m.focus(); m.dispatchEvent(new Event("input"));
+    });
     $("#btnCancel").addEventListener("click", () => {
       if (!consult) return; const id = consult.id, nm = seekerOf(id)?.raw?.name, edit = !!consult.editId && consult.back !== "seeker"; consult = null; renderConsultPanel();
       if (edit) home?.show("history", [0, nm]); else openSeeker(id);
@@ -314,7 +318,7 @@
   const skPop = (h, n, pt) => `<div class="sk-pop" role="tooltip"><div class="sk-pop-h"><b>${n}회차 상담</b><span>${Records.fmt(h.at)}</span></div>
     ${pt ? `<div class="sk-pop-k"><span>그 시점 준비도 <b>${pt.total}점</b></span><span>추천 1순위 <b>${esc(pt.top.name)}</b></span></div>` : ""}
     <div class="sk-pop-c">${catChips2(categoryOf(h.raw))}</div><p>${esc(String(h.raw?.memo || "상담 메모 없음"))}</p><small>클릭하면 이 상담을 보고 바로 수정</small></div>`;
-  const catChips2 = (cats) => cats.map(c => `<span class="q4-cat">${esc(c)}</span>`).join(" ");
+  const catChips2 = (cats) => cats.map(c => `<span class="q4-cat" data-c="${esc(c)}">${esc(c)}</span>`).join(" ");
 
   /* ---------- 상담 등록(기존 구직자): 바로 AI 사전 분석 리포트 → 이번 상담 내역 등록 ---------- */
   let consult = null;        // { id, n, saved }
@@ -417,6 +421,11 @@
     $("#cpPrev").hidden = !prev.length;
     $("#cpPrev").innerHTML = prev.length ? `<b>지난 상담 요약</b>${prev.map(h => { const next = (String(h.raw?.memo || "").match(/다음 (?:조치|상담)\s*[:：]\s*([^\n]+)/) || [])[1];
       return `<a href="#" class="prev-item" data-prev-consult="${esc(h.id)}" title="이 상담 보기"><span>${Records.fmt(h.at)}</span><div class="pv-t">${esc(String(h.raw?.memo || "").split("\n").filter(l => !/^다음 (?:조치|상담)/.test(l.trim())).join(" · ").slice(0, 110))}</div>${next ? `<em>다음 조치: ${esc(next)}</em>` : ""}<i>›</i></a>`; }).join("")}` : "";
+    // AI 추천 질문: 구직자 정보 + 이번 회차 이전 상담 메모 기반 · 메모 바로 옆에 표시
+    { const pv = all.filter(h => h.id !== consult.editId && (!me || h.at < me.at)).map(h => ({ at: h.at, memo: h.raw?.memo || "" }));
+      const rq = Analyzer.run({ ...x.raw, memo: pv[0]?.memo || "" }, { prev: pv }).questions.map(q => String(q).replace(/^📝\s*/, ""));
+      $("#cpQ").hidden = !rq.length;
+      $("#cpQ").innerHTML = rq.length ? `<b>🤖 AI 추천 질문 <small>${pv.length ? `지난 ${pv.length}회 상담 반영` : "구직자 정보 기반"} · 누르면 메모에 추가</small></b><ol>${rq.map(q => `<li><button type="button" data-q="${esc(q)}">${esc(q)}</button></li>`).join("")}</ol>` : ""; }
     $("#cpSave").textContent = consult.saved ? "저장 완료 · 구직자 상세로 →" : consult.editId ? "상담 내역 저장" : "상담 저장 · 구직자 상세로";
   }
 
@@ -716,7 +725,7 @@
     const edit = (r) => { fill(r.raw); const x = store.all().find(y => y.id === r.surveyId || y.raw?.name === r.name); currentId = x?.id || ""; renderSaved(); go(1); toast(`'${r.name}' 님 상담 정보를 불러옴`); };
     const surveys = () => store.all().map(x => { const v = { ...summaryOf(x.raw), ...x, surveyId: x.id }; const cs = consultsOf(v);
       return { ...v, cats: categoryOf(x.raw), consults: cs.length, lastAt: cs[0]?.at || "" }; });
-    const catChips = (cats) => cats.map(c => `<span class="q4-cat">${e(c)}</span>`).join(" ");
+    const catChips = (cats) => cats.map(c => `<span class="q4-cat" data-c="${e(c)}">${e(c)}</span>`).join(" ");
     const base = [["구직자", r => `<b>${e(r.name)}</b><span class="rb-sub">${e(r.ageGroup)} · ${e(r.education)}</span>`],
       ["최근 직무 · 경력", r => `${e(r.recentJob)} · ${r.years}년`], ["추천 1순위", r => r.top[0] ? `${e(r.top[0].name)}<span class="rb-sub">적합도 ${r.top[0].score}</span>` : "-"], ["준비도", r => `${r.readiness}점`]];
     const fields = r => [["연령대 · 학력", `${e(r.ageGroup)} · ${e(r.education)}`], ["최근 직무", `${e(r.recentJob)} ${r.years}년`], ["자격증", e((r.certs || []).join(", ") || "-")],

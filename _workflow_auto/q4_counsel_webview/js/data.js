@@ -69,21 +69,21 @@ const AGE_GROUPS = ["20대", "30대", "40대", "50대", "60대 이상"];
 // 샘플 구직자 프리셋 (시연용)
 const PRESETS = [
   { label: "50대 생산관리", data: {
-      name: "김정호", ageGroup: "50대", education: "전문대졸", major: "기계공학",
+      name: "김OO", ageGroup: "50대", education: "전문대졸", major: "기계공학",
       careerYears: 22, recentJob: "제조·생산직",
       careerDetail: "자동차 부품 제조업 생산관리 15년, 품질검사 및 공정개선 담당, 협력사 관리와 현장 안전교육 진행",
       certs: ["지게차운전기능사", "산업안전기사"], digital: "2",
       wish: ["생산·품질관리", "시설·건물관리"], region: "대덕구", salary: 330, workType: "정규직",
       concern: "나이 때문에 서류 단계에서 계속 떨어짐. 컴퓨터 활용이 약한 편임" } },
   { label: "40대 경력단절", data: {
-      name: "이수진", ageGroup: "40대", education: "대졸", major: "경영학",
+      name: "이OO", ageGroup: "40대", education: "대졸", major: "경영학",
       careerYears: 6, recentJob: "경력단절·무경력",
       careerDetail: "결혼 전 중소기업 총무·경리 6년, 이후 10년 육아로 경력 공백. 아파트 입주자대표회의 회계 봉사",
       certs: ["컴퓨터활용능력", "전산회계"], digital: "2",
       wish: ["회계·경리", "사무·행정지원"], region: "유성구", salary: 230, workType: "시간제",
       concern: "경력 공백이 길어서 최신 업무 프로그램을 다룰 수 있을지 걱정됨" } },
   { label: "60대 은퇴 후", data: {
-      name: "박영길", ageGroup: "60대 이상", education: "대졸", major: "행정학",
+      name: "박OO", ageGroup: "60대 이상", education: "대졸", major: "행정학",
       careerYears: 30, recentJob: "사무·경영지원",
       careerDetail: "공기업 행정·인사 업무 30년, 신입 교육 담당 및 노무 관리 경험",
       certs: ["운전면허(1종)", "직업상담사"], digital: "3",

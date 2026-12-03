@@ -5,7 +5,7 @@
     {
       "id": "V001",
       "raw": {
-        "name": "김정호",
+        "name": "김OO",
         "ageGroup": "50대",
         "education": "전문대졸",
         "major": "기계공학",
@@ -34,7 +34,7 @@
     {
       "id": "V002",
       "raw": {
-        "name": "이수진",
+        "name": "이OO",
         "ageGroup": "40대",
         "education": "대졸",
         "major": "경영학",
@@ -63,7 +63,7 @@
     {
       "id": "V003",
       "raw": {
-        "name": "박영길",
+        "name": "박OO",
         "ageGroup": "60대 이상",
         "education": "대졸",
         "major": "행정학",

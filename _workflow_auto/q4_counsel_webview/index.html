@@ -226,11 +226,11 @@
       <section class="panel consult-panel" id="consultPanel" hidden>
         <div class="panel-head"><h3 id="cpTitle">이번 상담 내역 등록</h3><span class="chip" id="cpLen">0자</span></div>
         <div class="cp-grid">
-          <div class="prev-box" id="cpPrev" hidden></div>
+          <aside class="cp-side"><div class="prev-box" id="cpPrev" hidden></div><div class="ai-q cp-q" id="cpQ" hidden></div></aside>
           <div class="cp-main">
             <details class="cp-info" id="cpInfo"><summary><b>구직자 정보</b> <span id="cpInfoSum"></span><em>펼쳐서 상담 중 함께 수정</em></summary><div class="cp-info-form" id="cpInfoForm"></div></details>
             <div class="memo-fmt" id="cpFmt"></div>
-            <textarea class="memo-box" id="cpMemo" rows="8" placeholder="아래 리포트의 추천 질문을 참고해 상담하면서 바로 기록 · 포맷 버튼으로 항목 틀을 넣을 수 있음"></textarea>
+            <textarea class="memo-box" id="cpMemo" rows="8" placeholder="상담하면서 바로 기록 · 왼쪽 AI 추천 질문을 누르면 질문·답변 틀이 들어감 · 포맷 버튼으로 항목 틀을 넣을 수 있음"></textarea>
             <div class="memo-actions"><span class="cp-note">저장하면 상담 이력에 기록되고 구직자 상세로 이동함</span><button type="button" class="btn btn-primary" id="cpSave">상담 저장 · 리포트 갱신</button></div>
           </div>
         </div>
