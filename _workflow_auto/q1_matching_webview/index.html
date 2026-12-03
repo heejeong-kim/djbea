@@ -49,7 +49,12 @@
       <p class="bd-summary" id="bdMeta"></p>
       <div class="bd-kpis" id="bdKpis"></div>
       <section class="bd-main" id="bdMain"></section>
-      <p class="note" style="margin-top:16px"><b>담당자 확인 필수</b> · 자동 매칭은 필수조건(자격·학력·교대·통근·나이·제한경쟁)을 충족하고 구직자별 최소 적합도 이상인 공고를 구직자당 TOP N까지 연결함. 실제 연락 전 공고 원문·마감 여부를 확인하고, 매칭 기록은 비식별 정보로만 저장함.</p>
+      <div class="note bd-notes"><b>담당자 확인 필수</b>
+        <ul>
+          <li>자동 매칭은 필수조건(자격·학력·교대·통근·나이·제한경쟁)을 충족하고 구직자별 최소 적합도 이상인 공고를 구직자당 TOP N까지 연결함. 추천 밖 공고도 담당자가 직접 매칭할 수 있음.</li>
+          <li>AI 추천·연락 메시지는 1차 선별 자료임. 연락 전 공고 원문·마감 여부와 실제 채용조건을 대조하고 안내함.</li>
+          <li>매칭 기록은 비식별 정보로만 저장하고, 실제 구직자 개인정보는 기관 승인 도구에서만 처리함.</li>
+        </ul></div>
     </main>
 
     <!-- ===== STEP 1 : 구직자 정보 입력 ===== -->
@@ -242,8 +247,10 @@
               <label>말투 <select id="msgTone"><option value="polite">정중하게</option><option value="brief">간결하게</option></select></label>
               <span class="msg-hint" id="msgHint"></span>
             </div>
-            <div class="prompt-box" id="outBox"></div>
-            <div class="btn-row"><span class="msg-len" id="msgLen"></span><button class="btn btn-primary btn-mini" id="btnCopy">복사하기</button></div>
+            <div class="out-wrap">
+              <div class="out-bar"><span class="msg-len" id="msgLen"></span><button type="button" class="out-copy" id="btnCopy" title="문구 복사" aria-label="문구 복사"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="1"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg>복사</button></div>
+              <div class="prompt-box" id="outBox"></div>
+            </div>
             <p class="note" style="margin-top:12px"><b>담당자 확인 필수</b> · AI 추천은 1차 선별 자료입니다. 공고 마감 여부·실제 채용조건은 원문과 대조한 뒤 안내하고, 실제 구직자 개인정보는 기관 승인 도구에서만 처리합니다.</p>
           </section>
         </div>
