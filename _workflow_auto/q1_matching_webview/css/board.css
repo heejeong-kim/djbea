@@ -179,3 +179,13 @@ body.is-bd-detail .bd-cta > :not(.bd-back) { display: none; }
 #bdMsgHost .panel-head { justify-content: flex-start; }
 .bd-danger { color: var(--red) !important; border-color: #ffb3b8 !important; }
 .bd-danger:hover { background: #fff1f1 !important; }
+
+/* 2026-12-03 2차: 대시보드 가독성 · 목록 화면 제목 제거 · 요약 ※ 표기 · 탭 '이름(수)' */
+.bd-kpi { padding: 28px 30px; gap: 10px; }
+.bd-kpi span { font-size: 19px; font-weight: 700; }
+.bd-kpi b { font-size: 60px; font-weight: 600; }
+.bd-kpi b small { font-size: 20px; color: var(--text); }
+.bd-kpi em { font-size: 16.5px; color: var(--text); opacity: .8; }
+body:not(.is-bd-detail) .bd-head { align-items: center; }
+body:not(.is-bd-detail) .bd-head p { margin: 0; font-size: 14px; color: var(--sub); }
+.bd-tabs button { font-size: 17px; }

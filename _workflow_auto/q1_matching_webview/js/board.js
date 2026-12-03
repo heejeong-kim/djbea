@@ -151,7 +151,8 @@ const Board = (() => {
     const d = st.detail;
     $("#bdKpis").style.display = d ? "none" : "";
     document.body.classList.toggle("is-bd-detail", !!d);
-    $("#bdTitle").textContent = !d ? "구인·구직 매칭 보드" : d.type === "s" ? "구직자 정보" : "구인 공고 정보";
+    $("#bdTitle").textContent = !d ? "" : d.type === "s" ? "구직자 정보" : "구인 공고 정보";
+    $("#bdTitle").hidden = !d;
     if (!d) renderKpis();
     A.parkReport();
     $("#bdMain").innerHTML = st.detail ? (st.detail.type === "s" ? seekerDetail() : jobDetail()) : listView();
@@ -168,7 +169,7 @@ const Board = (() => {
     }
     const meta = A.meta();
     if (d) { $("#bdMeta").textContent = d.type === "s" ? "① 구직자 정보 · ② 추천 공고 · ③ 매칭된 공고·이력 · ④ 연락 메시지" : "공고 정보 · 매칭된 구직자·이력 · 추천 구직자"; return; }
-    $("#bdMeta").textContent = `공고 수집 ${meta?.generatedAt ? fmt(meta.generatedAt) : "-"} · ${meta?.method || "GitHub Actions 주간 수집"} · 매칭 기록 ${matches().length}건(파일 ${Store.status().file} · 브라우저 ${Store.status().local})`;
+    $("#bdMeta").textContent = `※ 공고 수집 ${meta?.generatedAt ? fmt(meta.generatedAt) : "-"} · ${meta?.method || "GitHub Actions 주간 수집"} · 매칭 기록 ${matches().length}건(파일 ${Store.status().file} · 브라우저 ${Store.status().local})`;
   }
 
   function renderKpis() {
@@ -225,7 +226,7 @@ const Board = (() => {
     const stOf = { seekers: seekerState, jobs: (j) => jobState(j).label, matches: (m) => m.status }[st.tab];
     const count = (v) => v === "매칭 없음" ? base.filter(s => ACTIVE_SEEKER.includes(seekerState(s)) && !mOfSeeker(s.id).some(live)).length : base.filter(x => stOf(x) === v).length;
     return `
-      <div class="bd-tabs">${Object.entries(TAB).map(([k, t]) => `<button type="button" data-tab="${k}" class="${st.tab === k ? "is-on" : ""}"><i class="bd-tno">${t.no}</i>${t.label}<b>${{ seekers: seekers().length, jobs: jobs().filter(openJob).length, matches: matches().length }[k]}</b></button>`).join("")}</div>
+      <div class="bd-tabs">${Object.entries(TAB).map(([k, t]) => `<button type="button" data-tab="${k}" class="${st.tab === k ? "is-on" : ""}">${t.label}(${{ seekers: seekers().length, jobs: jobs().filter(openJob).length, matches: matches().length }[k]})</button>`).join("")}</div>
       <div class="bd-cond">
         <input type="search" id="bdQ" placeholder="${{ seekers: "이름·직무·역량·자격 검색", jobs: "기업·공고·직무·지역 검색", matches: "구직자·기업·공고 검색" }[st.tab]}" value="${esc(st.q)}" />
         <select id="bdF2"><option value="">${T.f2.label}</option>${T.f2.opts().map(o => `<option ${o === st.f2 ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>
