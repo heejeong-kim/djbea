@@ -54,6 +54,7 @@ const Board = (() => {
   const mOfJob = (key) => matches().filter(m => m.jobKey === key);
   const findMatch = (sid, key) => matches().find(m => m.seekerId === sid && m.jobKey === key);
   const seekerState = (s) => s.status || (mOfSeeker(s.id).some(live) ? "매칭 진행" : "구직중");
+  const noScore = (j) => ({ total: 0, grade: "-", blockers: ["희망 직무 미입력 · 점수 계산 불가"], pros: [], cons: [], posting: j });
   const minOf = (s) => s.match?.min ?? 65, topOf = (s) => s.match?.top ?? 5;
 
   // 구직자별 추천 계산(수정 시각·공고 수 기준 캐시)
@@ -344,7 +345,11 @@ const Board = (() => {
         <section class="bd-card" id="bdMatched"><h4>매칭된 구직자 <b class="num">${mine.length}건</b></h4>${matchedSeekers(mine, null)}</section>`;
     }
     const js = jobState(j), yr = (v) => v ? `${v[0]}~${v[1] >= 40 ? "" : v[1]}년` : "원문 확인";
-    const fits = fitSeekers(j, st.showAll), full = st.showAll ? fits : fits.filter(x => !x.r.blockers.length && x.r.total >= minOf(x.s)), off = Pager.offset(st.pg.rec, full.length), list = Pager.slice(full, st.pg.rec);
+    const rq = st.recQ.trim().toLowerCase();
+    const fits = fitSeekers(j, st.showAll),
+      full = rq ? seekers().filter(s => `${s.name} ${(s.wish || []).join(" ")} ${s.skills} ${(s.certs || []).join(" ")} ${s.region} ${s.recentJob} ${s.memo}`.toLowerCase().includes(rq))
+          .map(s => ({ s, r: scoreOf(s, j) || noScore(j) })).sort((a, b) => b.r.total - a.r.total)
+        : st.showAll ? fits : fits.filter(x => !x.r.blockers.length && x.r.total >= minOf(x.s)), off = Pager.offset(st.pg.rec, full.length), list = Pager.slice(full, st.pg.rec);
     return `
       <div class="bd-dhead">
         <div class="bd-dtitle"><h3>${esc(j.company)} ${badge(js.label)} <span class="bd-dday ${js.label === "마감 임박" ? "hot" : ""}">${esc(js.d)}</span></h3><p>${esc(j.title)}</p></div>
@@ -361,8 +366,9 @@ const Board = (() => {
           ${field("마감", `${esc(j.deadline || "미기재")} · ${esc(js.d)}`)}${field("출처", `${esc(j.channel)} · ${esc(j.source)}`)}${field("비고", esc(j.note || "-"))}</section>
         <section class="bd-card" id="bdMatched"><h4>매칭된 구직자 · 매칭 이력 <b class="num">${mine.filter(live).length}명</b> <small>matches.json 저장</small></h4>${matchedSeekers(mine, j)}</section>
       </div>
-      <section class="bd-card"><h4>추천 구직자 <small>${st.showAll ? "등록 구직자 전체 순위" : "활성 구직자 중 필수조건 충족 · 개인별 최소 적합도 이상"}</small>
+      <section class="bd-card"><h4>추천 구직자 · 직접 매칭 <small>${rq ? "검색 결과(추천·상태와 무관)" : st.showAll ? "등록 구직자 전체 순위" : "활성 구직자 중 필수조건 충족 · 개인별 최소 적합도 이상"}</small>
           <label class="bd-tog"><input type="checkbox" data-bd="showAll" ${st.showAll ? "checked" : ""}/> 미충족·비활성 구직자 포함</label></h4>
+        <div class="bd-recq"><input type="search" id="bdRecQ" value="${esc(st.recQ)}" placeholder="직접 매칭할 구직자 검색 — 이름·희망 직무·역량·자격·거주지 (추천 목록에 없는 구직자도 검색됨)" /><span>검색 결과에서 「＋ 매칭」을 누르면 담당자 직접 매칭으로 기록됨</span></div>
         ${list.length ? `<table class="bd-tbl"><thead><tr><th>순위</th><th>적합도</th><th>구직자</th><th>희망 직무 · 경력</th><th>상태</th><th>추천 근거 / 확인할 점</th><th>매칭</th></tr></thead><tbody>${list.map((x, i) => { const s = x.s, r = x.r, m = findMatch(s.id, jobKey(j)); return `<tr>
             <td class="num">${off + i + 1}</td><td class="num"><b class="score" style="--v:${r.total}">${r.total}</b> ${r.grade}</td>
             <td><a href="#" data-open="s:${enc(s.id)}"><b>${esc(s.name)}</b></a><span class="sub">${esc(s.ageGroup)} · ${esc(s.education)} · ${esc(s.region)}</span></td>
@@ -370,7 +376,7 @@ const Board = (() => {
             <td>${badge(seekerState(s))}</td>
             <td class="why">${r.blockers.length ? `<span class="warn">⚠ ${esc(r.blockers.join(" · "))}</span>` : esc(r.pros.slice(0, 2).join(" · ") || "-")}</td>
             <td>${m ? badge(m.status) : `<button type="button" class="btn btn-primary btn-mini" data-add="${enc(s.id)}|${enc(jobKey(j))}">＋ 매칭</button>`}</td></tr>`; }).join("")}</tbody></table>${Pager.nav(full.length, st.pg.rec, "rec")}`
-          : `<div class="bd-empty sm">조건을 충족하는 구직자가 없습니다. 「미충족·비활성 구직자 포함」을 켜서 전체 순위를 확인하세요.</div>`}
+          : `<div class="bd-empty sm">${rq ? `'${esc(st.recQ)}'에 맞는 등록 구직자가 없습니다.` : "조건을 충족하는 구직자가 없습니다. 「미충족·비활성 구직자 포함」을 켜거나 위 검색으로 직접 매칭하세요."}</div>`}
       </section>`;
   }
   function matchedSeekers(mine, j) {
@@ -404,7 +410,7 @@ const Board = (() => {
       if (del) { if (!confirm("이 매칭을 삭제할까요?")) return; await Store.remove(del); A.toast("매칭을 삭제했습니다"); return render(); }
       const add = t.closest("[data-add]")?.dataset.add;
       if (add) {
-        const [sid, key] = add.split("|").map(dec), s = seekerBy(sid), j = jobBy(key), r = s && j && scoreOf(s, j);
+        const [sid, key] = add.split("|").map(dec), s = seekerBy(sid), j = jobBy(key), r = s && j && (scoreOf(s, j) || noScore(j));
         if (!r) return;
         if (r.blockers.length && !confirm(`필수조건 미충족(${r.blockers.join(", ")}) 공고입니다. 그래도 매칭할까요?`)) return;
         await addMatch(s, r, "수동"); await afterAdd([s.id]); A.toast(`'${s.name}' × ${j.company} 매칭 등록`); return render();
