@@ -250,20 +250,24 @@
 </div>
 <script>
 (function(){
-  var KEY='cXdlcg==';                       // 비밀번호(base64)
+  // Q별 비밀번호(base64): Q1 qwer1 · Q2 qwer2 · Q3 qwer3 · Q4 qwer4
+  var KEYS={q1:'cXdlcjE=',q2:'cXdlcjI=',q3:'cXdlcjM=',q4:'cXdlcjQ='};
   var gate=document.getElementById('qaGate'),form=document.getElementById('qaGateForm'),
-      pw=document.getElementById('qaGatePw'),err=document.getElementById('qaGateErr'),target=null;
-  function unlocked(){try{return sessionStorage.getItem('qaGateOk')==='1'}catch(e){return false}}
+      pw=document.getElementById('qaGatePw'),err=document.getElementById('qaGateErr'),
+      title=document.getElementById('qaGateTitle'),target=null,qid=null;
+  function idOf(a){var m=a.getAttribute('href').match(/_workflow_auto\/(q[1-4])_/);return m?m[1]:null}
+  function unlocked(q){try{return sessionStorage.getItem('qaGate_'+q)==='1'}catch(e){return false}}
   function go(a){ if(a.target==='_blank'){window.open(a.href,'_blank','noopener')}else{location.href=a.href} }
-  function close(){gate.classList.remove('is-open');target=null;pw.value='';err.textContent=''}
+  function close(){gate.classList.remove('is-open');target=null;qid=null;pw.value='';err.textContent=''}
   document.addEventListener('click',function(e){
     var a=e.target.closest&&e.target.closest('a[href*="_workflow_auto/"]');
-    if(!a||unlocked())return;
-    e.preventDefault();target=a;gate.classList.add('is-open');setTimeout(function(){pw.focus()},30);
+    if(!a)return; var q=idOf(a); if(!q||unlocked(q))return;
+    e.preventDefault();target=a;qid=q;title.textContent=q.toUpperCase()+' 비밀번호 입력';
+    gate.classList.add('is-open');setTimeout(function(){pw.focus()},30);
   });
   form.addEventListener('submit',function(e){
     e.preventDefault();
-    if(btoa(pw.value.trim())===KEY){try{sessionStorage.setItem('qaGateOk','1')}catch(x){} var a=target;close();go(a)}
+    if(qid&&btoa(pw.value.trim())===KEYS[qid]){try{sessionStorage.setItem('qaGate_'+qid,'1')}catch(x){} var a=target;close();go(a)}
     else{err.textContent='비밀번호가 맞지 않습니다.';pw.select()}
   });
   document.getElementById('qaGateCancel').addEventListener('click',close);
