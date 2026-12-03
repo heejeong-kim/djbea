@@ -544,7 +544,7 @@
     const t0 = x.createdAt || cs[0]?.at || "";
     const pt = (label, at, raw, h) => { const r = Analyzer.run(raw); return { label, at, raw, h, total: r.readiness.total, items: r.readiness.items, top: r.ranks[0] }; };
     const pts = [pt("최초 등록", t0, x.baseline ? { ...x.baseline, memo: "" } : stateAt(x, t0))];
-    cs.forEach((h, i) => pts.push(pt(`${i + 1}회차`, h.at, stateAt(x, h.at), h)));
+    cs.forEach((h, i) => pts.push(pt(`${i + 1}회차`, h.at, h.fromFile ? stateAt(x, h.at) : { ...h.raw, memo: "" }, h)));   // 브라우저 기록은 저장 당시 정보 그대로
     const lastAt = pts[pts.length - 1].at;
     if ((x.revisions || []).some(v => v.at > lastAt)) pts.push(pt("현재", x.updatedAt || new Date().toISOString(), { ...x.raw, memo: "" }));
     const first = pts[0], last = pts[pts.length - 1], dv = last.total - first.total;
@@ -851,7 +851,22 @@
   bindSaved();
   // 예전(브라우저 전용) 보관분을 새 저장소로 옮긴 뒤 파일 목록 불러오기
   store.migrate("q4.surveys.v1", x => ({ id: `V${Math.random().toString(36).slice(2, 9).toUpperCase()}`, raw: x.raw, reports: x.reports || 1, createdAt: x.createdAt, updatedAt: x.updatedAt }));
-  store.load().then(() => { renderSaved(); mountRecords(); });
+  // 샘플 데이터 개편(한 달 운영 · 회차별 변화) 시 이 브라우저에 남은 예전 샘플 수정본·상담 기록은 정리(새로 등록한 구직자는 유지)
+  const DATA_REV = "2026-12-03-month1";
+  store.load().then(async () => {
+    try {
+      if (localStorage.getItem("q4.dataRev") !== DATA_REV) {
+        const files = window.Q4_SURVEYS?.surveys || [], ids = new Set(files.map(x => x.id)), names = new Set(files.map(x => x.raw?.name));
+        const loc = JSON.parse(localStorage.getItem("q4.surveys.v2") || "[]");
+        localStorage.setItem("q4.surveys.v2", JSON.stringify(loc.filter(x => !ids.has(x.id))));
+        const rec = JSON.parse(localStorage.getItem("records.q4.v1") || "[]");
+        localStorage.setItem("records.q4.v1", JSON.stringify(rec.filter(r => !names.has(r.raw?.name || r.name))));
+        localStorage.setItem("q4.dataRev", DATA_REV);
+        await store.load();
+      }
+    } catch { /* 저장소 접근 불가: 그대로 진행 */ }
+    renderSaved(); mountRecords();
+  });
   // 파일 등록 모듈에서 사용하는 공개 API
   window.CounselApp = { fill, setMode, toast, analyze: () => form.requestSubmit() };
   if (typeof FileImport !== "undefined") FileImport.init();
