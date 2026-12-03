@@ -13,7 +13,7 @@ const Discovery = (() => {
   const LS = "q3.discovery.v1", ME = "q3.manager";
   const SIZE = 30;
   const TABS = [["all", "전체"], ["done", "발굴완료"], ["wait", "대기중"], ["report", "내부 보고"]];   // 전체 = 발굴완료 + 대기중 · 내부 보고 = 대시보드·추이·보고 문구
-  const st = { msg: "sms", rp: 0, picked: new Set(), tab: "all", q: "", region: "", field: "", type: "", src: "", sort: "new", page: 1, sel: null };
+  const st = { score: "", msg: "sms", rp: 0, picked: new Set(), tab: "all", q: "", region: "", field: "", type: "", src: "", sort: "new", page: 1, sel: null };
   let opts = {};
 
   /* ---------- 저장소 ---------- */
@@ -49,7 +49,7 @@ const Discovery = (() => {
     const q = st.q.toLowerCase();
     let list = rows().filter(r => inTab(r, tab) &&
       (!st.region || r["지역"] === st.region) && (!st.field || arr(r["채용분야"]).includes(st.field)) &&
-      (!st.type || r["기업유형"] === st.type) && (!st.src || arr(r["수집처"]).includes(st.src)) &&
+      (!st.type || r["기업유형"] === st.type) && (!st.score || (scOf(r)?.total ?? -1) >= Number(st.score)) && (!st.src || arr(r["수집처"]).includes(st.src)) &&
       (!q || `${r["기업명"]} ${r["소재지"]} ${arr(r["채용분야"]).join(" ")} ${mgOf(keyOf(r)).memo || ""} ${mgOf(keyOf(r)).owner || ""}`.toLowerCase().includes(q)));
     const S = {
       new: (a, b) => String(b["첫 발굴일"] || "").localeCompare(String(a["첫 발굴일"] || "")) || (b["진행공고수"] || 0) - (a["진행공고수"] || 0),
@@ -394,7 +394,7 @@ ${posts.slice(0, 8).map(p => `  - ${p["공고명"]} | ${p["고용형태"] || "�
       }
       if (act === "export") return exportJson();
       if (act === "csv") return exportCsv();
-      if (act === "reset") { Object.assign(st, { q: "", region: "", field: "", type: "", src: "", page: 1 }); ["#dvQ", "#dvRegion", "#dvField", "#dvType", "#dvSrc"].forEach(s => { $(s).value = ""; }); return render(); }
+      if (act === "reset") { Object.assign(st, { q: "", region: "", field: "", type: "", src: "", score: "", page: 1 }); ["#dvQ", "#dvRegion", "#dvField", "#dvType", "#dvSrc", "#dvScore"].forEach(s => { $(s).value = ""; }); return render(); }
       if (act === "analyze-all") return opts.onAnalyze?.(null, { grade: "A", skip: rows().filter(r => groupOf(r) === "done").map(r => r["기업명"]) });
       const scn = e.target.closest("[data-dv-score]")?.dataset.dvScore; if (scn) return opts.onAnalyze?.(scn);
       if (act === "analyze") { const r = rows().find(x => keyOf(x) === st.sel); return opts.onAnalyze?.(r["기업명"]); }
@@ -421,7 +421,7 @@ ${posts.slice(0, 8).map(p => `  - ${p["공고명"]} | ${p["고용형태"] || "�
       }
       if (e.target.id === "dvDone") { $(".dv-donewho").textContent = e.target.checked ? "저장하면 발굴완료로 기록됨" : "저장하면 대기중으로 변경됨"; return; }
       if (e.target.id === "dvRp") { st.rp = Number(e.target.value); return renderReport(); }
-      const map = { dvRegion: "region", dvField: "field", dvType: "type", dvSrc: "src", dvSort: "sort" };
+      const map = { dvRegion: "region", dvField: "field", dvType: "type", dvSrc: "src", dvSort: "sort", dvScore: "score" };
       if (map[e.target.id]) { st[map[e.target.id]] = e.target.value; st.page = 1; render(); }
     });
     let t; $("#dvQ").addEventListener("input", e => { clearTimeout(t); t = setTimeout(() => { st.q = e.target.value.trim(); st.page = 1; render(); }, 200); });

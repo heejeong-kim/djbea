@@ -43,9 +43,9 @@
           <div class="dv-tabs" id="dvTabs"></div>
           <div class="dv-cond" id="dvCond">
             <input type="search" id="dvQ" placeholder="기업명·소재지·분야·담당자·메모 검색" />
-            <select id="dvRegion"></select><select id="dvField"></select><select id="dvType"></select><select id="dvSrc"></select>
+            <select id="dvRegion"></select><select id="dvField"></select><select id="dvType"></select><select id="dvSrc"></select><select id="dvScore" title="우선 접촉 지수 이상만 조회"><option value="">전체 접촉 지수</option><option value="90">접촉 지수 90점 이상</option><option value="80">접촉 지수 80점 이상</option><option value="70">접촉 지수 70점 이상</option><option value="60">접촉 지수 60점 이상</option><option value="50">접촉 지수 50점 이상</option><option value="40">접촉 지수 40점 이상</option><option value="30">접촉 지수 30점 이상</option><option value="20">접촉 지수 20점 이상</option><option value="10">접촉 지수 10점 이상</option></select>
             <select id="dvSort"><option value="new">최근 발굴순</option><option value="first">첫 발굴일순</option><option value="score">접촉 지수 높은순</option><option value="deadline">마감 임박순</option><option value="posts">진행 공고 많은순</option><option value="name">기업명순</option></select>
-            <button type="button" class="btn btn-ghost btn-mini" data-dv="reset">초기화</button>
+            <button type="button" class="btn btn-mini dv-reset" data-dv="reset">↺ 초기화</button>
             <span class="dv-sp"></span>
             <button type="button" class="btn btn-ghost btn-mini" data-dv="csv">CSV</button>
             <button type="button" class="btn btn-ghost btn-mini" data-dv="export" title="담당자 체크·메모를 discovery.json으로 내려받기">JSON 내보내기</button>
