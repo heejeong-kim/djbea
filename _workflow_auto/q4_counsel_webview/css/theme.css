@@ -95,3 +95,11 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); box-sh
 .saved-status .ok { color: var(--green); }
 .saved-tools { display: flex; gap: 6px; margin-left: auto; }
 .saved-note { flex-basis: 100%; margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+
+/* Q4 목록: 상담 카테고리·상담 횟수·초기화 버튼 */
+.q4-cat { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 99px; background: rgba(124, 58, 237, .1); color: #6d28d9; margin: 1px 2px 1px 0; white-space: nowrap; }
+.q4-cnt { border: 1px solid var(--line); background: #fff; border-radius: 99px; padding: 4px 12px; font: inherit; font-size: 13px; font-weight: 700; color: var(--primary); cursor: pointer; white-space: nowrap; }
+.q4-cnt:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+.rb-home .rb-reset { background: #fdeef0 !important; color: #d6455a !important; border: 1px solid rgba(214, 69, 90, .35) !important; font-weight: 700; }
+.rb-home .rb-reset:hover { background: #d6455a !important; color: #fff !important; }
+.rb-home .rb-tabs + .rb-cond { margin-top: -8px; }

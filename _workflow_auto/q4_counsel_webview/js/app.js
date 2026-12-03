@@ -26,6 +26,8 @@
     form.addEventListener("submit", onSubmit);
     $("#btnReset").addEventListener("click", () => setTimeout(() => { state.certs.clear(); state.wish.clear(); syncTags(); updatePreview(); }, 0));
     $("#btnBack").addEventListener("click", () => go(1));
+    // 헤더 「설문 가져오기」: Google Drive(설문 응답 시트) 연결 예정 — 지금은 버튼만
+    $("#btnImportSurvey")?.addEventListener("click", () => toast("Google Drive 설문 가져오기는 연결 예정입니다"));
     $("#btnNew").addEventListener("click", () => { form.reset(); state.certs.clear(); state.wish.clear(); syncTags(); updatePreview(); go(1); });
     $("#btnPrint").addEventListener("click", () => window.print());
 
@@ -218,40 +220,63 @@
   }
 
   let home = null;
+  // 상담 카테고리(자동 분류): 설문의 고민·디지털 활용·희망 직무로 판단
+  function categoryOf(raw = {}) {
+    const c = String(raw.concern || ""), out = [];
+    if (/나이|연령|고령|중장년/.test(c)) out.push("연령 장벽");
+    if (/자격|교육|훈련|배우|학원/.test(c)) out.push("자격·교육");
+    if (/컴퓨터|디지털|스마트|엑셀|IT/.test(c) || Number(raw.digital) <= 2) out.push("디지털 역량");
+    if (/이력서|자소서|면접|서류/.test(c)) out.push("서류·면접");
+    if (/급여|월급|연봉|임금|근무시간|조건/.test(c)) out.push("근로 조건");
+    if (/전환|바꾸|새로운|다른 직무|경력 단절|공백/.test(c) || ((raw.wish || [])[0] && raw.recentJob && !String((raw.wish || [])[0]).includes(String(raw.recentJob).split("·")[0]))) out.push("경력 전환");
+    return out.length ? out.slice(0, 2) : ["재취업 일반"];
+  }
+  // 상담 이력(리포트 생성 기록) — 구직자 이름+연령대로 연결
+  const consultsOf = (r) => Records.list("q4").filter(h => (h.raw?.name || h.name) === r.name && (!h.ageGroup || !r.ageGroup || h.ageGroup === r.ageGroup));
   function mountRecords() {
     const R = Records, e = R.esc;
     const reopen = (r) => { fill(r.raw); currentId = r.surveyId || ""; renderSaved(); setTimeout(() => form.requestSubmit(), 50); };
     const edit = (r) => { fill(r.raw); currentId = r.surveyId || ""; renderSaved(); go(1); toast(`'${r.name}' 설문을 불러옴`); };
-    const surveys = () => store.all().map(x => ({ ...summaryOf(x.raw), ...x, surveyId: x.id }));
+    const surveys = () => store.all().map(x => { const v = { ...summaryOf(x.raw), ...x, surveyId: x.id }; const cs = consultsOf(v);
+      return { ...v, cats: categoryOf(x.raw), consults: cs.length || (x.reports || 0), lastAt: cs[0]?.at || "" }; });
+    const catChips = (cats) => cats.map(c => `<span class="q4-cat">${e(c)}</span>`).join(" ");
     const base = [["구직자", r => `<b>${e(r.name)}</b><span class="rb-sub">${e(r.ageGroup)} · ${e(r.education)}</span>`],
       ["최근 직무 · 경력", r => `${e(r.recentJob)} · ${r.years}년`], ["추천 1순위", r => r.top[0] ? `${e(r.top[0].name)}<span class="rb-sub">적합도 ${r.top[0].score}</span>` : "-"], ["준비도", r => `${r.readiness}점`]];
     const fields = r => [["연령대 · 학력", `${e(r.ageGroup)} · ${e(r.education)}`], ["최근 직무", `${e(r.recentJob)} ${r.years}년`], ["자격증", e((r.certs || []).join(", ") || "-")],
       ["희망 직무", e((r.wishes || []).join(", ") || "-")], ["추천 직업군", r.top.map((t, i) => `${i + 1}. ${e(t.name)} · ${t.score}`).join("<br>")], ["준비도", `${r.readiness}점`], ["유사 구직자", `${r.peerCount}명 비교`]];
     const tabs = [
-        { id: "history", label: "상담 리포트 이력", history: true, note: "AI 분석으로 리포트를 만들 때마다 기록됨",
-          filters: [{ label: "구직자", get: r => r.name }, { label: "연령대", get: r => r.ageGroup }, { label: "추천 1순위", get: r => r.top[0]?.name }],
+        { id: "history", label: "상담 목록", history: true, note: "AI 분석으로 상담 리포트를 만들 때마다 1건씩 기록됨",
+          filters: [{ label: "구직자", get: r => r.name }, { label: "연령대", get: r => r.ageGroup }, { label: "상담 카테고리", get: r => categoryOf(r.raw) }, { label: "추천 1순위", get: r => r.top[0]?.name }],
           sorts: [{ label: "준비도 높은순", fn: (a, b) => b.readiness - a.readiness }, { label: "적합도 높은순", fn: (a, b) => (b.top[0]?.score || 0) - (a.top[0]?.score || 0) }],
-          columns: [["조회 일시", r => R.fmt(r.at)], ...base], text: r => `${r.name} ${r.recentJob} ${(r.wishes || []).join(" ")}`,
+          columns: [["상담 일시", r => R.fmt(r.at)], ...base, ["상담 카테고리", r => catChips(categoryOf(r.raw))]], text: r => `${r.name} ${r.recentJob} ${(r.wishes || []).join(" ")} ${categoryOf(r.raw).join(" ")}`,
           title: r => `${e(r.name)} 님 상담 사전 리포트`, fields,
           actions: [{ label: "리포트 다시 보기", primary: true, run: reopen }, { label: "설문 불러와 수정", run: edit }] },
-        { id: "surveys", label: "등록 구직자(설문)", rows: surveys, note: "data/surveys.json + 이 브라우저에 저장한 설문(이름+연령대 기준 최신본)",
+        { id: "surveys", label: "구직자 목록", rows: surveys, note: "data/surveys.json + 이 브라우저에 저장한 설문(이름+연령대 기준 최신본)",
           dateOf: r => r.updatedAt,
           filters: [{ label: "연령대", get: r => r.ageGroup }, { label: "학력", get: r => r.education }, { label: "최근 직무", get: r => r.recentJob }, { label: "희망 직무", get: r => r.wishes },
-            { label: "추천 1순위", get: r => r.top[0]?.name }, { label: "저장 위치", get: r => r._from === "local" ? "브라우저" : "파일", options: ["파일", "브라우저"] }],
+            { label: "상담 카테고리", get: r => r.cats }, { label: "추천 1순위", get: r => r.top[0]?.name }, { label: "저장 위치", get: r => r._from === "local" ? "브라우저" : "파일", options: ["파일", "브라우저"] }],
           sorts: [{ label: "준비도 높은순", fn: (a, b) => b.readiness - a.readiness }, { label: "적합도 높은순", fn: (a, b) => (b.top[0]?.score || 0) - (a.top[0]?.score || 0) },
+            { label: "최종 상담 최신순", fn: (a, b) => String(b.lastAt).localeCompare(String(a.lastAt)) }, { label: "상담 횟수 많은순", fn: (a, b) => b.consults - a.consults },
             { label: "경력 많은순", fn: (a, b) => b.years - a.years }, { label: "이름순", fn: (a, b) => String(a.name).localeCompare(String(b.name), "ko") }],
           bulkDelete: async rows => { for (const r of rows) await store.remove(r.surveyId); if (rows.some(r => r.surveyId === currentId)) currentId = ""; renderSaved(); },
-          columns: [...base, ["저장 · 수정", r => `${r._from === "local" ? "브라우저" : "파일"}<span class="rb-sub">${R.fmt(r.updatedAt)} · 리포트 ${r.reports || 0}회</span>`]],
+          columns: [...base, ["상담 카테고리", r => catChips(r.cats)], ["최종 상담일", r => r.lastAt ? R.fmt(r.lastAt) : `<span class="rb-sub">${r.consults ? "기록 없음" : "상담 전"}</span>`],
+            ["상담 횟수", r => `<button type="button" class="q4-cnt" data-rb-goto="history|0|${e(r.name)}" title="이 구직자의 상담 목록 보기">${r.consults}회 ›</button>`]],
           text: r => `${r.name} ${r.recentJob} ${(r.certs || []).join(" ")} ${(r.wishes || []).join(" ")}`, title: r => `${e(r.name)} 님 설문`,
-          fields: r => [...fields(r), ["최초 등록", R.fmt(r.createdAt)], ["최근 수정", R.fmt(r.updatedAt)], ["저장 위치", r._from === "local" ? "브라우저(파일 미반영)" : "data/surveys.json"]],
+          fields: r => [...fields(r), ["상담 카테고리", catChips(r.cats)], ["상담 횟수 · 최종 상담", `${r.consults}회 · ${r.lastAt ? R.fmt(r.lastAt) : "-"}`],
+            ["상담 이력", consultsOf(r).slice(0, 6).map(h => `${R.fmt(h.at)} · 추천 ${e(h.top?.[0]?.name || "-")}`).join("<br>") || "-"], ["최초 등록", R.fmt(r.createdAt)], ["최근 수정", R.fmt(r.updatedAt)], ["저장 위치", r._from === "local" ? "브라우저(파일 미반영)" : "data/surveys.json"]],
           actions: [{ label: "리포트 보기", primary: true, run: reopen }, { label: "설문 불러와 수정", run: edit },
             { label: "이 구직자 삭제", stay: true, run: async r => { if (!confirm(`'${r.name}' 설문을 삭제할까요?`)) return; await store.remove(r.surveyId); if (currentId === r.surveyId) currentId = ""; renderSaved(); home?.render(); toast("삭제했습니다"); } }] }
       ]
     const byId = Object.fromEntries(tabs.map(t => [t.id, t]));
     home = R.mount({
-      service: "q4", title: "",
+      service: "q4", title: "", tabsFirst: true, numbered: true,
       desc: () => `등록 구직자(설문) ${store.all().length}명 · 상담 리포트 이력은 이 브라우저에 저장 · 설문은 data/surveys.json`,
-      cta: [{ label: "＋ 새 상담 설문 등록", primary: true, run: () => { fill({}); currentId = ""; renderSaved(); go(1); } }],
+      cta: [],
+      // 탭별 등록 버튼(탭 줄 오른쪽): 구직자 목록 → 구직자 등록(새 설문) / 상담 목록 → 상담 등록(구직자 불러와 AI 분석 → 상담 1건 기록)
+      tabCta: {
+        surveys: [{ label: "＋ 구직자 등록", primary: true, run: () => { fill({}); currentId = ""; renderSaved(); go(1); } }],
+        history: [{ label: "＋ 상담 등록", primary: true, run: () => { go(1); renderSaved(); toast("위 '저장된 구직자'에서 구직자를 불러온 뒤 AI 분석을 실행하면 상담 1건이 기록됩니다"); } }]
+      },
       tabs: [byId.surveys, byId.history]
     });
   }

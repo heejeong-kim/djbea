@@ -42,6 +42,9 @@ const Records = (() => {
       .rb-hero{display:flex;align-items:flex-end;gap:16px;margin-bottom:18px}
       .rb-hero h2{font-size:24px;font-weight:700;letter-spacing:-.3px}
       .rb-hero p{color:var(--sub);font-size:14px;margin-top:4px}
+      .rb-tabs .rb-tabcta{margin-left:auto}
+      .rb-tabs .rb-tabcta.btn-primary{background:var(--primary)!important;color:#fff!important;border-color:var(--primary)!important}
+      .rb-table th.rb-no,.rb-table td.rb-no{width:52px;text-align:center;color:var(--muted)}
       .rb-hero-slim{align-items:flex-end;margin-bottom:-14px}
       .rb-hero-slim p{margin:0 0 0 2px;font-size:13.5px;font-weight:500}
       .rb-hero .rb-cta{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
@@ -113,7 +116,7 @@ const Records = (() => {
             <input type="search" class="rb-q" placeholder="통합 검색 — 모든 탭에서 이름·직무·기업·공고·메모 등을 한 번에 찾기" data-rb="q" />
             <label>기간 <select data-rb="period"><option value="">전체</option><option value="1">오늘</option><option value="7">최근 7일</option><option value="30">최근 30일</option><option value="90">최근 90일</option></select></label>
             <label>정렬 <select data-rb="sort"></select></label>
-            <button type="button" class="btn btn-ghost btn-mini" data-rb="reset">조건 초기화</button></div>
+            <button type="button" class="btn btn-ghost btn-mini rb-reset" data-rb="reset">조건 초기화</button></div>
           <div class="rb-cond-row" data-rb="filters"></div>
         </section>
         <div class="rb-tabs"></div>
@@ -123,6 +126,7 @@ const Records = (() => {
           <div class="rb-detail"></div></div>
       </main>`);
     const home = document.getElementById("view-home");
+    if (cfg.tabsFirst) home.querySelector(".rb-hero").before(home.querySelector(".rb-tabs"));   // 탭 → ※요약 → 검색 조건 순서
     const $h = (q) => home.querySelector(q);
     const tabOf = () => cfg.tabs.find(t => t.id === st.tab);
     const rowsOf = (t) => (t.history ? list(cfg.service) : (t.rows?.() || []));
@@ -174,7 +178,7 @@ const Records = (() => {
       home.querySelector(".rb-tabs").innerHTML = cfg.tabs.map(x => {
         const total = rowsOf(x).length, hit = q ? filtered(x, true).length : total;
         return `<button type="button" data-tab="${x.id}" class="${x.id === st.tab ? "is-on" : ""} ${q && !hit ? "dim" : ""}">${esc(x.label)}<em>${q ? `${hit}/${total}` : total}</em></button>`;
-      }).join("");
+      }).join("") + ((cfg.tabCta || {})[st.tab] || []).map((c, i) => `<button type="button" class="btn ${c.primary ? "btn-primary" : "btn-ghost"} rb-tabcta" data-tabcta="${i}">${esc(c.label)}</button>`).join("");
       renderCond(t);
       const rows = filtered(t), total = rowsOf(t).length;
       $h(".rb-count").innerHTML = `조회 결과 <b>${rows.length}</b>건 / 전체 ${total}건`;
@@ -184,9 +188,9 @@ const Records = (() => {
       if (!rows.some(x => rid(t, x.r, x.i) === st.sel)) st.sel = rows.length ? rid(t, rows[0].r, rows[0].i) : null;
       const allOn = rows.length && rows.every(x => st.checked.has(rid(t, x.r, x.i)));
       home.querySelector(".rb-table").innerHTML = rows.length
-        ? `<thead><tr><th class="rb-ck"><input type="checkbox" data-ck="all" ${allOn ? "checked" : ""} title="전체 선택" /></th>${t.columns.map(c => `<th>${esc(c[0])}</th>`).join("")}</tr></thead><tbody>${rows.map(x => {
+        ? `<thead><tr><th class="rb-ck"><input type="checkbox" data-ck="all" ${allOn ? "checked" : ""} title="전체 선택" /></th>${cfg.numbered ? '<th class="rb-no">번호</th>' : ""}${t.columns.map(c => `<th>${esc(c[0])}</th>`).join("")}</tr></thead><tbody>${rows.map((x, n) => {
             const k = rid(t, x.r, x.i);
-            return `<tr data-k="${esc(k)}" class="${k === st.sel ? "is-sel" : ""}"><td class="rb-ck"><input type="checkbox" data-ck="${esc(k)}" ${st.checked.has(k) ? "checked" : ""} /></td>${t.columns.map(c => `<td>${c[1](x.r)}</td>`).join("")}</tr>`;
+            return `<tr data-k="${esc(k)}" class="${k === st.sel ? "is-sel" : ""}"><td class="rb-ck"><input type="checkbox" data-ck="${esc(k)}" ${st.checked.has(k) ? "checked" : ""} /></td>${cfg.numbered ? `<td class="rb-no">${n + 1}</td>` : ""}${t.columns.map(c => `<td>${c[1](x.r)}</td>`).join("")}</tr>`;
           }).join("")}</tbody>`
         : `<tbody><tr><td class="rb-empty">${total ? "조회 조건에 맞는 항목이 없습니다. 조건을 바꾸거나 [조건 초기화]를 누르세요." : (t.empty || (t.history ? "아직 기록이 없습니다. 위 버튼으로 등록·실행하면 자동으로 쌓입니다." : "데이터가 없습니다."))}</td></tr></tbody>`;
       if (allOn) home.querySelector("[data-ck=all]").indeterminate = false;
@@ -250,6 +254,8 @@ const Records = (() => {
 
     document.addEventListener("click", e => { if (e.target.closest("[data-rb=home]")) show(); });
     home.addEventListener("click", e => {
+      const tc = e.target.closest("[data-tabcta]")?.dataset.tabcta;
+      if (tc !== undefined) { const c = cfg.tabCta[st.tab][Number(tc)]; if (!c.stay) leave(); c.run(); return; }
       const cta = e.target.closest("[data-cta]")?.dataset.cta; if (cta !== undefined) { const c = cfg.cta[Number(cta)]; if (!c.stay) leave(); c.run(); return; }
       const tab = e.target.closest("[data-tab]")?.dataset.tab; if (tab) { st.tab = tab; st.sel = null; st.checked.clear(); render(); return; }
       const bk = e.target.closest("[data-bulk]")?.dataset.bulk; if (bk) { bulk(bk); return; }
@@ -261,6 +267,9 @@ const Records = (() => {
         else e.target.checked ? st.checked.add(ck) : st.checked.delete(ck);
         render(); return;
       }
+      // 표 안 링크: data-rb-goto="탭id|필터순번|값" → 그 탭으로 이동하며 필터 적용(예: 상담 횟수 → 상담 목록)
+      const go = e.target.closest("[data-rb-goto]")?.dataset.rbGoto;
+      if (go) { const [tid, fi, v] = go.split("|"); st.tab = tid; st.sel = null; st.checked.clear(); condOf(tabOf()).f[fi] = v; render(); home.querySelector(".rb-tabs").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
       const tr = e.target.closest("tbody tr[data-k]");
       if (tr && tabOf().clickOpen && !e.target.closest("input,a,button,label")) {   // clickOpen 탭: 한 번 클릭으로 바로 상세 화면 이동
         const t = tabOf(), x = filtered(t).find(y => rid(t, y.r, y.i) === tr.dataset.k);
