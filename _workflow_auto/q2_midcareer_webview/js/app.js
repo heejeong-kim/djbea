@@ -195,10 +195,13 @@
       return;
     }
     if (state.tab === "brief") {
-      $("#tabBody").innerHTML = `<div class="seg brief-tabs"><button data-brief="seeker" class="${state.brief === "seeker" ? "is-on" : ""}">구직자 안내용(문자·카카오)</button><button data-brief="report" class="${state.brief === "report" ? "is-on" : ""}">내부 주간 보고용</button></div>
-        <div class="prompt-box" id="outBox">${esc(state.brief === "seeker" ? briefSeeker() : briefReport())}</div>
+      $("#tabBody").innerHTML = `<div class="seg brief-tabs"><button data-brief="seeker" class="${state.brief === "seeker" ? "is-on" : ""}">구직자 안내용(문자·카카오)</button><button data-brief="report" class="${state.brief === "report" ? "is-on" : ""}">내부 주간 보고용</button><button data-brief="prompt" class="${state.brief === "prompt" ? "is-on" : ""}">📝 보고서 작성 프롬프트</button></div>
+        ${state.brief === "prompt" ? `<p class="brief-desc"><b>내부 주간보고서 작성 프롬프트</b> · 이번 회차 수집 결과와 「내부 주간 보고용」 요약을 자동으로 넣음 · ChatGPT·Claude에 붙여 넣으면 결재용 주간보고서 초안이 만들어짐</p>` : ""}
+        <div class="prompt-box${state.brief === "prompt" ? " is-tall" : ""}" id="outBox">${esc(state.brief === "seeker" ? briefSeeker() : state.brief === "report" ? briefReport() : reportPrompt())}</div>
         <div class="btn-row"><button class="btn btn-primary btn-mini" id="btnCopy">복사하기</button></div>
-        <p class="note" style="margin-top:12px"><b>발송 전 확인</b> · 웹 검색 결과는 게시일·마감일이 빠지거나 지난 공고일 수 있으니 원문을 열어 확인한 뒤 안내합니다.</p>`;
+        <p class="note" style="margin-top:12px">${state.brief === "prompt"
+          ? `<b>보고 전 확인</b> · 보고서 숫자는 상단 대시보드·목록과 다시 대조하고, 웹 검색 결과는 원문으로 마감 여부를 확인합니다. 회차를 바꾸면(상단 날짜 버튼) 해당 회차 기준으로 프롬프트가 다시 만들어집니다.`
+          : `<b>발송 전 확인</b> · 웹 검색 결과는 게시일·마감일이 빠지거나 지난 공고일 수 있으니 원문을 열어 확인한 뒤 안내합니다.`}</p>`;
       return;
     }
     // 수집 대상 현황
@@ -240,6 +243,61 @@ ${E.map(e => `· ${e.title}\n   ${e.link}`).join("\n") || "이번 주 신규 교
  - 결과가 없는 대상은 sources.json 검색어 보완
 
 ※ 웹 검색 기반 자동 수집 결과로, 원문 확인 후 활용`;
+  }
+
+  // 내부 주간보고서 작성 프롬프트: 「내부 주간 보고용」 요약 + 회차 데이터 → AI가 결재용 보고서 초안 작성
+  function reportPrompt() {
+    const r = state.run, jobs = items("job"), edus = items("edu");
+    const idx = state.runs.findIndex(x => x.id === r.id), prev = idx > 0 ? state.runs[idx - 1] : null;
+    const cnt = (list) => list.reduce((o, x) => { o[x.cat] = (o[x.cat] || 0) + 1; return o; }, {});
+    const line = (o) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(", ") || "없음";
+    const newJ = jobs.filter(x => x.isNew), newE = edus.filter(x => x.isNew);
+    const srcLines = r.sources.map(s => `- ${s.name} | ${s.type === "job" ? "채용" : "교육"} | 검색 ${s.raw} → 게시 ${s.kept} | ${s.error ? "오류: " + s.error.slice(0, 60) : s.kept ? "정상" : "해당 결과 없음"}`).join("\n");
+    const linkLines = edus.slice(0, 10).map(e => { const t = EDU_TO_JOB[e.cat] || null; return `- ${e.title} (${e.cat}) → 연계 가능 채용 ${jobs.filter(j => !t || t.includes(j.cat)).length}건`; }).join("\n") || "- (이번 회차 교육 정보 없음)";
+    const itemLines = [...newJ, ...newE, ...jobs.filter(x => !x.isNew), ...edus.filter(x => !x.isNew)].slice(0, 40)
+      .map(x => `- ${x.isNew ? "[신규] " : ""}${x.type === "job" ? "채용" : "교육"} | ${x.cat} | ${x.title} | ${x.sourceName} | ${x.date || "날짜 미상"} | ${x.link}`).join("\n") || "- (게시 결과 없음)";
+    return `# 역할
+너는 대전일자리경제진흥원 중장년 일자리 지원 담당 부서의 내부 주간보고서 작성을 돕는 담당자다.
+
+# 작업
+아래 [데이터]만 근거로 「중장년 경력전환 채용·교육 정보 주간보고서」를 작성해. 결재용 내부 보고 문서 형식으로, 개조식(~함, ~임)으로 쓴다.
+
+# 보고서 구성
+1. 보고 개요: 보고 회차·기간, 작성 기준(수집 시각·방법), 한 줄 요약
+2. 주요 실적 표: 수집 대상 · 웹 검색 결과 · 정제 후 게시 · 채용공고 · 교육 개설 · 신규 · 전 회차 대비 채용 증감 — 숫자는 [데이터] 그대로
+3. 채용·교육 동향: 채용 직무 분류별 분포, 교육 분류별 분포, 신규 공고 중 주목할 항목 5개 이내(제목·출처)
+4. 경력전환 연계: 교육 과정과 수료 후 연계 가능한 채용 분야 요약
+5. 이슈 및 조치 필요 사항: 결과 없음·오류 수집 대상, 정제율이 높은 원인, 원문 확인이 필요한 항목
+6. 다음 주 계획: 후속 조치 3가지 이내(구직자 안내 발송, 수집 검색어 보완 등 — 담당자가 확정할 항목은 [확인 필요]로 표시)
+7. 붙임: 이번 회차 신규 공고 목록표(구분·분류·제목·출처·날짜)
+
+# 작성 규칙
+- [데이터]에 없는 숫자·사실·기관 정보는 만들지 않는다. 비어 있으면 "해당 없음" 또는 [확인 필요]로 쓴다.
+- 웹 검색 기반 자동 수집 결과이므로 마감일·자격 요건은 단정하지 않고 "원문 확인 필요"로 표기한다.
+- 비율(정제율, 신규 비중, 증감률)은 직접 계산하되 계산식을 괄호로 함께 적는다.
+- 개인정보(구직자 이름·연락처)는 넣지 않는다.
+- 마지막에 '검증 체크리스트'(숫자 원본 대조, 원문 링크·마감 확인, 오류 수집 대상 재확인) 3줄을 붙인다.
+- 결과는 한글(HWPX)·워드에 붙여 넣기 쉬운 표·문단으로 출력한다.
+
+# 데이터 (Q2 중장년 주간 업데이트 · ${new Date().toLocaleString("ko-KR")} 기준)
+- 보고 회차: ${r.id} (${weekLabel(r.runAt)})
+- 수집: ${DataLoader.fmt(r.runAt)} · ${r.method || "GitHub Actions"} · 대상 ${r.sources.length}곳 (화면 선택 ${state.picked.size}곳 기준)
+- 정제 과정: 웹 검색 ${r.stats.raw}건 → 대상 외 제외 ${r.stats.outOfScope}건 → 중복 제거 ${r.stats.duplicate}건 → 최종 게시 ${r.stats.final}건
+- 채용공고: ${jobs.length}건 (신규 ${newJ.length}건) / 분류별: ${line(cnt(jobs))}
+- 교육 개설: ${edus.length}건 (신규 ${newE.length}건) / 분류별: ${line(cnt(edus))}
+- 전 회차 대비 채용: ${prev ? `${prev.id} ${prev.jobs}건 → ${jobs.length}건` : "비교 회차 없음"}
+
+## 수집 대상별 결과
+${srcLines}
+
+## 경력전환 연계(교육 → 수료 후 연계 가능 채용, 최대 10건)
+${linkLines}
+
+## 게시 목록(신규 우선, 최대 40건)
+${itemLines}
+
+## 참고: 화면의 「내부 주간 보고용」 요약
+${briefReport()}`;
   }
 
   function downloadCsv() {

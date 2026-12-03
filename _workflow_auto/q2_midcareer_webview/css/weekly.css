@@ -133,3 +133,8 @@
 .list-count { margin: 0 0 8px; font-size: 13px; color: var(--sub); }
 .fb-row input#fSearch { flex: 1 1 auto !important; width: auto !important; }
 .fb-row select#fSource { flex: 0 0 280px !important; width: 280px !important; min-width: 0; }
+
+/* 주간 브리핑 · 보고서 작성 프롬프트 */
+.brief-desc { margin: 0 0 10px; font-size: 13.5px; color: var(--muted); line-height: 1.6; }
+.brief-desc b { color: var(--ink, #1f2937); }
+.prompt-box.is-tall { max-height: 560px; }
