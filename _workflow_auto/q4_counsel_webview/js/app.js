@@ -822,12 +822,22 @@
       box("swot-t", "T", "위협 Threat", r.swot.T);
 
     // 준비도
+    // 준비도: 지금 점수 + 직전 회차 대비 변화 + 회차별 흐름(상담하면서 함께 확인)
+    const rx = seekerOf(consult?.id || currentId), rh = (() => {
+      if (!rx) return null;
+      const tr = readyTrend(rx), ed = consult?.editId && consultsOf(rowOf(rx)).find(h => h.id === consult.editId);
+      const pts = (ed ? tr.pts.filter(p => p.at < ed.at) : tr.pts.filter(p => p.label !== "현재")).filter(p => !p.h || !consult?.saved || p.h.raw?.memo !== $("#cpMemo")?.value);
+      return pts.length ? { pts, prev: pts[pts.length - 1], cur: ed ? `${tr.pts.find(p => p.h?.id === ed.id)?.label || "이번"}` : consult ? `${consult.n}회차` : "지금" } : null;
+    })();
+    const dv = (a, b) => { const v = a - b; return `<i class="rd ${v > 0 ? "up" : v < 0 ? "down" : ""}">${v > 0 ? "▲" : v < 0 ? "▼" : "−"}${Math.abs(v) || ""}</i>`; };
     $("#readiness").innerHTML = `
       <div class="gauge" style="--v:${r.readiness.total}"><div><span><b>${r.readiness.total}</b><br><small>/ 100</small></span></div></div>
       <div class="ready-list">
-        ${r.readiness.items.map(it => `
-          <div><span>${it.label}</span><div class="bar"><i data-w="${it.v}"></i></div><em>${it.v}</em></div>`).join("")}
-      </div>`;
+        ${r.readiness.items.map((it, i) => `
+          <div><span>${it.label}</span><div class="bar"><i data-w="${it.v}"></i></div><em>${it.v}${rh ? dv(it.v, rh.prev.items[i].v) : ""}</em></div>`).join("")}
+      </div>
+      ${rh ? `<div class="ready-hist"><div class="rh-head"><b>준비도 변화</b><span>직전(${esc(rh.prev.label)}) ${rh.prev.total}점 → ${esc(rh.cur)} ${r.readiness.total}점 ${dv(r.readiness.total, rh.prev.total)} · 최초 대비 ${dv(r.readiness.total, rh.pts[0].total)}</span></div>
+        <ol>${rh.pts.map(p => `<li title="${esc(p.label)} ${Records.fmt(p.at)} · 추천 1순위 ${esc(p.top.name)}"><b>${p.total}</b><span>${esc(p.label)}</span></li>`).join("")}<li class="is-now"><b>${r.readiness.total}</b><span>${esc(rh.cur)}</span></li></ol></div>` : ""}`;
 
     $("#questions").innerHTML = r.questions.map(q => `<li>${esc(q)}</li>`).join("");
     $("#actions").innerHTML = r.actions.map(a => `<li><b>${a.term}</b><span>${esc(a.text)}</span></li>`).join("");
