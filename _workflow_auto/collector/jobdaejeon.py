@@ -4,7 +4,7 @@ jobdaejeon.py — 대전일자리정보망 구인정보 웹 크롤링 (Q1 매칭
   · 대상: https://www.jobdaejeon.or.kr  「구인정보 › 워크넷(고용24) 대전 구인」 목록
           (공공기관 공개 목록 · robots.txt 없음 · 로그인 불필요)
   · 방식: 목록 페이지(1페이지 10건)를 최신 등록순으로 MAX_PAGES까지 읽어 표를 파싱
-  · 예의: 페이지 사이 0.7초 쉬고, 식별 가능한 User-Agent 사용, 상세 페이지는 열지 않음(목록 정보만 사용)
+  · 예의: 동시 요청 3개 이하·0.3초 간격, 식별 가능한 User-Agent 사용, 상세 페이지는 열지 않음(목록 정보만 사용)
   · 공고 상세 링크는 고용24 원문(empDetailAuthView)으로 연결됨
 """
 import os
@@ -18,7 +18,8 @@ LIST_URL = "https://www.jobdaejeon.or.kr/public/html/Business.do?pg=%2Fgabin%2Fb
 SOURCE = "대전일자리정보망"
 UA = "djbea-education-collector/1.0 (+https://heejeong-kim.github.io/djbea/)"
 MAX_PAGES = int(os.environ.get("JOBDAEJEON_PAGES", "30"))     # 30페이지 = 최신 공고 약 300건
-DELAY = 0.7
+DELAY = 0.3
+WORKERS = 3
 
 
 class _Table(HTMLParser):
@@ -105,17 +106,24 @@ def parse(html):
     return [x for x in out if x["company"] and x["title"]]
 
 
+def _page(n):
+    time.sleep(DELAY * ((n - 1) % WORKERS))       # 동시에 몰리지 않게 살짝 엇갈려 요청
+    return n, parse(_fetch(n))
+
+
 def crawl(max_pages=MAX_PAGES):
+    """목록 페이지를 3개씩 동시에 받아 속도를 높임(사이트 부담을 줄이려 동시 요청은 3개로 제한)"""
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=WORKERS) as pool:
+        pages = dict(pool.map(_page, range(1, max_pages + 1)))
     rows, seen = [], set()
-    for page in range(1, max_pages + 1):
-        got = parse(_fetch(page))
-        new = [g for g in got if (g["company"], g["title"]) not in seen]
+    for n in sorted(pages):
+        new = [g for g in pages[n] if (g["company"], g["title"]) not in seen]
         if not new:
             break
         for g in new:
             seen.add((g["company"], g["title"]))
         rows += new
-        time.sleep(DELAY)
     return rows
 
 

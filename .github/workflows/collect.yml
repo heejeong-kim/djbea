@@ -54,5 +54,5 @@ jobs:
             echo "변경 없음"
           else
             git commit -m "자동 수집(${{ github.event_name == 'workflow_dispatch' && '지금 수집' || '주간' }}) $(TZ=Asia/Seoul date +'%Y-%m-%d %H:%M')"
-            git push
+            for i in 1 2 3; do git pull --rebase -q && git push && break; echo "push 재시도 $i"; sleep 3; done
           fi
