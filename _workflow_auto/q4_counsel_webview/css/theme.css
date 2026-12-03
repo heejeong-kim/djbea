@@ -369,3 +369,10 @@ body.is-summary .flow-bar, body.is-summary #btnBack { display: none !important; 
 .ready-hist li span { font-size: 10.5px; color: var(--muted); }
 .ready-hist li.is-now { background: linear-gradient(135deg, #6d4aff, #16b2a6); }
 .ready-hist li.is-now b, .ready-hist li.is-now span { color: #fff; }
+/* 지난 상담 요약: 날짜 위 · 내용 아래로 쌓기 */
+.prev-item { grid-template-columns: 1fr 14px; row-gap: 3px; padding: 8px 10px; }
+.prev-item + .prev-item { border-top: 1px dashed var(--line); border-radius: 0; }
+.prev-item span { grid-column: 1; grid-row: 1; font-weight: 600; }
+.prev-item i { grid-column: 2; grid-row: 1; }
+.prev-item .pv-t { grid-column: 1 / -1; line-height: 1.55; }
+.prev-item em { grid-column: 1 / -1; }

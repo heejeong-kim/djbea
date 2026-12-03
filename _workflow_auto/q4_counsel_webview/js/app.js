@@ -409,7 +409,7 @@
     const prev = all.filter(h => h.id !== consult.editId && (!me || h.at < me.at) && (!consult.saved || h.raw?.memo !== $("#cpMemo").value)).slice(0, 2);   // 수정 중인 회차는 빼고 그 이전 상담만
     $("#cpPrev").hidden = !prev.length;
     $("#cpPrev").innerHTML = prev.length ? `<b>지난 상담 요약</b>${prev.map(h => { const next = (String(h.raw?.memo || "").match(/다음 (?:조치|상담)\s*[:：]\s*([^\n]+)/) || [])[1];
-      return `<a href="#" class="prev-item" data-prev-consult="${esc(h.id)}" title="이 상담 보기"><span>${Records.fmt(h.at)}</span>${esc(String(h.raw?.memo || "").replace(/\n/g, " ").slice(0, 90))}${next ? `<em>다음 조치: ${esc(next)}</em>` : ""}<i>›</i></a>`; }).join("")}` : "";
+      return `<a href="#" class="prev-item" data-prev-consult="${esc(h.id)}" title="이 상담 보기"><span>${Records.fmt(h.at)}</span><div class="pv-t">${esc(String(h.raw?.memo || "").split("\n").filter(l => !/^다음 (?:조치|상담)/.test(l.trim())).join(" · ").slice(0, 110))}</div>${next ? `<em>다음 조치: ${esc(next)}</em>` : ""}<i>›</i></a>`; }).join("")}` : "";
     $("#cpSave").textContent = consult.saved ? "저장 완료 · 구직자 상세로 →" : consult.editId ? "상담 내역 저장" : "상담 저장 · 리포트 갱신";
   }
 
