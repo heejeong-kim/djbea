@@ -133,7 +133,7 @@ const Records = (() => {
     if (cfg.tabsFirst) home.querySelector(".rb-hero").before(home.querySelector(".rb-tabs"));   // 탭 → ※요약 → 검색 조건 순서
     const $h = (q) => home.querySelector(q);
     const tabOf = () => cfg.tabs.find(t => t.id === st.tab);
-    const rowsOf = (t) => (t.history ? list(cfg.service) : (t.rows?.() || []));
+    const rowsOf = (t) => (t.history ? [...list(cfg.service), ...(t.extraRows?.() || [])].sort((a, b) => String(b.at).localeCompare(String(a.at))) : (t.rows?.() || []));   // extraRows: 파일 등 다른 곳의 기록
     const rid = (t, r, i) => String(r.id ?? r.key ?? `${t.id}-${i}`);
     const dateOf = (t) => t.dateOf || (t.history ? (r => r.at) : null);
     const asArr = (v) => Array.isArray(v) ? v : (v === undefined || v === null || v === "" ? [] : [v]);
@@ -252,8 +252,9 @@ const Records = (() => {
         st.checked.clear(); render();
       }
     }
-    function show(tab) {
+    function show(tab, filter) {                                  // filter: [필터순번, 값] — 예) 상담 목록을 특정 구직자로
       if (tab) { st.tab = tab; st.sel = null; st.checked.clear(); }
+      if (filter) condOf(tabOf()).f[filter[0]] = filter[1];
       document.body.classList.add("is-home"); render(); window.scrollTo({ top: 0 });
     }
     function leave() { document.body.classList.remove("is-home"); }
