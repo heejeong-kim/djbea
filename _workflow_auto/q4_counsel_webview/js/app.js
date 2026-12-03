@@ -250,7 +250,7 @@
           sorts: [{ label: "준비도 높은순", fn: (a, b) => b.readiness - a.readiness }, { label: "적합도 높은순", fn: (a, b) => (b.top[0]?.score || 0) - (a.top[0]?.score || 0) }],
           columns: [["상담 일시", r => R.fmt(r.at)], ...base, ["상담 카테고리", r => catChips(categoryOf(r.raw))]], text: r => `${r.name} ${r.recentJob} ${(r.wishes || []).join(" ")} ${categoryOf(r.raw).join(" ")}`,
           title: r => `${e(r.name)} 님 상담 사전 리포트`, fields,
-          actions: [{ label: "리포트 다시 보기", primary: true, run: reopen }, { label: "설문 불러와 수정", run: edit }] },
+          actions: [{ label: "리포트 다시 보기", primary: true, run: reopen }, { label: "상담 정보 수정", run: edit }] },
         { id: "surveys", label: "구직자 목록", rows: surveys, note: "data/surveys.json + 이 브라우저에 저장한 설문(이름+연령대 기준 최신본)",
           dateOf: r => r.updatedAt,
           filters: [{ label: "연령대", get: r => r.ageGroup }, { label: "학력", get: r => r.education }, { label: "최근 직무", get: r => r.recentJob }, { label: "희망 직무", get: r => r.wishes },
@@ -264,7 +264,7 @@
           text: r => `${r.name} ${r.recentJob} ${(r.certs || []).join(" ")} ${(r.wishes || []).join(" ")}`, title: r => `${e(r.name)} 님 설문`,
           fields: r => [...fields(r), ["상담 카테고리", catChips(r.cats)], ["상담 횟수 · 최종 상담", `${r.consults}회 · ${r.lastAt ? R.fmt(r.lastAt) : "-"}`],
             ["상담 이력", consultsOf(r).slice(0, 6).map(h => `${R.fmt(h.at)} · 추천 ${e(h.top?.[0]?.name || "-")}`).join("<br>") || "-"], ["최초 등록", R.fmt(r.createdAt)], ["최근 수정", R.fmt(r.updatedAt)], ["저장 위치", r._from === "local" ? "브라우저(파일 미반영)" : "data/surveys.json"]],
-          actions: [{ label: "리포트 보기", primary: true, run: reopen }, { label: "설문 불러와 수정", run: edit },
+          actions: [{ label: "리포트 보기", primary: true, run: reopen }, { label: "상담 정보 수정", run: edit },
             { label: "이 구직자 삭제", stay: true, run: async r => { if (!confirm(`'${r.name}' 설문을 삭제할까요?`)) return; await store.remove(r.surveyId); if (currentId === r.surveyId) currentId = ""; renderSaved(); home?.render(); toast("삭제했습니다"); } }] }
       ]
     const byId = Object.fromEntries(tabs.map(t => [t.id, t]));
