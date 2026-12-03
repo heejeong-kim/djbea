@@ -211,3 +211,10 @@ body.is-board .topbar .hd-btn { display: inline-flex; }
 .bd-cond .bd-collect { height: 40px; padding: 4px 14px 4px 8px; }
 .bd-cond .bd-collect-ic { width: 24px; height: 24px; }
 body:not(.is-bd-detail) .bd-head { display: none; }   /* 목록 화면: 제목·버튼 줄 없음 */
+
+/* 매칭 현황: 현재 매칭 / 매칭 이력 보기 전환 */
+.bd-views { display: flex; gap: 0; padding: 16px 20px 0; }
+.bd-views button { border: 1px solid var(--line); background: var(--panel); font: inherit; font-size: 14px; padding: 8px 16px; cursor: pointer; color: var(--sub); border-radius: 0; }
+.bd-views button + button { border-left: 0; }
+.bd-views button.is-on { background: var(--text); border-color: var(--text); color: #fff; font-weight: 600; }
+.bd-views button b { font-family: var(--mono); font-weight: 500; margin-left: 4px; }

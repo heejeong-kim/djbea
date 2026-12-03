@@ -110,22 +110,23 @@
         </section>
       </div>
 
-      <section class="panel">
-        <div class="panel-head">
-          <div class="seg" id="mainTabs">
-            <button class="is-on" data-tab="job">채용공고</button>
-            <button data-tab="edu">교육 개설</button>
-            <button data-tab="link">경력전환 연계</button>
-            <button data-tab="brief">주간 브리핑</button>
-            <button data-tab="sources">수집 대상 현황</button>
-          </div>
-          <div class="filters" id="filters">
-            <select id="fSource"><option value="">전체 출처</option></select>
-            <label class="check" style="font-size:13px"><input type="checkbox" id="fNew" /> 신규만</label>
-            <input id="fSearch" placeholder="제목·내용 검색" />
-          </div>
+      <section class="panel list-panel">
+        <div class="main-tabs" id="mainTabs">
+          <button class="is-on" data-tab="job">채용공고</button>
+          <button data-tab="edu">교육 개설</button>
+          <button data-tab="link">경력전환 연계</button>
+          <button data-tab="brief">주간 브리핑</button>
+          <button data-tab="sources">수집 대상 현황</button>
         </div>
-        <div class="cat-chips" id="catChips"></div>
+        <div class="filter-box" id="filters">
+          <div class="fb-row">
+            <span class="fb-label">검색</span>
+            <input id="fSearch" placeholder="제목·내용 검색" />
+            <select id="fSource"><option value="">전체 출처</option></select>
+            <label class="check fb-new"><input type="checkbox" id="fNew" /> 신규만</label>
+          </div>
+          <div class="fb-row"><span class="fb-label">분류</span><div class="cat-chips" id="catChips"></div></div>
+        </div>
         <div id="tabBody"></div>
       </section>
     </main>

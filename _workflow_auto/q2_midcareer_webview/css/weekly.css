@@ -115,3 +115,21 @@
 .week-meta { margin: 0 0 18px !important; font-size: 13.5px; color: var(--sub); font-weight: 500; }
 .topbar { display: flex !important; justify-content: space-between; align-items: center; }
 .topbar .topbar-meta { margin-left: auto; }
+
+/* 목록 패널: 큰 탭 · 필터 묶음 · 번호 */
+.list-panel { padding-top: 0; }
+.main-tabs { display: flex; border-bottom: 1px solid #e6dccb; margin: 0 -24px 18px; padding: 0 24px; }
+.main-tabs button { border: 0; background: transparent; font: inherit; font-size: 18px; font-weight: 600; color: var(--sub); padding: 20px 26px 16px; cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+.main-tabs button:hover { color: var(--text); }
+.main-tabs button.is-on { color: var(--text); border-bottom-color: var(--text); }
+.filter-box { border: 1px solid #e6dccb; border-radius: 14px; background: #faf6ef; padding: 14px 18px; display: grid; gap: 10px; margin-bottom: 14px; }
+.fb-row { display: flex; align-items: center; gap: 10px; }
+.fb-label { width: 40px; flex: none; font-size: 13px; font-weight: 700; color: var(--sub); }
+.fb-row input#fSearch { flex: 1; min-width: 240px; }
+.fb-row select { min-width: 220px; }
+.fb-row .cat-chips { margin: 0; }
+.fb-new { white-space: nowrap; font-size: 14px; }
+.tbl th.no, .tbl td.no { width: 56px; text-align: center; color: var(--muted); font-variant-numeric: tabular-nums; }
+.list-count { margin: 0 0 8px; font-size: 13px; color: var(--sub); }
+.fb-row input#fSearch { flex: 1 1 auto !important; width: auto !important; }
+.fb-row select#fSource { flex: 0 0 280px !important; width: 280px !important; min-width: 0; }

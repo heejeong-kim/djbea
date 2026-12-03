@@ -153,7 +153,8 @@
 
   function itemTable(list) {
     if (!list.length) return `<p class="empty">조건에 맞는 결과가 없습니다.</p>`;
-    return `<div class="tbl-wrap"><table class="tbl"><thead><tr><th style="width:46%">제목 · 요약</th><th>분류</th><th>출처</th><th>날짜</th><th>원문</th></tr></thead><tbody>${list.map(x => `<tr>
+    return `<p class="list-count">조회 ${list.length}건</p><div class="tbl-wrap"><table class="tbl"><thead><tr><th class="no">번호</th><th style="width:46%">제목 · 요약</th><th>분류</th><th>출처</th><th>날짜</th><th>원문</th></tr></thead><tbody>${list.map((x, i) => `<tr>
+      <td class="no">${i + 1}</td>
       <td>${x.isNew ? '<span class="new-dot">NEW</span>' : ""}<b>${esc(x.title)}</b><div class="snip">${esc(x.snippet)}</div></td>
       <td><span class="chip ${x.type === "job" ? "" : "chip-green"}">${esc(x.cat)}</span></td>
       <td style="font-size:12.5px">${esc(x.sourceName)}<br><span style="color:var(--muted)">${esc(x.host)}</span></td>
@@ -164,8 +165,7 @@
   function renderTab() {
     [...$("#mainTabs").children].forEach(b => b.classList.toggle("is-on", b.dataset.tab === state.tab));
     const listTab = state.tab === "job" || state.tab === "edu";
-    $("#filters").style.visibility = listTab ? "visible" : "hidden";
-    $("#catChips").style.display = listTab ? "flex" : "none";
+    $("#filters").style.display = listTab ? "" : "none";
 
     if (listTab) {
       const base = items(state.tab), cats = Object.keys(state.tab === "job" ? state.cfg?.jobCategories || {} : state.cfg?.eduCategories || {}).concat("기타");
