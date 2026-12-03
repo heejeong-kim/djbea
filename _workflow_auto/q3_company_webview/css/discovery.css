@@ -126,3 +126,11 @@ body:not(.is-dv) #view-companies { display: none !important; }
 .dv-sc b { font-size: 14px; }
 .dv-dscore { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--sub); margin-right: 6px; }
 .dv-dscore b { color: var(--text); font-size: 16px; }
+/* 우선 접촉기업 카드: 진한 색 CTA */
+.dv-kpi.dv-kpi-score { background: linear-gradient(135deg, #2f5bea, #1e40af); border-color: #1e40af; color: #fff; box-shadow: 0 8px 22px rgba(47, 91, 234, .28); }
+.dv-kpi.dv-kpi-score span, .dv-kpi.dv-kpi-score > small { color: rgba(255, 255, 255, .88); }
+.dv-kpi.dv-kpi-score b, .dv-kpi.dv-kpi-score b small { color: #fff; }
+.dv-kpi.dv-kpi-score span { display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+.dv-kpi-go { font-style: normal; font-size: 12.5px; font-weight: 700; background: rgba(255, 255, 255, .18); padding: 3px 10px; border-radius: 99px; }
+.dv-kpi.dv-kpi-score:hover { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(47, 91, 234, .38); border-color: #1e40af; }
+.dv-kpi.dv-kpi-score:hover .dv-kpi-go { background: #fff; color: #1e40af; }

@@ -84,11 +84,13 @@
     const target = loaded.companies.filter(c =>
       state.regions.has(c.region) && c.fields.some(f => state.fields.has(f)) &&
       (state.type === "all" || c.type === state.type) && c.sources.some(s => state.sources.has(s)));
-    state.results = Scorer.run(target);
+    const skip = new Set(opts.skip || []);                       // 우선 접촉기업: 이미 발굴완료한 기업은 제외
+    state.results = Scorer.run(target.filter(c => !skip.has(c.name)));
 
     if (opts.quick) {
       state.running = false;
       if (opts.selectName) { $("#fGrade").value = "C"; $("#fInd").value = ""; $("#fType").value = ""; $("#fHideClosed").checked = false; }
+      if (opts.grade) { $("#fGrade").value = opts.grade; $("#fInd").value = ""; $("#fType").value = ""; $("#fHideClosed").checked = true; }
       renderResult();
       if (opts.selectName) {
         const hit = state.results.find(r => r.company.name === opts.selectName);
@@ -313,7 +315,7 @@ ${r.actions.map(x => ` · ${x.t}: ${x.d}`).join("\n")}
   initSetup(); initResult(); renderSrcStatus();
   Discovery.mount({
     toast,
-    onAnalyze: (name) => { applySettings({ sources: SOURCES.map(x => x.id), regions: [...REGIONS], fields: [...FIELDS], type: "all" }); run({ quick: true, noLog: true, selectName: name }); }
+    onAnalyze: (name, o = {}) => { applySettings({ sources: SOURCES.map(x => x.id), regions: [...REGIONS], fields: [...FIELDS], type: "all" }); run({ quick: true, noLog: true, selectName: name, grade: o.grade, skip: o.skip }); }
   });
   document.addEventListener("click", e => { if (e.target.closest("[data-go-list]")) { e.preventDefault(); showList(); } });
 })();

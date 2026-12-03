@@ -73,7 +73,7 @@ const Discovery = (() => {
     $("#dvKpis").innerHTML = kpi("all", "총 기업", "수집·등록된 전체 기업") +
       kpi("done", "발굴완료", `담당자 체크 · 전체의 ${cnt.all ? Math.round(cnt.done / cnt.all * 100) : 0}%`, "up") +
       kpi("wait", "대기중", "아직 발굴완료 처리 전(해제 포함)") +
-      `<button type="button" class="kpi dv-kpi dv-kpi-score" data-dv="analyze-all" title="우선 접촉 지수 분석 화면으로 이동"><span>우선 접촉(S·A) · 대기중</span><b>${all.filter(r => groupOf(r) === "wait" && GO[scOf(r)?.grade] >= 2).length}<small>개사</small></b><small>우선 접촉 지수 65점 이상 · 분석 보기 →</small></button>`;
+      `<button type="button" class="kpi dv-kpi dv-kpi-score" data-dv="analyze-all" title="우선 접촉기업 순위(우선 접촉 지수 분석) 바로 보기"><span>우선 접촉기업 <em class="dv-kpi-go">바로 보기 →</em></span><b>${all.filter(r => groupOf(r) === "wait" && GO[scOf(r)?.grade] >= 2).length}<small>개사</small></b><small>대기중 중 우선 접촉 지수 S·A(65점 이상)</small></button>`;
     $("#dvTabs").innerHTML = TABS.map(([k, l]) => `<button type="button" data-dv-tab="${k}" class="${st.tab === k ? "is-on" : ""} ${k === "report" ? "dv-tab-report" : ""}">${k === "report" ? `📊 ${l}` : `${l}(${cnt[k]})`}</button>`).join("");
     const isRp = st.tab === "report";
     ["#dvCond", "#dvListbar", "#dvTableWrap", "#dvPager"].forEach(id => $(id).classList.toggle("is-hidden", isRp));
@@ -395,7 +395,7 @@ ${posts.slice(0, 8).map(p => `  - ${p["공고명"]} | ${p["고용형태"] || "�
       if (act === "export") return exportJson();
       if (act === "csv") return exportCsv();
       if (act === "reset") { Object.assign(st, { q: "", region: "", field: "", type: "", src: "", page: 1 }); ["#dvQ", "#dvRegion", "#dvField", "#dvType", "#dvSrc"].forEach(s => { $(s).value = ""; }); return render(); }
-      if (act === "analyze-all") return opts.onAnalyze?.();
+      if (act === "analyze-all") return opts.onAnalyze?.(null, { grade: "A", skip: rows().filter(r => groupOf(r) === "done").map(r => r["기업명"]) });
       const scn = e.target.closest("[data-dv-score]")?.dataset.dvScore; if (scn) return opts.onAnalyze?.(scn);
       if (act === "analyze") { const r = rows().find(x => keyOf(x) === st.sel); return opts.onAnalyze?.(r["기업명"]); }
       if (act === "save") {
