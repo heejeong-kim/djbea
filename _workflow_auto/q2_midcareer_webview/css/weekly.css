@@ -152,3 +152,10 @@
 .wk-runs { list-style: none; margin: 0; padding: 4px 0; display: grid; gap: 6px; }
 .wk-runs li { display: grid; grid-template-columns: 200px 1fr auto auto; gap: 10px; align-items: center; font-size: 13px; }
 .wk-runs em { font-style: normal; color: var(--muted); }
+
+/* 주차 타이틀: 이번 주 = 진하게, 지난 주차 = 회색 */
+.week-title.is-past b { color: var(--muted, #9ca3af); }
+.wk-tbl tr:not(.is-cur) .wk-name b { color: var(--muted, #9ca3af); font-weight: 600; }
+.wk-tbl tr.is-cur .wk-name b { color: var(--ink, #1f2937); font-weight: 700; }
+.wk-body { margin-top: 8px; }
+.wk-tbl th.wk-act { text-align: right; padding-right: 28px; }

@@ -134,7 +134,9 @@
     const newCnt = r.items.filter(x => x.isNew).length;
     const diff = prev ? jobs.length - prev.jobs : null;
     const latest = r.id === state.runs[state.runs.length - 1]?.id;
-    $("#weekTitle").innerHTML = `<b>${latest ? "이번 주 주간 업데이트" : "지난 주간 업데이트"}</b><span>${weekLabel(r.runAt)}</span>` +
+    const wl = weekLabel(r.runAt);
+    $("#weekTitle").classList.toggle("is-past", !latest);
+    $("#weekTitle").innerHTML = `<b>${wl.split(" (")[0]}</b><span>${wl.match(/\((.*)\)/)?.[1] || ""}${latest ? " · 이번 주" : " · 지난 주차"}</span>` +
       (latest ? "" : `<button type="button" class="btn btn-ghost btn-mini" data-run="${state.runs[state.runs.length - 1].id}">이번 주로 →</button>`);
     $("#kpis").innerHTML = `
       <button type="button" class="kpi" data-kpi="job"><span>채용공고</span><b>${jobs.length}건</b><small>대전권 · 중장년 관련 · 목록 보기</small></button>
@@ -342,11 +344,11 @@ ${briefReport()}`;
     if (!W.length) { $("#wkBody").innerHTML = `<p class="empty">아직 수집 회차가 없습니다. 헤더의 [⟳ 지금 수집]으로 첫 데이터를 모으세요.</p>`; return; }
     const diff = (w) => { const i = W.indexOf(w), p = W[i - 1]; if (!p) return `<span class="wk-diff">-</span>`;
       const d = (w.jobs + w.edus) - (p.jobs + p.edus); return `<span class="wk-diff ${d > 0 ? "up" : d < 0 ? "down" : ""}">${d > 0 ? "▲" : d < 0 ? "▼" : "−"} ${Math.abs(d)}</span>`; };
-    $("#wkBody").innerHTML = `<p class="list-count">조회 ${W.length}주</p><div class="tbl-wrap"><table class="tbl wk-tbl"><thead><tr>
+    $("#wkBody").innerHTML = `<p class="list-count">조회 ${W.length}주 · 「회차 n회」를 펼치면 같은 주의 수집 회차별로 보기·CSV 가능</p><div class="tbl-wrap"><table class="tbl wk-tbl"><thead><tr>
       <th class="no">번호</th><th>주차</th><th>수집</th><th class="num">채용</th><th class="num">교육</th><th class="num">신규</th><th class="num">전주 대비</th><th>수집 대상</th><th class="wk-act">관리</th></tr></thead><tbody>
       ${list.map((w, i) => `<tr class="${w === cur ? "is-cur" : ""}">
         <td class="no">${W.length - i}</td>
-        <td><b>${esc(w.label.split(" (")[0])}</b>${w === cur ? ' <span class="chip chip-green">이번 주</span>' : ""}<div class="snip">${esc(w.label.match(/\((.*)\)/)?.[1] || "")}</div></td>
+        <td class="wk-name"><b>${esc(w.label.split(" (")[0])}</b>${w === cur ? ' <span class="chip chip-green">이번 주</span>' : ""}<div class="snip">${esc(w.label.match(/\((.*)\)/)?.[1] || "")}</div></td>
         <td style="white-space:nowrap">${DataLoader.fmt(w.run.runAt)}${w.runs.length > 1 ? `<br><button type="button" class="wk-more" data-wk-open="${w.key}">회차 ${w.runs.length}회 ▾</button>` : `<div class="snip">회차 1회</div>`}</td>
         <td class="num">${w.jobs}</td><td class="num">${w.edus}</td><td class="num">${w.news}</td><td class="num">${diff(w)}</td>
         <td>${w.err ? `<span class="chip chip-red">오류 ${w.err}</span> ` : ""}<span class="snip">결과 있음 ${w.ok}/${w.srcs}</span></td>
