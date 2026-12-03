@@ -159,3 +159,5 @@
 .wk-tbl tr.is-cur .wk-name b { color: var(--ink, #1f2937); font-weight: 700; }
 .wk-body { margin-top: 8px; }
 .wk-tbl th.wk-act { text-align: right; padding-right: 28px; }
+#refRuns { display: inline-flex; gap: 6px; margin-right: 6px; }
+.btn-ref { color: var(--sub); }

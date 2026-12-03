@@ -134,9 +134,17 @@
     const diff = prev ? jobs.length - prev.jobs : null;
     const latest = r.id === state.runs[state.runs.length - 1]?.id;
     const wl = weekLabel(r.runAt);
+    // [참고] 같은 주의 이전 수집분(예: 12/02일자) — 최신 화면에서 참고용으로 열기
+    const md = (iso) => { const d = new Date(iso); return `${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")}`; };
+    const lastRun = (state.data?.runs || []).slice(-1)[0];
+    const refs = (state.data?.runs || []).filter(x => x !== lastRun && weekKey(x.runAt) === weekKey(lastRun.runAt));
+    $("#refRuns").innerHTML = (latest || r === lastRun)
+      ? refs.map(x => `<button type="button" class="btn btn-ghost btn-mini btn-ref" data-run="${x.id}" title="${DataLoader.fmt(x.runAt)} 수집 결과(참고용)">[참고] ${md(x.runAt)}일자</button>`).join("")
+      : (refs.includes(r) ? `<button type="button" class="btn btn-ghost btn-mini" data-run="${lastRun.id}">최신 데이터로 →</button>` : "");
+    const isRef = refs.includes(r);
     $("#weekTitle").classList.toggle("is-past", !latest);
-    $("#weekTitle").innerHTML = `<b>${wl.split(" (")[0]}</b><span>${wl.match(/\((.*)\)/)?.[1] || ""}${latest ? " · 이번 주" : " · 지난 주차"}</span>` +
-      (latest ? "" : `<button type="button" class="btn btn-ghost btn-mini" data-run="${state.runs[state.runs.length - 1].id}">이번 주로 →</button>`);
+    $("#weekTitle").innerHTML = `<b>${wl.split(" (")[0]}</b><span>${wl.match(/\((.*)\)/)?.[1] || ""}${isRef ? ` · [참고] ${md(r.runAt)}일자 수집` : latest ? " · 이번 주" : " · 지난 주차"}</span>` +
+      (latest || isRef ? "" : `<button type="button" class="btn btn-ghost btn-mini" data-run="${state.runs[state.runs.length - 1].id}">이번 주로 →</button>`);
     $("#kpis").innerHTML = `
       <button type="button" class="kpi" data-kpi="job"><span>채용공고</span><b>${jobs.length}건</b><small>대전권 · 중장년 관련 · 목록 보기</small></button>
       <button type="button" class="kpi" data-kpi="edu"><span>교육 개설 정보</span><b>${edus.length}건</b><small>재취업·자격·디지털·창업 · 목록 보기</small></button>
@@ -394,6 +402,7 @@ ${briefReport()}`;
       const b = e.target.closest("[data-brief]"); if (b) { state.brief = b.dataset.brief; renderTab(); }
       if (e.target.id === "btnCopy") navigator.clipboard.writeText($("#outBox").textContent).then(() => toast("복사했습니다"));
     });
+    $("#refRuns").addEventListener("click", e => { const id = e.target.closest("[data-run]")?.dataset.run; if (id) openRun(id); });
     $("#weekTitle").addEventListener("click", e => { const id = e.target.closest("[data-run]")?.dataset.run; if (id) openRun(id); });
     // KPI 카드 → 아래 목록을 해당 조건으로 바꾸고 이동
     $("#kpis").addEventListener("click", e => {
