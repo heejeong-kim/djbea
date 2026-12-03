@@ -128,3 +128,15 @@ body.is-home .flow-bar { display: none; }
 .topbar { display: flex !important; align-items: center; }
 .topbar .topbar-meta { margin-left: auto; }
 #livePreview[hidden] { display: none !important; }
+.memo-fmt { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.memo-fmt button { border: 1px solid var(--line); background: #fff; border-radius: 99px; padding: 6px 12px; font: inherit; font-size: 12.5px; font-weight: 600; color: var(--sub); cursor: pointer; }
+.memo-fmt button:hover { border-color: var(--primary); color: var(--primary); background: #faf7ff; }
+.prev-box { border: 1px dashed rgba(124, 58, 237, .4); background: #faf7ff; border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; font-size: 13px; display: grid; gap: 6px; }
+.prev-box[hidden] { display: none; }
+.prev-box > b { color: #6d28d9; font-size: 12.5px; }
+.prev-box div span { color: var(--muted); font-size: 12px; margin-right: 6px; }
+.prev-box em { display: block; font-style: normal; color: #6d28d9; font-size: 12px; margin-top: 2px; }
+.q4-hist li a { font-size: 18px; line-height: 1; padding: 2px 8px; border-radius: 8px; }
+.q4-hist li a:hover { background: var(--primary); color: #fff; text-decoration: none; }
+.q4-name { font-weight: 700; color: var(--text); text-decoration: none; border-bottom: 1px dashed var(--primary); }
+.q4-name:hover { color: var(--primary); }

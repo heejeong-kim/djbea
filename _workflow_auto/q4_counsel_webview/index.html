@@ -169,8 +169,10 @@
             <h2>실시간 상담 내역 메모</h2>
             <span class="chip" id="memoLen">0자</span>
           </div>
+          <div class="prev-box" id="prevBox" hidden></div>
+          <div class="memo-fmt" id="memoFmt" title="상담 내역 포맷 — 누르면 항목 틀이 들어감"></div>
           <textarea name="memo" form="surveyForm" class="memo-box" id="memoBox" rows="18" placeholder="상담하면서 바로 기록&#10;예)&#10;- 희망 근무: 주 5일, 집에서 30분 이내&#10;- 지게차 실무 경험 3년, 자격증 갱신 필요&#10;- 다음 상담: 12/10 이력서 첨삭"></textarea>
-          <p class="memo-note">설문과 함께 저장되고 상담 사전 리포트에 표시됨 · 개인 연락처·주민번호 등은 적지 않음</p>
+          <p class="memo-note">포맷을 골라 항목을 채우면 AI 리포트의 질문·액션 플랜·SWOT에 반영됨(📝) · 개인 연락처·주민번호 등은 적지 않음</p>
           <div id="livePreview" class="live-preview" hidden></div>
         </div>
       </aside>
@@ -201,6 +203,7 @@
         <div class="toolbar-actions">
           <button class="btn btn-ghost" id="btnBack">상담 수정</button>
           <button class="btn btn-ghost" id="btnHistory">상담 이력</button>
+          <button class="btn btn-ghost" id="btnPrompt" title="구직자 정보 + 이번 상담 내역 + 이전 상담 요약을 넣은 Claude 상세 리포트 프롬프트 복사">🤖 프롬프트 복사</button>
           <button class="btn btn-ghost" id="btnPrint">인쇄 / PDF</button>
           <button class="btn btn-primary" id="btnMain">메인으로</button>
           <button hidden id="btnNew"></button>

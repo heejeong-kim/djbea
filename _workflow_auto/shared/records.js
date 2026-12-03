@@ -47,6 +47,17 @@ const Records = (() => {
       .rb-trash{width:34px;height:34px;display:inline-grid;place-items:center;border:1px solid rgba(214,69,90,.35);background:#fdeef0;color:#d6455a;border-radius:8px;cursor:pointer}
       .rb-trash:hover{background:#d6455a;color:#fff}
       .rb-table thead th{background:#f1f3f7;color:var(--sub)}
+      .rb-sheetmode .rb-body{grid-template-columns:minmax(0,1fr)}
+      .rb-sheetmode .rb-detail{position:fixed;left:50%;top:auto;bottom:0;width:min(880px,calc(100vw - 32px));max-height:72vh;transform:translate(-50%,105%);transition:transform .28s ease;z-index:90;border-radius:20px 20px 0 0;box-shadow:0 -12px 40px rgba(20,20,60,.22);padding:26px 28px 24px}
+      .rb-sheetmode.sheet-open .rb-detail{transform:translate(-50%,0)}
+      .rb-sheet-dim{position:fixed;inset:0;background:rgba(15,15,40,.28);opacity:0;pointer-events:none;transition:opacity .2s;z-index:85}
+      .rb-sheetmode.sheet-open .rb-sheet-dim{opacity:1;pointer-events:auto}
+      .rb-sheet-x{position:absolute;top:12px;right:14px;width:32px;height:32px;border:0;background:#f1f3f7;border-radius:50%;cursor:pointer;font-size:14px;color:var(--sub)}
+      .rb-sheetmode .rb-detail::before{content:"";position:absolute;top:8px;left:50%;transform:translateX(-50%);width:44px;height:5px;border-radius:9px;background:#d9dce6}
+      .rb-sheetmode .rb-dhead{padding-right:44px}
+      .rb-sheetmode .rb-acts{display:flex;flex-direction:row-reverse;justify-content:flex-start;gap:8px}
+      .rb-sheetmode .rb-acts .btn{width:auto;min-width:120px}
+      .rb-sheetmode .rb-detail>details{display:none}
       .rb-tabcta.btn-primary{background:var(--primary)!important;color:#fff!important;border-color:var(--primary)!important}
       .rb-table th.rb-no,.rb-table td.rb-no{width:52px;text-align:center;color:var(--muted)}
       .rb-hero-slim{align-items:flex-end;margin-bottom:-14px}
@@ -130,7 +141,12 @@ const Records = (() => {
           <div class="rb-detail"></div></div>
       </main>`);
     const home = document.getElementById("view-home");
-    if (cfg.tabsFirst) home.querySelector(".rb-hero").before(home.querySelector(".rb-tabs"));   // 탭 → ※요약 → 검색 조건 순서
+    if (cfg.tabsFirst) home.querySelector(".rb-hero").before(home.querySelector(".rb-tabs"));
+    if (cfg.sheet) {                                               // 목록은 전체 폭, 상세는 행을 고르면 아래에서 올라오는 바텀시트
+      home.classList.add("rb-sheetmode");
+      home.insertAdjacentHTML("beforeend", `<div class="rb-sheet-dim" data-rb="sheet-close"></div>`);
+      document.addEventListener("keydown", e => { if (e.key === "Escape" && st.sel) closeSheet(); });
+    }   // 탭 → ※요약 → 검색 조건 순서
     const $h = (q) => home.querySelector(q);
     const tabOf = () => cfg.tabs.find(t => t.id === st.tab);
     const rowsOf = (t) => (t.history ? [...list(cfg.service), ...(t.extraRows?.() || [])].sort((a, b) => String(b.at).localeCompare(String(a.at))) : (t.rows?.() || []));   // extraRows: 파일 등 다른 곳의 기록
@@ -189,7 +205,7 @@ const Records = (() => {
       // 선택(체크) 정리: 현재 조회 결과에 없는 항목은 해제
       const keys = new Set(rows.map(x => rid(t, x.r, x.i)));
       [...st.checked].forEach(k => { if (!keys.has(k)) st.checked.delete(k); });
-      if (!rows.some(x => rid(t, x.r, x.i) === st.sel)) st.sel = rows.length ? rid(t, rows[0].r, rows[0].i) : null;
+      if (!rows.some(x => rid(t, x.r, x.i) === st.sel)) st.sel = cfg.sheet ? null : (rows.length ? rid(t, rows[0].r, rows[0].i) : null);   // sheet: 선택할 때만 바텀시트
       const allOn = rows.length && rows.every(x => st.checked.has(rid(t, x.r, x.i)));
       home.querySelector(".rb-table").innerHTML = rows.length
         ? `<thead><tr><th class="rb-ck"><input type="checkbox" data-ck="all" ${allOn ? "checked" : ""} title="전체 선택" /></th>${cfg.numbered ? '<th class="rb-no">번호</th>' : ""}${t.columns.map(c => `<th>${esc(c[0])}</th>`).join("")}</tr></thead><tbody>${rows.map((x, n) => {
@@ -212,15 +228,17 @@ const Records = (() => {
            ${canDel ? `<button type="button" class="btn btn-ghost btn-mini" data-bulk="delete">선택 삭제</button>` : ""}
            <button type="button" class="btn btn-ghost btn-mini" data-bulk="clear">선택 해제</button>
            <span style="margin-left:auto"></span>${tabCtaHtml()}`
-        : `<span>☑ 체크박스로 여러 건을 골라 한꺼번에 내보내기${canDel ? "·삭제" : ""} · 행을 <b>두 번 누르면</b> 상세 화면으로 이동</span>
+        : `<span>☑ 체크박스로 여러 건을 골라 한꺼번에 내보내기${canDel ? "·삭제" : ""} · ${cfg.sheet ? "행을 누르면 <b>상세가 아래에서 열림</b>" : "행을 <b>두 번 누르면</b> 상세 화면으로 이동"}</span>
            <button type="button" class="btn btn-ghost btn-mini" data-bulk="exportAll" style="margin-left:auto" title="조회 결과 ${rows.length}건을 JSON 파일로 저장">JSON 저장</button>${tabCtaHtml()}`;
     }
+    function closeSheet() { st.sel = null; home.classList.remove("sheet-open"); home.querySelectorAll(".rb-table tbody tr.is-sel").forEach(x => x.classList.remove("is-sel")); }
     function renderDetail(t, rows) {
       const box = home.querySelector(".rb-detail");
+      if (cfg.sheet) home.classList.toggle("sheet-open", !!st.sel);
       const x = rows.find(y => rid(t, y.r, y.i) === st.sel), r = x?.r;
       if (!r) { box.innerHTML = `<p class="rb-empty">항목을 선택하면 상세 내용이 표시됩니다.</p>`; return; }
       const fields = t.fields ? t.fields(r) : Object.entries(r);
-      box.innerHTML = `<div class="rb-dhead"><div><h3>${t.title ? t.title(r) : esc(r.title || "")}</h3>${t.history ? `<div class="rb-meta">조회 ${fmt(r.at)}</div>` : ""}</div>${t.titleTools ? `<div class="rb-dtools">${t.titleTools(r)}</div>` : ""}</div>
+      box.innerHTML = `${cfg.sheet ? `<button type="button" class="rb-sheet-x" data-rb="sheet-close" aria-label="닫기">✕</button>` : ""}<div class="rb-dhead"><div><h3>${t.title ? t.title(r) : esc(r.title || "")}</h3>${t.history ? `<div class="rb-meta">조회 ${fmt(r.at)}</div>` : ""}</div>${t.titleTools ? `<div class="rb-dtools">${t.titleTools(r)}</div>` : ""}</div>
         <dl class="rb-kv">${fields.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v ?? "-"}</dd>`).join("")}</dl>
         <div class="rb-acts">${(t.actions || []).map((a, k) => a.hidden ? "" : `<button type="button" class="btn ${a.primary ? "btn-primary" : "btn-ghost"} btn-mini" data-act="${k}">${esc(a.label)}</button>`).join("")}
           ${t.history ? `<button type="button" class="btn btn-ghost btn-mini" data-act="del">이 기록 삭제</button>` : ""}</div>
@@ -255,6 +273,7 @@ const Records = (() => {
     function show(tab, filter) {                                  // filter: [필터순번, 값] — 예) 상담 목록을 특정 구직자로
       if (tab) { st.tab = tab; st.sel = null; st.checked.clear(); }
       if (filter) condOf(tabOf()).f[filter[0]] = filter[1];
+      if (cfg.sheet) closeSheet();
       document.body.classList.add("is-home"); render(); window.scrollTo({ top: 0 });
     }
     function leave() { document.body.classList.remove("is-home"); }
@@ -275,6 +294,11 @@ const Records = (() => {
         else e.target.checked ? st.checked.add(ck) : st.checked.delete(ck);
         render(); return;
       }
+      if (e.target.closest("[data-rb=sheet-close]")) { closeSheet(); return; }
+      // 표 안 링크: data-rb-rowact="액션순번" → 그 행에 액션 실행(예: 이름 → 정보 수정)
+      const ra = e.target.closest("[data-rb-rowact]");
+      if (ra) { e.preventDefault(); const t = tabOf(), k = ra.closest("tr[data-k]")?.dataset.k, x = filtered(t).find(y => rid(t, y.r, y.i) === k), act = x && t.actions[Number(ra.dataset.rbRowact)];
+        if (act) { if (!act.stay) leave(); act.run(x.r); } return; }
       // 표 안 링크: data-rb-goto="탭id|필터순번|값" → 그 탭으로 이동하며 필터 적용(예: 상담 횟수 → 상담 목록)
       const go = e.target.closest("[data-rb-goto]")?.dataset.rbGoto;
       if (go) { const [tid, fi, v] = go.split("|"); st.tab = tid; st.sel = null; st.checked.clear(); condOf(tabOf()).f[fi] = v; render(); home.querySelector(".rb-tabs").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
@@ -291,6 +315,7 @@ const Records = (() => {
       }
     });
     home.addEventListener("dblclick", e => {
+      if (cfg.sheet) return;                                     // 바텀시트 모드: 한 번 클릭으로 상세
       const tr = e.target.closest("tbody tr[data-k]"); if (!tr || e.target.closest("input,a,button")) return;
       const t = tabOf(), x = filtered(t).find(y => rid(t, y.r, y.i) === tr.dataset.k); if (!x) return;
       const act = (t.actions || []).find(a => !a.stay) || (t.actions || [])[0]; if (!act) return;

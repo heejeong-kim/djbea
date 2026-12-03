@@ -156,25 +156,72 @@ const Analyzer = (() => {
     return { questions: q.slice(0, 5), actions: a };
   }
 
-  /* Claude API 연동용 프롬프트 (차기 버전) */
-  function buildPrompt(profile) {
-    return `당신은 대전일자리진흥원의 직업상담 보조 AI임.
-아래 구직자 구조화 정보를 바탕으로 JSON으로만 응답할 것.
-{ "topJobs":[{"name":"","reason":"","missingCerts":[]}], "swot":{"S":[],"W":[],"O":[],"T":[]}, "questions":[], "actions":[] }
-
-[구직자 정보]
-${JSON.stringify(profile, null, 2)}`;
+  /* 7) 상담 내역(관리자 메모) 반영: 키워드 → 추천 질문·액션 플랜·SWOT에 '상담 반영' 항목 추가 */
+  const MEMO_RULES = [
+    { re: /자격|자격증|취득|내일배움|훈련/, q: "상담에서 말한 자격 과정의 일정·비용(국민내일배움카드 지원)을 확인했는지?", a: { term: "1개월", text: "상담 합의: 자격 과정 수강 신청(국민내일배움카드)" }, sw: ["O", "자격 취득 의지 확인(상담 내역)"] },
+    { re: /면접|불합격|탈락|떨어/, q: "지난 면접에서 받은 질문과 답변 중 아쉬웠던 점은 무엇인지?", a: { term: "1주", text: "상담 합의: 모의면접 1회 연계" }, sw: ["W", "면접 대응 보완 필요(상담 내역)"] },
+    { re: /이력서|자소서|자기소개서|서류/, q: "이력서에서 가장 보여 주고 싶은 성과 1가지는 무엇인지?", a: { term: "1주", text: "상담 합의: 이력서·자기소개서 첨삭 반영본 제출" } },
+    { re: /디지털|컴퓨터|엑셀|스마트폰|키오스크|AI/, q: "업무에서 써야 하는 프로그램 중 가장 부담되는 것은 무엇인지?", a: { term: "2주", text: "상담 합의: 디지털 기초(엑셀·생성형 AI) 교육 수강" }, sw: ["W", "디지털 도구 활용 부담(상담 내역)"] },
+    { re: /급여|월급|연봉|임금/, q: "희망 급여의 최저선과 조정 가능한 범위는 어느 정도인지?", sw: ["T", "희망 급여와 시장 수준 차이(상담 내역)"] },
+    { re: /지원|알선|추천 공고|공고/, q: "추천받은 공고 중 지원을 망설이는 곳이 있다면 이유는 무엇인지?", a: { term: "1주", text: "상담 합의: 추천 공고 지원 결과 회신" } },
+    { re: /건강|통증|체력|허리|무릎/, q: "건강상 피해야 하는 업무 강도·자세가 있는지?", sw: ["T", "건강·체력 고려 직무 선별 필요(상담 내역)"] },
+    { re: /육아|돌봄|시간제|주 ?3일|오전|오후|근무 ?시간/, q: "주중 근무 가능한 요일과 시간대를 구체적으로 알려 줄 수 있는지?", sw: ["O", "근무 시간 조건 명확(상담 내역)"] },
+    { re: /의지|적극|열의|동기/, sw: ["S", "구직 의지·동기 높음(상담 내역)"] }
+  ];
+  function applyMemo(memo, g, sw) {
+    const text = String(memo || ""); if (!text.trim()) return { hits: [] };
+    const hits = MEMO_RULES.filter(r => r.re.test(text));
+    const qs = hits.filter(h => h.q).map(h => `📝 ${h.q}`);
+    const as = hits.filter(h => h.a).map(h => ({ ...h.a, text: `📝 ${h.a.text}` }));
+    const next = (text.match(/다음 (?:조치|상담)\s*[:：]\s*([^\n]+)/) || [])[1];
+    if (next && next.trim()) as.unshift({ term: "다음 상담", text: `📝 ${next.trim()}` });
+    g.questions = [...qs.slice(0, 3), ...g.questions].slice(0, 6);
+    g.actions = [...as.slice(0, 3), ...g.actions].slice(0, 6);
+    hits.filter(h => h.sw).forEach(h => { sw[h.sw[0]] = [`📝 ${h.sw[1]}`, ...sw[h.sw[0]]].slice(0, 4); });
+    return { hits: hits.map(h => String(h.re).replace(/[\/^$]/g, "").split("|")[0]) };
   }
 
-  /* 전체 분석 실행 */
-  function run(raw) {
+  /* Claude 상세 리포트 프롬프트: 구직자 정보 + 이번 상담 내역 + 이전 상담 요약 */
+  function buildPrompt(profile, memo = "", prev = []) {
+    return `# 역할
+너는 대전일자리경제진흥원 직업상담사를 돕는 상담 보조 AI다.
+
+# 작업
+아래 [구직자 정보], [이번 상담 내역], [이전 상담 요약]만 근거로 「상담 사전 리포트」를 작성해. 개조식(~함, ~임)으로 쓴다.
+
+# 리포트 구성
+1. 추천 직업군 TOP 3: 직업군명 · 추천 이유(경력·자격 근거) · 부족한 자격
+2. SWOT 분석: 강점·약점·기회·위협 각 2~4개 (이번 상담 내역에서 나온 내용은 '상담 반영' 표시)
+3. 구직 준비도(100점): 경력·자격·디지털·조건 현실성·목표 명확성 항목별 점수와 근거
+4. 상담사 추천 질문 5개: 이번 상담 내역과 이전 상담에서 이어지는 질문 우선
+5. 액션 플랜: 1주 / 2주 / 1개월 / 3개월 단위, 이전 상담의 다음 조치 이행 여부 반영
+6. 이전 상담 대비 변화(이전 상담이 있을 때): 달라진 점과 남은 과제
+
+# 규칙
+- 자료에 없는 경력·자격·사실은 만들지 않는다. 판단이 어려우면 [확인 필요]로 표시한다.
+- 실명·연락처·주민번호 등 개인정보는 쓰지 않는다(이름은 비식별 표기 유지).
+- 대전 지역 채용 수요와 국민내일배움카드 등 공공 지원 제도를 우선 제안한다.
+
+[구직자 정보]
+${JSON.stringify(profile, null, 2)}
+
+[이번 상담 내역]
+${String(memo || "").trim() || "(입력 없음)"}
+
+[이전 상담 요약]
+${prev.length ? prev.map(h => `- ${h.at}: ${String(h.memo || "").replace(/\n/g, " / ").slice(0, 200)}`).join("\n") : "(이전 상담 없음 — 1회차)"}`;
+  }
+
+  /* 전체 분석 실행 · ctx.prev: 이전 상담 [{at, memo}] */
+  function run(raw, ctx = {}) {
     const profile = structure(raw);
     const peers = findPeers(profile);
     const ranks = rankJobs(profile, peers);
     const sw = swot(profile, ranks);
     const ready = readiness(profile, ranks);
     const g = guide(profile, ranks, sw);
-    return { profile, peerCount: peers.length, ranks, swot: sw, readiness: ready, ...g, prompt: buildPrompt(profile) };
+    const memoUse = applyMemo(raw.memo, g, sw);
+    return { profile, peerCount: peers.length, ranks, swot: sw, readiness: ready, ...g, memoUse, prompt: buildPrompt(profile, raw.memo, ctx.prev || []) };
   }
 
   return { structure, run, DIGITAL_LABEL };
