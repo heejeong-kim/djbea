@@ -404,7 +404,9 @@
     const x = seekerOf(consult.id);
     // 구직자 상세의 변화 대시보드·준비도 추이를 상담 화면에도 그대로 표시
     { const keep = currentId; currentId = consult.id; renderSeeker(); currentId = keep;
-      $("#cpDash").innerHTML = $("#skDash").innerHTML; $("#cpTrend").innerHTML = $("#skTrend").innerHTML; }
+      $("#cpDash").innerHTML = $("#skDash").innerHTML; $("#cpTrend").innerHTML = $("#skTrend").innerHTML;
+      const tr = readyTrend(x), cs = consultsOf(rowOf(x)).slice().reverse().filter(h => h.id !== consult.editId || true);
+      $("#cpIns").innerHTML = cs.length ? `<h4>상담 메모 인사이트 <small>지난 상담 ${cs.length}회 메모 분석 · 샘플(규칙 기반)</small></h4><div class="ins-box">${insightsOf(x, cs, tr)}</div>` : ""; }
     if (!consult.infoDrawn) { renderCpInfo(x.raw); $("#cpInfo").open = false; consult.infoDrawn = true; }
     // 상담 등록·수정 화면: 페이지 제목은 상담 등록/수정, 아래 리포트는 'AI 상담 사전 리포트'로 표시
     $("#reportTitle").textContent = consult.editId ? `${x?.raw.name || ""} 님 ${consult.back === "seeker" ? consult.label + " 상담" : `상담 수정 (${consult.label})`}` : `${x?.raw.name || ""} 님 상담 등록 (${consult.n}회차)`;
@@ -415,7 +417,7 @@
     $("#cpPrev").hidden = !prev.length;
     $("#cpPrev").innerHTML = prev.length ? `<b>지난 상담 요약</b>${prev.map(h => { const next = (String(h.raw?.memo || "").match(/다음 (?:조치|상담)\s*[:：]\s*([^\n]+)/) || [])[1];
       return `<a href="#" class="prev-item" data-prev-consult="${esc(h.id)}" title="이 상담 보기"><span>${Records.fmt(h.at)}</span><div class="pv-t">${esc(String(h.raw?.memo || "").split("\n").filter(l => !/^다음 (?:조치|상담)/.test(l.trim())).join(" · ").slice(0, 110))}</div>${next ? `<em>다음 조치: ${esc(next)}</em>` : ""}<i>›</i></a>`; }).join("")}` : "";
-    $("#cpSave").textContent = consult.saved ? "저장 완료 · 구직자 상세로 →" : consult.editId ? "상담 내역 저장" : "상담 저장 · 리포트 갱신";
+    $("#cpSave").textContent = consult.saved ? "저장 완료 · 구직자 상세로 →" : consult.editId ? "상담 내역 저장" : "상담 저장 · 구직자 상세로";
   }
 
   // 설문 원본(raw) → 목록용 요약(분석 결과 포함). 같은 설문은 다시 계산하지 않음

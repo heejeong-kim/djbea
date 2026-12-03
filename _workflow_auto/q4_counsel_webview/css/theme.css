@@ -390,3 +390,7 @@ body.is-summary .flow-bar, body.is-summary #btnBack { display: none !important; 
 .cp-trend h4 small { font-weight: 500; color: var(--muted); margin-left: 6px; font-size: 12px; }
 .cp-trend em { font-style: normal; font-size: 12px; font-weight: 700; color: var(--muted); margin-left: 4px; }
 .cp-trend em.up { color: #12a150; } .cp-trend em.down { color: #e5484d; }
+.consult-panel .cp-dash { margin: 20px 0 0; }
+.cp-ins { padding-bottom: 16px; }
+.cp-ins h4 { margin: 6px 0 10px; font-size: 14px; color: var(--text); }
+.cp-ins h4 small { font-weight: 500; color: var(--muted); margin-left: 6px; font-size: 12px; }

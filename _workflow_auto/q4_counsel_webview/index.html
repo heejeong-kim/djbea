@@ -225,18 +225,18 @@
       <!-- 상담 등록(기존 구직자): AI 사전 리포트를 먼저 보고 이번 상담 내역을 등록 -->
       <section class="panel consult-panel" id="consultPanel" hidden>
         <div class="panel-head"><h3 id="cpTitle">이번 상담 내역 등록</h3><span class="chip" id="cpLen">0자</span></div>
-        <!-- 상담하면서 함께 보는 구직자 변화 현황(구직자 상세와 같은 내용) -->
-        <details class="cp-dash" id="cpDashWrap" open><summary><b>구직자 변화 현황</b><em>준비도 · 자격증 · 디지털 역량 · 추천 직업군 변화</em></summary>
-          <div class="sk-dash" id="cpDash"></div><div class="cp-trend" id="cpTrend"></div></details>
         <div class="cp-grid">
           <div class="prev-box" id="cpPrev" hidden></div>
           <div class="cp-main">
             <details class="cp-info" id="cpInfo"><summary><b>구직자 정보</b> <span id="cpInfoSum"></span><em>펼쳐서 상담 중 함께 수정</em></summary><div class="cp-info-form" id="cpInfoForm"></div></details>
             <div class="memo-fmt" id="cpFmt"></div>
             <textarea class="memo-box" id="cpMemo" rows="8" placeholder="아래 리포트의 추천 질문을 참고해 상담하면서 바로 기록 · 포맷 버튼으로 항목 틀을 넣을 수 있음"></textarea>
-            <div class="memo-actions"><span class="cp-note">저장하면 상담 이력에 기록되고, 상담 내역(📝)을 반영해 리포트가 다시 만들어짐</span><button type="button" class="btn btn-primary" id="cpSave">상담 저장 · 리포트 갱신</button></div>
+            <div class="memo-actions"><span class="cp-note">저장하면 상담 이력에 기록되고 구직자 상세로 이동함</span><button type="button" class="btn btn-primary" id="cpSave">상담 저장 · 리포트 갱신</button></div>
           </div>
         </div>
+        <!-- 상담하면서 함께 보는 구직자 변화 현황(구직자 상세와 같은 내용) -->
+        <details class="cp-dash" id="cpDashWrap" open><summary><b>구직자 변화 현황</b><em>준비도 · 자격증 · 디지털 역량 · 추천 직업군 변화 · 상담 메모 인사이트</em></summary>
+          <div class="sk-dash" id="cpDash"></div><div class="cp-trend" id="cpTrend"></div><div class="cp-ins" id="cpIns"></div></details>
       </section>
 
       <!-- 전체 상담 종합: 기본 정보 · 상담 이력 · 회차별 준비도 변화 -->
