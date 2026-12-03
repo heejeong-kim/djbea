@@ -41,7 +41,7 @@
         <div class="kpis dv-kpis" id="dvKpis"></div>
         <section class="panel dv-panel">
           <div class="dv-tabs" id="dvTabs"></div>
-          <div class="dv-cond">
+          <div class="dv-cond" id="dvCond">
             <input type="search" id="dvQ" placeholder="기업명·소재지·분야·담당자·메모 검색" />
             <select id="dvRegion"></select><select id="dvField"></select><select id="dvType"></select><select id="dvSrc"></select>
             <select id="dvSort"><option value="new">최근 발굴순</option><option value="first">첫 발굴일순</option><option value="deadline">마감 임박순</option><option value="posts">진행 공고 많은순</option><option value="name">기업명순</option></select>
@@ -50,9 +50,10 @@
             <button type="button" class="btn btn-ghost btn-mini" data-dv="csv">CSV</button>
             <button type="button" class="btn btn-ghost btn-mini" data-dv="export" title="담당자 체크·메모를 discovery.json으로 내려받기">JSON 내보내기</button>
           </div>
-          <div class="dv-listbar"><p class="list-count" id="dvCount"></p><div class="dv-bulk" id="dvBulk"></div></div>
-          <div class="tbl-wrap"><table class="tbl dv-tbl" id="dvTable"></table></div>
+          <div class="dv-listbar" id="dvListbar"><p class="list-count" id="dvCount"></p><div class="dv-bulk" id="dvBulk"></div></div>
+          <div class="tbl-wrap" id="dvTableWrap"><table class="tbl dv-tbl" id="dvTable"></table></div>
           <div class="dv-pager" id="dvPager"></div>
+          <div class="dv-report is-hidden" id="dvReport"></div>
         </section>
       </div>
       <div id="dvDetail" class="dv-detail is-hidden"></div>

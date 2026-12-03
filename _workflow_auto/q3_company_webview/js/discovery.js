@@ -12,8 +12,8 @@ const Discovery = (() => {
   const arr = (v) => Array.isArray(v) ? v : String(v || "").split(/[|,]/).map(s => s.trim()).filter(Boolean);
   const LS = "q3.discovery.v1", ME = "q3.manager";
   const SIZE = 30;
-  const TABS = [["all", "전체"], ["done", "발굴완료"], ["wait", "대기중"]];   // 전체 = 발굴완료 + 대기중
-  const st = { picked: new Set(), tab: "all", q: "", region: "", field: "", type: "", src: "", sort: "new", page: 1, sel: null };
+  const TABS = [["all", "전체"], ["done", "발굴완료"], ["wait", "대기중"], ["report", "내부 보고"]];   // 전체 = 발굴완료 + 대기중 · 내부 보고 = 대시보드·추이·보고 문구
+  const st = { msg: "sms", rp: 0, picked: new Set(), tab: "all", q: "", region: "", field: "", type: "", src: "", sort: "new", page: 1, sel: null };
   let opts = {};
 
   /* ---------- 저장소 ---------- */
@@ -64,7 +64,11 @@ const Discovery = (() => {
     $("#dvKpis").innerHTML = kpi("all", "총 기업", "수집·등록된 전체 기업") +
       kpi("done", "발굴완료", `담당자 체크 · 전체의 ${cnt.all ? Math.round(cnt.done / cnt.all * 100) : 0}%`, "up") +
       kpi("wait", "대기중", "아직 발굴완료 처리 전(해제 포함)");
-    $("#dvTabs").innerHTML = TABS.map(([k, l]) => `<button type="button" data-dv-tab="${k}" class="${st.tab === k ? "is-on" : ""}">${l}(${cnt[k]})</button>`).join("");
+    $("#dvTabs").innerHTML = TABS.map(([k, l]) => `<button type="button" data-dv-tab="${k}" class="${st.tab === k ? "is-on" : ""} ${k === "report" ? "dv-tab-report" : ""}">${k === "report" ? `📊 ${l}` : `${l}(${cnt[k]})`}</button>`).join("");
+    const isRp = st.tab === "report";
+    ["#dvCond", "#dvListbar", "#dvTableWrap", "#dvPager"].forEach(id => $(id).classList.toggle("is-hidden", isRp));
+    $("#dvReport").classList.toggle("is-hidden", !isRp);
+    if (isRp) return renderReport();
     const list = filtered(), pages = Math.max(1, Math.ceil(list.length / SIZE));
     st.page = Math.min(Math.max(1, st.page), pages);
     const off = (st.page - 1) * SIZE, view = list.slice(off, off + SIZE);
@@ -138,9 +142,180 @@ const Discovery = (() => {
           <div class="btn-row"><button type="button" class="btn btn-primary btn-mini" data-dv="save">저장</button></div>
           <p class="dv-sub">이 브라우저에 저장됨 · 목록의 「JSON 내보내기」로 파일을 받아 data/discovery.json으로 올리면 모든 PC에 공유</p></section>
       </div>
-      <section class="panel"><div class="panel-head"><h3>③ 채용공고 (${posts.length}건)</h3></div>
+      <section class="panel dv-out"><div class="panel-head"><h3>③ 발송 자료 <small>발굴 관리 · 기업 연락용</small></h3>
+          <div class="dv-out-tools"><div class="dv-seg">${[["sms", "문자"], ["mail", "이메일"], ["prompt", "AI 작성 프롬프트"]].map(([k, l]) => `<button type="button" data-dv-msg="${k}" class="${st.msg === k ? "is-on" : ""}">${l}</button>`).join("")}</div>
+          <button type="button" class="btn btn-ghost btn-mini" data-dv="copy-msg">복사</button></div></div>
+        <pre class="dv-msgbox" id="dvMsg">${esc(outText(st.msg, r, m, posts))}</pre>
+        <p class="dv-sub">${st.msg === "prompt" ? "ChatGPT·Claude에 붙여 넣으면 이 기업 맞춤 문자·이메일·통화 스크립트를 만들어 줌" : "발송 전 확인: 공고 원문(마감·조건), 연락처는 기업 대표번호·담당 부서만 사용, 발송 후 위 메모에 기록"} · ${(st.msg === "sms" ? outText("sms", r, m, posts).length + "자" : "")}</p>
+      </section>
+      <section class="panel"><div class="panel-head"><h3>④ 채용공고 (${posts.length}건)</h3></div>
         ${posts.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th class="no">번호</th><th>공고명</th><th>고용형태</th><th>마감일</th><th>비고</th><th>원문</th></tr></thead><tbody>${posts.map((p, i) => `<tr><td class="no">${i + 1}</td><td><b>${esc(p["공고명"])}</b></td><td>${esc(p["고용형태"] || "원문 참조")}</td><td>${esc(p["마감일"] || "-")}</td><td class="dv-sub">${esc(String(p["비고"] || "").replace(/^수집처: [^.]+\.\s*/, ""))}</td><td>${link(p["출처"], "열기 ↗")}</td></tr>`).join("")}</tbody></table></div>` : `<p class="empty">연결된 공고가 없습니다.</p>`}
       </section>`;
+  }
+
+  /* ---------- 발송 자료(문자·이메일·프롬프트) ---------- */
+  function outText(kind, r, m, posts) {
+    const name = r["기업명"], fields = arr(r["채용분야"]).filter(f => f !== "기타").join(", ") || "채용";
+    const p0 = posts[0]?.["공고명"] || "채용", dl = r["가장 빠른 마감일"];
+    const who = m.owner || "○○○", tel = "042-000-0000";
+    const soon = dl && dday(dl) != null && dday(dl) >= 0;
+    if (kind === "sms") return `[대전일자리경제진흥원] ${name} 채용 담당자님께
+대전일자리정보망에 올리신 '${p0}' 공고를 보고 연락드립니다.${soon ? `
+마감(${dl}) 전에 조건에 맞는 구직자를 먼저 추천해 드릴 수 있습니다.` : ""}
+진흥원은 ${fields} 분야 구직자 추천·채용행사 참여·채용 지원사업 안내를 무료로 돕고 있습니다.
+상담 원하시면 회신 또는 ${tel}(기업지원팀 ${who})로 연락 주세요.
+※ 수신을 원치 않으시면 '거부'라고 회신해 주세요.`;
+    if (kind === "mail") return `제목: [대전일자리경제진흥원] ${name} 채용 지원 서비스 안내
+
+${name} 인사·채용 담당자님께
+
+안녕하십니까, 대전일자리경제진흥원 기업지원팀 ${who}입니다.
+대전일자리정보망에 게시된 귀사의 채용공고(${posts.slice(0, 3).map(p => `'${p["공고명"]}'`).join(", ") || `'${p0}'`})를 보고 연락드립니다.${soon ? `
+공고 마감(${dl}) 전에 조건에 맞는 구직자를 먼저 추천해 드릴 수 있습니다.` : ""}
+
+진흥원은 대전 지역 구직자 풀을 바탕으로 아래 지원을 무료로 제공하고 있습니다.
+ · 맞춤 구직자 추천: ${fields} 분야 희망 구직자 중 조건에 맞는 분을 선별해 추천
+ · 채용행사 참여: 현장 면접·채용박람회 부스 참여 지원
+ · 채용 지원사업 안내: 고용장려금 등 활용 가능한 지원사업 안내
+
+편하신 시간에 10~15분 정도 채용 계획을 여쭙고 맞춤 지원 방안을 안내드리고자 합니다.
+회신 주시면 일정 맞춰 연락드리겠습니다.
+
+대전일자리경제진흥원 기업지원팀 ${who} 드림
+전화 ${tel}`;
+    return `# 역할
+너는 대전일자리경제진흥원 기업지원팀 담당자다. 아래 [기업 정보]만 근거로 이 기업에 보낼 연락 자료를 작성해.
+
+# 작성할 것
+1. 문자(90자 이내 단문 1개 + 300자 이내 장문 1개)
+2. 이메일(제목 + 본문, 정중한 공문체, 500자 내외)
+3. 첫 통화 스크립트(도입 → 공고 언급 → 확인 질문 3개 → 지원 제안 → 마무리)
+
+# 규칙
+- [기업 정보]에 없는 사실(매출·직원 수·대표자 등)은 쓰지 않는다.
+- 진흥원 지원 내용은 '맞춤 구직자 추천, 채용행사 참여, 채용 지원사업 안내' 범위에서만 제안한다.
+- 개인 연락처는 쓰지 않고, 연락처 자리는 [기업지원팀 대표번호]로 남긴다.
+- 문자에는 수신거부 안내 문구를 넣는다.
+
+# 기업 정보
+- 기업명: ${name}
+- 지역·소재지: ${r["지역"] || ""} ${r["소재지"] || ""}
+- 기업유형: ${r["기업유형"] || "-"}
+- 채용분야: ${arr(r["채용분야"]).join(", ") || "-"} / 고용형태: ${arr(r["고용형태"]).join(", ") || "-"}
+- 진행 공고 ${r["진행공고수"] ?? 0}건 · 가장 빠른 마감 ${dl || "미기재"}
+- 공고 목록:
+${posts.slice(0, 8).map(p => `  - ${p["공고명"]} | ${p["고용형태"] || "원문 참조"} | 마감 ${p["마감일"] || "-"} | ${String(p["비고"] || "").replace(/^수집처: [^.]+\.\s*/, "")}`).join("\n") || "  - (공고 정보 없음)"}
+- 발굴 관리: ${m.done ? "발굴완료" : "대기중"}${m.stage ? ` · 진행 단계 ${m.stage}` : ""}${m.memo ? ` · 메모 ${m.memo}` : ""}`;
+  }
+
+  /* ---------- 내부 보고: 대시보드·추이·보고 문구·프롬프트 ---------- */
+  const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  function weekOf(off) {
+    const t = new Date(); t.setHours(0, 0, 0, 0); t.setDate(t.getDate() - ((t.getDay() + 6) % 7) + off * 7);
+    const e = new Date(t); e.setDate(t.getDate() + 6);
+    return { from: ymd(t), to: ymd(e), label: `${t.getMonth() + 1}.${t.getDate()}~${e.getMonth() + 1}.${e.getDate()}` };
+  }
+  function reportData() {
+    const all = rows(), w = weekOf(st.rp), inW = (d) => d && d >= w.from && d <= w.to;
+    const done = all.filter(r => groupOf(r) === "done");
+    const doneW = done.filter(r => inW((mgOf(keyOf(r)).doneAt || "").slice(0, 10) && ymd(new Date(mgOf(keyOf(r)).doneAt))));
+    const newW = all.filter(r => inW(r["첫 발굴일"]));
+    const cnt = (list, f) => { const o = {}; list.forEach(r => [].concat(f(r)).forEach(k => { if (k) o[k] = (o[k] || 0) + 1; })); return Object.entries(o).sort((a, b) => b[1] - a[1]); };
+    const days = []; for (let i = 13; i >= 0; i--) { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - i); days.push(ymd(d)); }
+    const trend = days.map(d => ({ d, found: all.filter(r => r["첫 발굴일"] === d).length, done: done.filter(r => { const a = mgOf(keyOf(r)).doneAt; return a && ymd(new Date(a)) === d; }).length }));
+    const soon = all.filter(r => { const x = dday(r["가장 빠른 마감일"]); return x != null && x >= 0 && x <= 7; });
+    return { all, w, done, doneW, newW, wait: all.length - done.length, trend, soon,
+      byField: cnt(all, r => arr(r["채용분야"])), byArea: cnt(all, r => r["소재지"] || r["지역"]), byType: cnt(all, r => r["기업유형"]),
+      byOwner: cnt(done, r => mgOf(keyOf(r)).owner || "담당자 미입력"), byStage: cnt(all.filter(r => mgOf(keyOf(r)).stage), r => mgOf(keyOf(r)).stage),
+      posts: all.reduce((s2, r) => s2 + (r["진행공고수"] || 0), 0) };
+  }
+  function reportText(R) {
+    const pct = (a, b) => b ? `${Math.round(a / b * 100)}%` : "0%";
+    const top = (list, n = 3) => list.slice(0, n).map(([k, v]) => `${k} ${v}`).join(", ") || "없음";
+    return `□ 신규 구인기업 발굴 주간 보고 (${R.w.label})
+
+1. 발굴 현황
+ - 발굴 대상 기업 ${R.all.length}개사(대전일자리정보망 크롤링) 중 발굴완료 ${R.done.length}개사(${pct(R.done.length, R.all.length)}), 대기중 ${R.wait}개사
+ - 이번 기간 신규 수집 ${R.newW.length}개사 · 발굴완료 처리 ${R.doneW.length}개사
+ - 진행 중 채용공고 ${R.posts}건, 7일 내 마감 기업 ${R.soon.length}개사
+
+2. 분포
+ - 채용분야 상위: ${top(R.byField)}
+ - 소재지 상위: ${top(R.byArea)}
+ - 기업유형: ${top(R.byType)}
+
+3. 담당자별 발굴완료
+ - ${top(R.byOwner, 6)}${R.byStage.length ? `
+ - 진행 단계: ${top(R.byStage, 6)}` : ""}
+
+4. 향후 계획(안)
+ - 7일 내 마감 기업(${R.soon.slice(0, 5).map(r => r["기업명"]).join(", ") || "해당 없음"}) 우선 연락
+ - 대기중 기업 중 진행 공고 2건 이상 기업 집중 발굴
+ - 발굴완료 기업 구인 신청 접수 여부 확인
+
+※ 웹 크롤링 기반 자동 수집 · 발굴 체크는 담당자 기록 기준(공유 전 JSON 반영 필요)`;
+  }
+  function reportPrompt(R) {
+    return `# 역할
+너는 대전일자리경제진흥원 기업지원팀의 내부 주간보고서 작성을 돕는 담당자다.
+
+# 작업
+아래 [데이터]만 근거로 「신규 구인기업 발굴 주간보고서」를 결재용 내부 보고 문서로 작성해. 개조식(~함, ~임)으로 쓴다.
+
+# 보고서 구성
+1. 보고 개요(보고 기간, 데이터 기준 시각, 한 줄 요약)
+2. 주요 실적 표(발굴 대상 · 발굴완료 · 대기중 · 발굴률 · 기간 내 신규 수집 · 기간 내 발굴완료 · 진행 공고 · 7일 내 마감)
+3. 분포 분석(채용분야·소재지·기업유형)
+4. 담당자별 실적
+5. 이슈 및 다음 주 계획(3가지 이내, 확정 필요 항목은 [확인 필요])
+
+# 규칙
+- [데이터]에 없는 숫자는 만들지 않는다. 비율은 계산식을 괄호로 함께 적는다.
+- 기업 개인정보·담당자 개인 연락처는 넣지 않는다.
+- 마지막에 검증 체크리스트 3줄(숫자 대조, 마감 확인, 발굴 체크 반영 여부)을 붙인다.
+- 한글(HWPX)·워드에 붙여 넣기 쉬운 표·문단으로 출력한다.
+
+# 데이터 (Q3 발굴 기업 목록 · ${new Date().toLocaleString("ko-KR")} 기준)
+- 보고 기간: ${R.w.label} (${R.w.from} ~ ${R.w.to})
+- 수집: 대전일자리정보망 웹 크롤링 · 최근 수집 ${fmtD(window.Q3_DATA?.fetchedAt)}
+- 발굴 대상 ${R.all.length}개사 / 발굴완료 ${R.done.length} / 대기중 ${R.wait}
+- 기간 내 신규 수집 ${R.newW.length}개사 / 기간 내 발굴완료 ${R.doneW.length}개사
+- 진행 공고 ${R.posts}건 / 7일 내 마감 ${R.soon.length}개사
+- 채용분야: ${R.byField.map(([k, v]) => `${k} ${v}`).join(", ")}
+- 소재지: ${R.byArea.slice(0, 10).map(([k, v]) => `${k} ${v}`).join(", ")}
+- 기업유형: ${R.byType.map(([k, v]) => `${k} ${v}`).join(", ")}
+- 담당자별 발굴완료: ${R.byOwner.map(([k, v]) => `${k} ${v}`).join(", ") || "없음"}
+- 최근 14일 추이(일자: 수집/발굴완료): ${R.trend.map(t => `${t.d.slice(5)} ${t.found}/${t.done}`).join(", ")}
+- 기간 내 발굴완료 기업: ${R.doneW.slice(0, 30).map(r => r["기업명"]).join(", ") || "없음"}`;
+  }
+  function renderReport() {
+    const R = reportData(), maxT = Math.max(1, ...R.trend.map(t => Math.max(t.found, t.done)));
+    const bars = (list, n = 8) => { const mx = Math.max(1, ...list.map(x => x[1])); return list.slice(0, n).map(([k, v]) => `<div class="dv-bar"><span>${esc(k)}</span><i><s style="width:${v / mx * 100}%"></s></i><em>${v}</em></div>`).join("") || `<p class="dv-sub">데이터 없음</p>`; };
+    const k = (label, v, sub, cls = "") => `<div class="dv-rk ${cls}"><span>${label}</span><b>${v}</b><small>${sub}</small></div>`;
+    const text = st.rpOut === "prompt" ? reportPrompt(R) : reportText(R);
+    $("#dvReport").innerHTML = `
+      <div class="dv-rp-head"><h3>내부 보고 <small>${R.w.label}</small></h3>
+        <select id="dvRp"><option value="0" ${st.rp === 0 ? "selected" : ""}>이번 주</option><option value="-1" ${st.rp === -1 ? "selected" : ""}>지난주</option></select></div>
+      <div class="dv-rks">
+        ${k("발굴 대상", `${R.all.length}개사`, "크롤링 수집 기업")}
+        ${k("발굴완료", `${R.done.length}개사`, `발굴률 ${R.all.length ? Math.round(R.done.length / R.all.length * 100) : 0}%`, "up")}
+        ${k("대기중", `${R.wait}개사`, "발굴완료 처리 전")}
+        ${k("기간 내 신규 수집", `${R.newW.length}개사`, "첫 발굴일 기준")}
+        ${k("기간 내 발굴완료", `${R.doneW.length}개사`, "담당자 처리 기준", "up")}
+        ${k("7일 내 마감", `${R.soon.length}개사`, `진행 공고 ${R.posts}건`, "hot")}
+      </div>
+      <div class="dv-rgrid">
+        <section class="dv-card dv-trend-card"><h4>최근 14일 추이 <small>수집(첫 발굴) · 발굴완료</small></h4>
+          <div class="dv-trend">${R.trend.map(t => `<div class="dv-tw" title="${t.d} 수집 ${t.found} · 발굴완료 ${t.done}"><div class="dv-tw-bars"><s class="f" style="height:${t.found / maxT * 120}px"></s><s class="d" style="height:${t.done / maxT * 120}px"></s></div><em>${t.found || t.done ? `${t.found}/${t.done}` : ""}</em><span>${Number(t.d.slice(5, 7))}.${Number(t.d.slice(8))}</span></div>`).join("")}</div>
+          <div class="dv-legend"><span><i class="f"></i>수집(첫 발굴)</span><span><i class="d"></i>발굴완료</span></div></section>
+        <section class="dv-card"><h4>채용분야별</h4>${bars(R.byField)}</section>
+        <section class="dv-card"><h4>소재지별</h4>${bars(R.byArea)}</section>
+        <section class="dv-card"><h4>기업유형 · 담당자별 발굴완료</h4>${bars(R.byType, 4)}<div class="dv-hr"></div>${bars(R.byOwner, 5)}</section>
+      </div>
+      <section class="dv-card dv-rp-out"><div class="dv-rp-outhead"><div class="dv-seg">${[["text", "보고 문구"], ["prompt", "보고서 작성 프롬프트"]].map(([kk, l]) => `<button type="button" data-dv-rpout="${kk}" class="${(st.rpOut || "text") === kk ? "is-on" : ""}">${l}</button>`).join("")}</div>
+        <button type="button" class="btn btn-ghost btn-mini" data-dv="copy-rp">복사</button></div>
+        <pre class="dv-msgbox" id="dvRpText">${esc(text)}</pre>
+        <p class="dv-sub">${st.rpOut === "prompt" ? "ChatGPT·Claude에 붙여 넣으면 결재용 주간보고서 초안이 만들어짐" : "개조식 보고 문구 · 한글·메일에 바로 붙여 넣기"} · 발굴 체크는 이 브라우저 기록 기준</p></section>`;
   }
 
   function show() {
@@ -194,6 +369,9 @@ const Discovery = (() => {
       const act = e.target.closest("[data-dv]")?.dataset.dv;
       if (act === "back") { st.sel = null; return show(); }
       if (act === "unpick") { st.picked.clear(); return render(); }
+      const mk = e.target.closest("[data-dv-msg]")?.dataset.dvMsg; if (mk) { st.msg = mk; return renderDetail(); }
+      const ro = e.target.closest("[data-dv-rpout]")?.dataset.dvRpout; if (ro) { st.rpOut = ro; return renderReport(); }
+      if (act === "copy-msg" || act === "copy-rp") { navigator.clipboard.writeText($(act === "copy-msg" ? "#dvMsg" : "#dvRpText").textContent).then(() => opts.toast?.("복사했습니다")); return; }
       if (act === "to-done" || act === "to-wait") {
         const on = act === "to-done", keys = [...st.picked].filter(x => !!mgOf(x).done !== on);
         if (!st.picked.size) return opts.toast?.("먼저 기업을 선택하세요");
@@ -229,6 +407,7 @@ const Discovery = (() => {
         return render();
       }
       if (e.target.id === "dvDone") { $(".dv-donewho").textContent = e.target.checked ? "저장하면 발굴완료로 기록됨" : "저장하면 대기중으로 변경됨"; return; }
+      if (e.target.id === "dvRp") { st.rp = Number(e.target.value); return renderReport(); }
       const map = { dvRegion: "region", dvField: "field", dvType: "type", dvSrc: "src", dvSort: "sort" };
       if (map[e.target.id]) { st[map[e.target.id]] = e.target.value; st.page = 1; render(); }
     });
