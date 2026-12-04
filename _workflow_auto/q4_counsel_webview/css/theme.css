@@ -413,7 +413,7 @@ body.is-summary .flow-bar, body.is-summary #btnBack { display: none !important; 
 
 /* 상담 등록: 지난 상담 요약은 2줄 요약 · 호버 시 전체 내용 팝업(화면 위 고정 레이어) */
 .cp-side .prev-box > b small { display: block; font-weight: 500; color: var(--muted); font-size: 11.5px; margin-top: 2px; }
-.cp-side .prev-item .pv-t { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.cp-side .prev-item .pv-t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cp-side .prev-item em { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cp-pop { position: fixed; z-index: 200; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 0; box-shadow: 0 16px 40px rgba(60, 40, 140, .18); max-height: calc(100vh - 24px); overflow: auto; pointer-events: none; }
 .cp-pop[hidden] { display: none; }

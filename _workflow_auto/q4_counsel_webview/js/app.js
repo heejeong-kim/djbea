@@ -455,17 +455,17 @@
     const prev = all.filter(h => h.id !== consult.editId && (!me || h.at < me.at) && (!consult.saved || h.raw?.memo !== $("#cpMemo").value)).slice(0, 5);   // 수정 중인 회차는 빼고 그 이전 상담만(최근 5회)
     $("#cpPrev").hidden = !prev.length;
     cpPopMap.clear();
-    $("#cpPrev").innerHTML = prev.length ? `<b>지난 상담 요약 <small>마우스를 올리면 전체 내용 · 누르면 그 상담으로 이동</small></b>${prev.map(h => {
+    $("#cpPrev").innerHTML = prev.length ? `<b>지난 상담 요약</b>${prev.map(h => {
       const memo = String(h.raw?.memo || ""), n = all.length - all.indexOf(h);
       const next = (memo.match(/다음 (?:조치|상담)\s*[:：]\s*([^\n]+)/) || [])[1];
       const sum = memo.split("\n").map(l => l.trim()).filter(l => l && !/^다음 (?:조치|상담)/.test(l) && !/^\[[^\]]+\]$/.test(l)).join(" · ");
       cpPopMap.set(h.id, skPop(h, n, null).replace("클릭하면 이 상담을 보고 바로 수정", "누르면 이 상담(지난 상담 내역)으로 이동"));
-      return `<a href="#" class="prev-item" data-prev-consult="${esc(h.id)}"><span>${n}회차 · ${Records.fmt(h.at)}</span><div class="pv-t">${esc(sum || "상담 메모 없음")}</div>${next ? `<em>다음 조치: ${esc(next)}</em>` : ""}<i>›</i></a>`; }).join("")}` : "";
+      return `<a href="#" class="prev-item" data-prev-consult="${esc(h.id)}"><span>${Records.fmt(h.at)}</span><div class="pv-t">${esc(sum || "상담 메모 없음")}</div>${next ? `<em>다음 조치: ${esc(next)}</em>` : ""}<i>›</i></a>`; }).join("")}` : "";
     // AI 추천 질문: 구직자 정보 + 이번 회차 이전 상담 메모 기반 · 메모 바로 옆에 표시
     { const pv = all.filter(h => h.id !== consult.editId && (!me || h.at < me.at)).map(h => ({ at: h.at, memo: h.raw?.memo || "" }));
       const rq = Analyzer.run({ ...x.raw, memo: pv[0]?.memo || "" }, { prev: pv }).questions.map(q => String(q).replace(/^📝\s*/, ""));
       $("#cpQ").hidden = !rq.length;
-      $("#cpQ").innerHTML = rq.length ? `<b>🤖 AI 추천 질문 <small>${pv.length ? `지난 ${pv.length}회 상담 반영` : "구직자 정보 기반"} · 누르면 메모에 추가</small></b><ol>${rq.map(q => `<li><button type="button" data-q="${esc(q)}">${esc(q)}</button></li>`).join("")}</ol>` : ""; }
+      $("#cpQ").innerHTML = rq.length ? `<b>🤖 AI 추천 질문</b><ol>${rq.map(q => `<li><button type="button" data-q="${esc(q)}">${esc(q)}</button></li>`).join("")}</ol>` : ""; }
     $("#cpSave").textContent = consult.saved ? "저장 완료 · 구직자 상세로 →" : consult.editId ? "상담 내역 저장" : "상담 저장 · 구직자 상세로";
   }
 
