@@ -57,6 +57,7 @@
     $("#cpFmt").innerHTML = Object.keys(CONSULT_FORMATS).map(k => `<button type="button" data-fmt="${k}">${k}</button>`).join("");
     $("#cpFmt").addEventListener("click", e => { const k = e.target.closest("[data-fmt]")?.dataset.fmt; if (!k) return; const m = $("#cpMemo"); m.value = (m.value.trim() ? m.value.trimEnd() + "\n\n" : "") + CONSULT_FORMATS[k]; m.focus(); m.dispatchEvent(new Event("input")); });
     $("#cpMemo").addEventListener("input", e => { $("#cpLen").textContent = `${e.target.value.length}자`; });
+    bindCpPrevPop();
     $("#cpQ").addEventListener("click", e => {
       const q = e.target.closest("[data-q]")?.dataset.q; if (!q) return;
       const m = $("#cpMemo"); m.value = (m.value.trim() ? m.value.trimEnd() + "\n" : "") + `- 질문: ${q}\n  → 답변: `; m.focus(); m.dispatchEvent(new Event("input"));
@@ -403,8 +404,30 @@
     ["certs", "wish"].forEach(k => { out[k] = [...el.querySelectorAll(`[data-cpi-chip="${k}"].is-on`)].map(b => b.dataset.v); });
     return out;
   }
+  // 상담 등록 화면 '지난 상담 요약' 호버 팝업
+  const cpPopMap = new Map();
+  function bindCpPrevPop() {
+    const pop = document.createElement("div"); pop.className = "cp-pop"; pop.hidden = true; document.body.appendChild(pop);
+    const box = $("#cpPrev"), hide = () => { pop.hidden = true; };
+    const show = (a) => {
+      const html = cpPopMap.get(a.dataset.prevConsult); if (!html || $("#consultPanel").hidden || !a.isConnected) return hide();
+      pop.innerHTML = html; pop.hidden = false;
+      const r = a.getBoundingClientRect(), w = Math.min(440, window.innerWidth - 24);
+      pop.style.width = w + "px";
+      let left = r.right + 12; if (left + w > window.innerWidth - 12) left = Math.max(12, r.left);
+      let top = left === r.right + 12 ? r.top : r.bottom + 8;
+      const h = pop.offsetHeight; if (top + h > window.innerHeight - 12) top = Math.max(12, window.innerHeight - 12 - h);
+      pop.style.left = left + "px"; pop.style.top = top + "px";
+    };
+    box.addEventListener("mouseover", e => { const a = e.target.closest(".prev-item"); if (a) show(a); });
+    box.addEventListener("focusin", e => { const a = e.target.closest(".prev-item"); if (a) show(a); });
+    box.addEventListener("mouseleave", hide); box.addEventListener("focusout", hide);
+    box.addEventListener("click", () => { hide(); setTimeout(hide, 50); setTimeout(hide, 400); });
+    document.querySelector(".cp-side")?.addEventListener("scroll", hide); window.addEventListener("scroll", hide, { passive: true });
+  }
   function renderConsultPanel() {
     const on = !!consult;
+    document.querySelector(".cp-pop")?.setAttribute("hidden", "");
     $("#consultPanel").hidden = !on;
     // 상담 등록·수정 화면은 단순하게: 취소만(정보 수정은 패널 안 '구직자 정보' 펼침) · 진행 단계 숨김
     ["#btnHistory", "#btnBack", "#btnPrompt", "#btnPrint", "#btnMain"].forEach(id => { $(id).hidden = on; });
@@ -429,10 +452,15 @@
     $("#reportMeta").textContent = `아래는 AI 상담 사전 리포트 · ${$("#reportMeta").textContent.replace(/^아래는 AI 상담 사전 리포트 · /, "")}`;
     $("#cpTitle").textContent = `${consult.editId ? (consult.back === "seeker" ? "상담 내역 · 바로 수정 가능" : "상담 내역 수정") : "이번 상담 내역"}${consult.saved ? " · 저장됨" : ""}`;
     const all = consultsOf(rowOf(x)), me = all.find(h => h.id === consult.editId);
-    const prev = all.filter(h => h.id !== consult.editId && (!me || h.at < me.at) && (!consult.saved || h.raw?.memo !== $("#cpMemo").value)).slice(0, 2);   // 수정 중인 회차는 빼고 그 이전 상담만
+    const prev = all.filter(h => h.id !== consult.editId && (!me || h.at < me.at) && (!consult.saved || h.raw?.memo !== $("#cpMemo").value)).slice(0, 5);   // 수정 중인 회차는 빼고 그 이전 상담만(최근 5회)
     $("#cpPrev").hidden = !prev.length;
-    $("#cpPrev").innerHTML = prev.length ? `<b>지난 상담 요약</b>${prev.map(h => { const next = (String(h.raw?.memo || "").match(/다음 (?:조치|상담)\s*[:：]\s*([^\n]+)/) || [])[1];
-      return `<a href="#" class="prev-item" data-prev-consult="${esc(h.id)}" title="이 상담 보기"><span>${Records.fmt(h.at)}</span><div class="pv-t">${esc(String(h.raw?.memo || "").split("\n").filter(l => !/^다음 (?:조치|상담)/.test(l.trim())).join(" · ").slice(0, 110))}</div>${next ? `<em>다음 조치: ${esc(next)}</em>` : ""}<i>›</i></a>`; }).join("")}` : "";
+    cpPopMap.clear();
+    $("#cpPrev").innerHTML = prev.length ? `<b>지난 상담 요약 <small>마우스를 올리면 전체 내용 · 누르면 그 상담으로 이동</small></b>${prev.map(h => {
+      const memo = String(h.raw?.memo || ""), n = all.length - all.indexOf(h);
+      const next = (memo.match(/다음 (?:조치|상담)\s*[:：]\s*([^\n]+)/) || [])[1];
+      const sum = memo.split("\n").map(l => l.trim()).filter(l => l && !/^다음 (?:조치|상담)/.test(l) && !/^\[[^\]]+\]$/.test(l)).join(" · ");
+      cpPopMap.set(h.id, skPop(h, n, null).replace("클릭하면 이 상담을 보고 바로 수정", "누르면 이 상담(지난 상담 내역)으로 이동"));
+      return `<a href="#" class="prev-item" data-prev-consult="${esc(h.id)}"><span>${n}회차 · ${Records.fmt(h.at)}</span><div class="pv-t">${esc(sum || "상담 메모 없음")}</div>${next ? `<em>다음 조치: ${esc(next)}</em>` : ""}<i>›</i></a>`; }).join("")}` : "";
     // AI 추천 질문: 구직자 정보 + 이번 회차 이전 상담 메모 기반 · 메모 바로 옆에 표시
     { const pv = all.filter(h => h.id !== consult.editId && (!me || h.at < me.at)).map(h => ({ at: h.at, memo: h.raw?.memo || "" }));
       const rq = Analyzer.run({ ...x.raw, memo: pv[0]?.memo || "" }, { prev: pv }).questions.map(q => String(q).replace(/^📝\s*/, ""));
